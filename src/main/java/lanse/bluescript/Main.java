@@ -1,7 +1,19 @@
 package lanse.bluescript;
 
-public class Main {
-    static void main() {
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
 
+public class Main {
+
+    private static final String scriptID = "newTest";
+
+    public static void main(String[] args) {
+        BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
+        interpreter.addPackageRoots(List.of(Path.of("src/main/bluescript")));
+//        interpreter.run(scriptID);
+
+        //TODO - it doesnt open the file from this call, you need to click another then click original to open it
+        BlueScriptEditor.openEditor(Optional.empty(), Optional.of(interpreter.getProgramPath(scriptID)), false);
     }
 }

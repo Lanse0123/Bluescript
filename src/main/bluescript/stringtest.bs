@@ -1,0 +1,23 @@
+string value = "heLLo";
+
+string value1 = lowercase(value);
+string value2 = uppercase(value);
+
+print(value1);
+print(value2);
+
+print_nodes;
+
+int c = 0;
+
+c++;
+print(c);
+
+c++++++++++++++++++++++++++++++++;
+print(c);
+
+c--------------------------------;
+print(c);
+
+c--;
+print(c);

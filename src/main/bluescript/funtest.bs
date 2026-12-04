@@ -1,0 +1,6 @@
+function sayHello(String name) {
+    print("Hello " + name);
+}
+
+sayHello("Lanse");
+sayHello("James");

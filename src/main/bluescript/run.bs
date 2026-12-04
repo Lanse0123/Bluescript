@@ -1,0 +1,4 @@
+import loopTest;
+
+run(loopTest);
+print("ran");

@@ -1,0 +1,8 @@
+thread value;
+
+run(value){
+    print("hi");
+};
+
+//TODO: fix parsing error at end of file
+print_nodes;

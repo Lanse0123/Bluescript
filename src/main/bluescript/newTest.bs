@@ -1,0 +1,6 @@
+import customClass;
+
+print("hello world");
+//TODO: parse constructors so this can run
+string x = new customClass("name", 42);
+print(x);

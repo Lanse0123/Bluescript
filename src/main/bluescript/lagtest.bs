@@ -1,0 +1,15 @@
+lagtest looper;
+
+int count = 0;
+int otherCount = 1___________________________________________________________________________________________________0;
+
+print(otherCount);
+
+//roughly 0.5 seconds to run
+loop (10_000_000 times){
+    count++;
+}
+
+stop(looper);
+
+print_nodes;

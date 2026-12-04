@@ -1,0 +1,30 @@
+Design doc: https://docs.google.com/document/d/1B5_3rjbn0x2iqrukxPX_w6F2f6mxjuYiTA-BDHS_Odo/edit?tab=t.0
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+-Hello james! How should getting and setting a Key and Value of a hashmap or hashpool work?
+    Also, what other names did you want for int long short and byte stuff?
+
+-Most functions should be renamed to be BS.functionName() so that it is easy to auto complete them and stuff
+
+-Make error handling better and cleaner in bluescript and the java code
+
+-Make bluescript editor IDE in java
+
+-Make ByteScript viewer in java
+
+-When you leave a function, remove its variables from the variable map
+
+What I need for 2048:
+enum
+- sum type decomposition (i.e. instanceof / is-a)
+interface
+container get+set ([x, y, z] and [x][y][z] for 3d arrays)
+2d arrays
+iterators/streams (from arrays)
+enhanced for loops
+select random element from list
+functions
+errors
+return?
+ansi color
+- how much terminal support do we want? raw mode?

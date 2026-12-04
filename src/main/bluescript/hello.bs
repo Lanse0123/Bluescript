@@ -1,0 +1,15 @@
+print_tokens;
+
+signal x = 1;
+signal y = 2;
+
+x++;
+y = y + 1;
+
+if (x < y) {
+    print("Hello from BlueScript!");
+}
+
+print(x + y);
+
+print_nodes;

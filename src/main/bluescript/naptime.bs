@@ -1,0 +1,9 @@
+var count = 1;
+
+while (true){
+    sleep(1000);
+    print(count++);
+}
+
+print_tokens;
+print_nodes;

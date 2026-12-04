@@ -1,0 +1,13 @@
+list turts = ["turt1", "turt2", "turt3"];
+
+function mario() {
+    sleep(500);
+    perchance (maybe) {
+        turts[randomindex] = "stomped'';
+   }
+
+
+    print(turts);
+}
+
+mario();

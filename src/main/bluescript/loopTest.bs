@@ -1,0 +1,11 @@
+int a = 50;
+
+loop (a times){
+    perchance (unlikely){
+        break;
+    } otherwise {
+        print("'''''"hi""""');
+    }
+}
+
+print_tokens;

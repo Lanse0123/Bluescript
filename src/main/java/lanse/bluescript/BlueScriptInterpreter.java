@@ -1,5 +1,6 @@
 package lanse.bluescript;
 
+import lanse.bluescript.builtinmacros.BuiltinMacro;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import org.jetbrains.annotations.NotNull;
@@ -314,7 +315,7 @@ public class BlueScriptInterpreter {
     }
 
     //Because yes, everything here is in COBOL-CASE (DASH-CASE), because screw readability for low level languages hehe
-    private Object evaluate(BlueScriptParser.Node node, VariableCollection arguments) {
+    public Object evaluate(BlueScriptParser.Node node, VariableCollection arguments) {
         return switch (node.type()) {
             case NUMBER -> {
                 String text = node.value();
@@ -490,70 +491,15 @@ public class BlueScriptInterpreter {
 
                 String funValue = function.value();
 
-                //TODO: have some sort of method lookup table we can insert these into
-                yield switch (funValue) {
-                    case "print" -> {
-                        for (int i = 1; i < children.size(); i++) {
-                            System.out.println(evaluate(children.get(i), arguments));
-                        }
-                        yield null;
-                    }
-
-                    case "input" -> {
-                        for (int i = 1; i < children.size(); i++) {
-                            System.out.println(evaluate(children.get(i), arguments));
-                        }
-
-                        String input = scanner.nextLine();
-                        try {
-                            yield new BigDecimal(input);
-                        } catch (NumberFormatException e) {
-                            yield input;
-                        }
-                    }
-
-                    case "abs" -> {
-                        if (children.size() != 2) {
-                            throw error(funValue + " requires one argument", node);
-                        }
-
-                        Object argument = evaluate(children.get(1), arguments);
-
-                        yield BlueScriptMathEvaluator.evaluateAbs(argument, node.line());
-                    }
-
-                    case "sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "log" -> {
-                        if (children.size() != 2) {
-                            throw error(funValue + " requires one argument", node);
-                        }
-
-                        Object argument = evaluate(children.get(1), arguments);
-
-                        yield BlueScriptMathEvaluator.evaluateMath(BluescriptKeywords.builtinTrigLikeFunctions.get(funValue), argument, node.line());
-                    }
-
-                    case "lowercase", "uppercase" -> {
-                        if (children.size() != 2) {
-                            throw error(funValue + " requires one argument", node);
-                        }
-
-                        String value = String.valueOf(evaluate(children.get(1), arguments));
-
-                        yield switch (funValue) {
-                            case "lowercase" -> value.toLowerCase(Locale.ROOT);
-                            case "uppercase" -> value.toUpperCase(Locale.ROOT);
-                            default -> throw new IllegalStateException("Unexpected function: " + funValue);
-                        };
-                    }
-
-                    default -> {
-                        List<Object> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
-                        FunctionDefinition definition = getFunctionDefinition(functionArguments, funValue, functions);
-                        Map<String, Object> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, definition);
-                        //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
-                        yield execute(definition.body, globals.childScope(resolvedFunctionParameters));
-                    }
-                };
+                if (BuiltinMacro.isBuiltinMacro(funValue)) {
+                    yield BuiltinMacro.getMacro(funValue).execute(this, arguments, node);
+                } else {
+                    List<Object> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
+                    FunctionDefinition definition = getFunctionDefinition(functionArguments, funValue, functions);
+                    Map<String, Object> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, definition);
+                    //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
+                    yield execute(definition.body, globals.childScope(resolvedFunctionParameters));
+                }
             }
 
             case NEW -> {
@@ -661,11 +607,11 @@ public class BlueScriptInterpreter {
     }
 
     //TODO - maybe I need a bluescript error class or something
-    private static RuntimeException error(String message) {
+    public static RuntimeException error(String message) {
         return new RuntimeException(message);
     }
 
-    private static RuntimeException error(String message, BlueScriptParser.Node node) {
+    public static RuntimeException error(String message, BlueScriptParser.Node node) {
         return new RuntimeException(message + " at line " + node.line());
     }
 }

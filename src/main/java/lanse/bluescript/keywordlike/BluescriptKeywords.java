@@ -1,6 +1,7 @@
 package lanse.bluescript.keywordlike;
 
 import lanse.bluescript.BlueScriptParser;
+import lanse.bluescript.builtinmacros.BuiltinMacro;
 
 import java.awt.*;
 import java.util.EnumSet;
@@ -69,7 +70,7 @@ public class BluescriptKeywords<T extends Enum<T>> {
         } else if (UnsortedKeywords.LOOPS.contains(keyword)) {
             return new Color(106, 154, 243);
 
-        } else if (UnsortedKeywords.FUNCTIONS.contains(keyword)){
+        } else if (BuiltinMacro.isBuiltinMacro(keyword)){
             return new Color(33, 135, 216);
 
         } else if (UnsortedKeywords.SCOPE.contains(keyword)){

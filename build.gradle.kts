@@ -19,6 +19,10 @@ dependencies {
 
     // because BigDecimal doesn't support trig
     implementation("ch.obermuhlner:big-math:2.3.2")
+
+    // reflection! fun!
+    implementation("org.atteo.classindex:classindex:3.13")
+    annotationProcessor("org.atteo.classindex:classindex:3.13") // for gradle 5.0+
 }
 
 tasks.test {

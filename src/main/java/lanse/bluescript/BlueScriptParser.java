@@ -923,9 +923,7 @@ public class BlueScriptParser {
                 value = node(LITERAL, tokenText, tokenLine);
             } else if (BluescriptKeywords.randoms.contains(tokenText)) {
                 value = node(RANDOM, tokenText, tokenLine);
-            } else if (identifier(token)) {
-                value = node(NAME, tokenText, tokenLine);
-            } else if (token.type() == TokenType.KEYWORD) {
+            } else if (identifier(token) || token.type() == TokenType.KEYWORD) {
                 value = node(NAME, tokenText, tokenLine);
             } else {
                 throw error("Expected expression");

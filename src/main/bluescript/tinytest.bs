@@ -23,7 +23,7 @@ sort(trees);
 print(trees);
 
 class Clazz {
-    string value = input('''What would you like this value to be?"');
+    string value = debug(input('''What would you like this value to be?"'));
     print   (   value   )   ;
 }
 

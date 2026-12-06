@@ -625,20 +625,21 @@ public class BlueScriptParser {
                 case "run" -> {
                     take();
                     expect("(");
-                    String thread = name();
+                    String threadName = name();
                     expect(")");
 
                     if (match(";")) {
-                        return node(SPAWN, thread, line);
+                        return node(SPAWN, threadName, line);
                     }
 
                     if (check("{")) {
                         take();
                         Node body = block(line);
-                        return node(RUN, thread, line, body);
+                        Node thread = node(VARIABLE, threadName, line);
+                        return node(RUN, "", line, thread, body);
                     }
 
-                    throw error("Expected ';' or '{' after run(" + thread + ")");
+                    throw error("Expected ';' or '{' after run(" + threadName + ")");
                 }
 
                 case "function" -> {

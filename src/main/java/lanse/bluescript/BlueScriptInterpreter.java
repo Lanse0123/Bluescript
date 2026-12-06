@@ -3,11 +3,14 @@ package lanse.bluescript;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
+import lanse.bluescript.primitives.BlueThread;
+import lanse.bluescript.primitives.BlueThreadPool;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.stream.IntStream;
 
 // interprets a file
 public class BlueScriptInterpreter {
@@ -19,7 +22,6 @@ public class BlueScriptInterpreter {
     //this is what should not have been reassigned, so go undo that when variables go missing next
     private VariableCollection globals = null;
     private final Map<FunctionKey, FunctionDefinition> functions = new HashMap<>();
-    private final Scanner scanner = new Scanner(System.in);
     private final BlueScriptParser.Node program;
 
     //TODO - this lagTester should not be here
@@ -119,13 +121,32 @@ public class BlueScriptInterpreter {
                                     value = evaluated;
                                 }
 
+                                case "thread" -> {
+                                    if (!(evaluated instanceof String)) {
+                                        throw error("Expected a string for " + name + "'s name", variable);
+                                    }
+
+                                    value = new BlueThread("bluescript-" + evaluated);
+                                }
+
                                 case "threadpool" -> {
                                     //TODO - a threadpool should be defined with a list of thread variables.
                                     if (!(evaluated instanceof List<?>)) {
-                                        throw error("Expected a list of thread variables for " + name, variable);
+                                        throw error("Expected a name and list of thread variables for " + name, variable);
                                     }
 
-                                    value = evaluated;
+                                    String threadPoolName = "bluescript-" + (String) (((List<?>) evaluated).get(0));
+
+                                    Object workerDescription = ((List<?>) evaluated).get(1);
+                                    List<BlueThread> workerThreads;
+                                    if (workerDescription instanceof List<?>) {
+                                        workerThreads = (List<BlueThread>) workerDescription;
+                                    }
+                                    else {
+                                        workerThreads = IntStream.range(0, ((Number) workerDescription).intValue()).mapToObj(i -> new BlueThread(threadPoolName + "-" + i)).toList();
+                                    }
+
+                                    value = new BlueThreadPool(threadPoolName, workerThreads);
                                 }
                                 default -> value = convertToType(type, evaluated);
                             }
@@ -237,18 +258,22 @@ public class BlueScriptInterpreter {
             }
 
             case RUN -> {
-                BlueScriptParser.Node variable = node.children().get(0);
+                BlueScriptParser.Node variableName = node.children().get(0);
+                String variableType = arguments.getVariableType(variableName);
+                Object variableValue = arguments.getVariableValue(variableName);
+
                 BlueScriptParser.Node body = node.children().get(1);
 
-                String variableType = arguments.getVariableType(variable);
-
                 if (variableType.equals("thread")){
-                    //TODO - add the body node task to the thread with name variableName. If the thread is not running anything,
-                    // start running this task. Otherwise, put it in the thread's queue.
-
+                    if (!(variableValue instanceof BlueThread blueThread)) {
+                        throw error("Variable type is Thread but value is actually " + variableValue.getClass().getSimpleName(), variableName);
+                    }
+                    blueThread.addTask(() -> execute(body, arguments.childScope()));
                 } else if (variableType.equals("threadpool")){
-                    //TODO - add the body node task to the threadpool's list of tasks. When one of the threads in the threadpool
-                    // is ready for it, it will take that task from the threadpool.
+                    if (!(variableValue instanceof BlueThreadPool blueThreadPool)) {
+                        throw error("Variable type is ThreadPool but value is actually " + variableValue.getClass().getSimpleName(), variableName);
+                    }
+                    blueThreadPool.addTask(() -> execute(body, arguments.childScope()));
                 }
             }
 

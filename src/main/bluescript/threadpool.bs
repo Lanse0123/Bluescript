@@ -1,0 +1,27 @@
+thread name1 = "name1";
+thread name2 = "name2";
+thread name3 = "name3";
+
+threadpool name4 = ["pool", [name1, name2, name3]];
+
+run(name1){
+  print("1: got here first!");
+}
+run(name4){
+  print("4: hi");
+}
+run(name1){
+  print("1: and now me");
+}
+
+threadpool name5 = ["anonymousPool", 3];
+
+run(name5){
+  print("5: got here first!");
+}
+run(name5){
+  print("5: hi");
+}
+run(name5){
+  print("5: and now me");
+}

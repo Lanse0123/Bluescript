@@ -1,8 +1,12 @@
-thread value;
+thread value = " ";
 
 run(value){
     print("hi");
-};
+}
+
+run(value){
+    print("bye");
+}
 
 //TODO: fix parsing error at end of file
 print_nodes;

@@ -1,6 +1,7 @@
 package lanse.bluescript;
 
 import lanse.bluescript.builtinmacros.BuiltinMacro;
+import lanse.bluescript.security.c.h.e.c.k.SecurityCheck;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -12,6 +13,8 @@ public class Main {
 
     public static void main(String[] args) {
         doGlobalInitializations();
+
+        SecurityCheck.securityCheck("security check");
 
         BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
         interpreter.addPackageRoots(List.of(Path.of("src/main/bluescript")));

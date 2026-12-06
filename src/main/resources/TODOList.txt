@@ -28,3 +28,7 @@ errors
 return?
 ansi color
 - how much terminal support do we want? raw mode?
+
+
+When Bluescript is ready:
+Remind <@1559008155525193759> (sunsuke the goat, i.e sunsuke_12)

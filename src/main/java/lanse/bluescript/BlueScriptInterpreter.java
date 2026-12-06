@@ -224,29 +224,6 @@ public class BlueScriptInterpreter {
                 }
             }
 
-            case SORT -> {
-                Object value = evaluate(node.children().getFirst(), arguments);
-
-                if (!(value instanceof List<?> list)) {
-                    throw error("sort() requires a list", node);
-                }
-
-                BlueScriptUtils.sortList(list, node.line());
-            }
-
-            case SLEEP -> {
-                try {
-                    long value = Long.parseLong(node.value());
-                    try {
-                        Thread.sleep(value);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                } catch (Exception e){
-                    throw error("sleep() milliseconds requires a numeric time", node);
-                }
-            }
-
             case LAGTEST -> {
                 String variableName = node.value();
 

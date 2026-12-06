@@ -615,24 +615,6 @@ public class BlueScriptParser {
                     return node(FOR, "", line, initializer, condition, update, body);
                 }
 
-                case "sort" -> {
-                    take();
-                    expect("(");
-                    Node list = expression();
-                    expect(")");
-                    expect(";");
-                    return node(SORT, "", line, List.of(list));
-                }
-
-                case "sleep" -> {
-                    take();
-                    expect("(");
-                    String time = expression().value;
-                    expect(")");
-                    expect(";");
-                    return node(SLEEP, time, line);
-                }
-
                 case "lagtest" -> {
                     take();
                     String variableName = name();

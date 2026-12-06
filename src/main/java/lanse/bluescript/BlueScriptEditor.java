@@ -1,19 +1,13 @@
 package lanse.bluescript;
 
-import lanse.bluescript.keywordlike.BluescriptKeywords;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.text.Element;
-import javax.swing.text.SimpleAttributeSet;
-import javax.swing.text.StyleConstants;
-import javax.swing.text.StyledDocument;
+import javax.swing.text.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
+import javax.swing.undo.UndoManager;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
@@ -35,7 +29,7 @@ public class BlueScriptEditor {
     private static final Color TOOLBAR = new Color(60, 63, 65);
     private static final Color BORDER = new Color(70, 73, 75);
     private static final Color TEXT = new Color(220, 220, 220);
-    private static final Color MUTED = new Color(150, 150, 150);
+    protected static final Color MUTED = new Color(150, 150, 150);
 
     private JFrame frame;
     private JFrame parent;
@@ -205,27 +199,23 @@ public class BlueScriptEditor {
         editor.setSelectedTextColor(Color.WHITE);
         editor.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
         editor.setBorder(new EmptyBorder(10, 10, 10, 10));
-        editor.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                markDirty();
-                SwingUtilities.invokeLater(BlueScriptEditor.this::updateColors);
-            }
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                markDirty();
-                SwingUtilities.invokeLater(BlueScriptEditor.this::updateColors);
-            }
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                // Attribute changes from syntax highlighting aren't edits.
-            }
-        });
+        editor.setDocument(new SyntaxHighlightedDocument());
+
+        UndoManager undoManager = new UndoManager();
+        editor.getDocument().addUndoableEditListener(undoManager);
 
         editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), "save");
+        editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK), "undo");
+        editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), "redo");
 
         editor.getActionMap().put("save", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { saveFile(); }
+        });
+        editor.getActionMap().put("undo", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { if (undoManager.canUndo()) undoManager.undo(); }
+        });
+        editor.getActionMap().put("redo", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { if (undoManager.canRedo()) undoManager.redo(); }
         });
 
         JScrollPane editorScroll = new JScrollPane(editor);
@@ -319,54 +309,6 @@ public class BlueScriptEditor {
         return status;
     }
 
-    private void updateColors() {
-        try {
-            String source = editor.getText();
-            StyledDocument document = editor.getStyledDocument();
-
-            // Reset everything to the default text color. (MUTED BECAUSE DEFAULT IS COMMENTED OUT. IF IT'S NOT A
-            // bs FILE, USE TEXT INSTEAD OF MUTED.)
-            SimpleAttributeSet defaultStyle = new SimpleAttributeSet();
-            StyleConstants.setForeground(defaultStyle, MUTED);
-
-            document.setCharacterAttributes(0, document.getLength(), defaultStyle, true);
-
-            List<BlueScriptParser.Token> tokenList = BlueScriptParser.tokenize(source);
-
-            Element root = document.getDefaultRootElement();
-
-            for (BlueScriptParser.Token token : tokenList) {
-                Color color = BluescriptKeywords.keywordColor(token);
-
-                if (color == null) {
-                    continue;
-                }
-
-                int line = token.line() - 1;
-                int column = token.column() - 1;
-
-                if (line < 0 || line >= root.getElementCount()) {
-                    continue;
-                }
-
-                int offset = root.getElement(line).getStartOffset() + column;
-                int length = token.text().length();
-
-                if (offset < 0 || offset >= document.getLength()) {
-                    continue;
-                }
-
-                length = Math.min(length, document.getLength() - offset);
-
-                SimpleAttributeSet style = new SimpleAttributeSet();
-                StyleConstants.setForeground(style, color);
-
-                document.setCharacterAttributes(offset, length, style, true);
-            }
-            //TODO - Colors complain a lot in other file types
-        } catch (Exception ignored){}
-    }
-
     private void refreshProjectTree() {
         DefaultMutableTreeNode root = buildDirectoryTree(projectPath);
         projectTree.setModel(new DefaultTreeModel(root));
@@ -441,7 +383,6 @@ public class BlueScriptEditor {
 
             editor.setText(source);
             editor.setCaretPosition(0);
-            updateColors();
 
             currentFile = path;
             fileHasUnsavedChanges = false;

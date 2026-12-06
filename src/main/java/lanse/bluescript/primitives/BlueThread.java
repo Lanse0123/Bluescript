@@ -1,8 +1,5 @@
 package lanse.bluescript.primitives;
 
-import java.util.ArrayDeque;
-import java.util.Queue;
-import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public class BlueThread {

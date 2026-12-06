@@ -15,7 +15,7 @@ public class BlueThreadPool {
             while (true) {
                 try {
                     Runnable nextTask = queuedTasks.take();
-                    for (BlueThread worker : workerThreads) {
+                    for (BlueThread worker : this.workerThreads) {
                         if (worker.isEmpty()) {
                             worker.addTask(nextTask);
                             break;

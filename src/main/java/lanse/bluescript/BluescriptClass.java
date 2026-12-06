@@ -6,15 +6,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class BluescriptClass {
     private final String className;
     private final Map<String, String> fieldNamesToTypes;
 
-    private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods = new HashMap<>();
-    private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> constructors = new HashMap<>();
+    private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods;
+    private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> constructors;
 
-    public BluescriptClass(String className, Map<String, String> fieldNamesToTypes) {
+    public BluescriptClass(String className, Map<String, String> fieldNamesToTypes, Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods) {
+        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.className = className;
         this.fieldNamesToTypes = fieldNamesToTypes;
     }
@@ -44,9 +47,9 @@ public class BluescriptClass {
                 }
             }
         }
-        if (!namedArgs.isEmpty()) {
-            throw new RuntimeException("Unhandled argument(s): " + namedArgs.keySet());
-        }
+//        if (!namedArgs.isEmpty()) {
+//            throw new RuntimeException("Unhandled argument(s): " + namedArgs.keySet());
+//        }
         return new BluescriptObject(this, realArgs);
     }
 

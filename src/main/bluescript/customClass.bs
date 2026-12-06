@@ -1,1 +1,9 @@
-class customClass {}
+class customClass {
+    function customClass(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+    function sayHi(String name) {
+        print("Hello " + name + "!");
+    }
+}

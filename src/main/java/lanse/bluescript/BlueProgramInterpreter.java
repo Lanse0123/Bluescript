@@ -72,8 +72,19 @@ public class BlueProgramInterpreter {
         for (BlueScriptParser.Node node : root.dfs()) {
             if (node.type() == BytescriptTypes.CLASS) {
                 String name = node.value();
-                //TODO: collect the fields and methods from this node
-                classes.put(name, new BluescriptClass(name, Map.of()));
+                List<BlueScriptParser.Node> methodDeclarations = new ArrayList<>();
+                for (BlueScriptParser.Node child : node.children().getFirst().children()) {
+                    if (child.type() == BytescriptTypes.FUNCTION) {
+                        methodDeclarations.add(child);
+                    }
+                }
+                Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods = new HashMap<>();
+                for (BlueScriptParser.Node function : methodDeclarations) {
+                    BlueScriptInterpreter.FunctionKey functionKey = new BlueScriptInterpreter.FunctionKey(function.value(), function.children().stream().limit(function.children().size() - 1).map((BlueScriptParser.Node node1) -> node1.children().getFirst().value()).toList());
+                    BlueScriptInterpreter.FunctionDefinition functionDefinition = new BlueScriptInterpreter.FunctionDefinition(function.children().stream().limit(function.children().size() - 1).map(BlueScriptParser.Node::value).toList(), function.children().getLast());
+                    methods.put(functionKey, functionDefinition);
+                }
+                classes.put(name, new BluescriptClass(name, Map.of(), methods));
             }
         }
     }

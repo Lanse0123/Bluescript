@@ -76,9 +76,15 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
             SimpleAttributeSet defaultStyle = new SimpleAttributeSet();
             StyleConstants.setForeground(defaultStyle, MUTED);
 
-            setCharacterAttributes(0, getLength(), defaultStyle, true);
+            List<BlueScriptParser.Token> tokenList;
+            try {
+                tokenList = BlueScriptParser.tokenize(source);
+            } catch (RuntimeException e) {
+                return;
+            }
 
-            List<BlueScriptParser.Token> tokenList = BlueScriptParser.tokenize(source);
+            // clear existing styles only after it tokenizes
+            setCharacterAttributes(0, getLength(), defaultStyle, true);
 
             Element root = getDefaultRootElement();
 

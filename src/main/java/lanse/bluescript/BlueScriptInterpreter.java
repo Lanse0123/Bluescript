@@ -487,8 +487,9 @@ public class BlueScriptInterpreter {
                 List<BlueScriptParser.Node> children = node.children();
                 BlueScriptParser.Node function = children.getFirst();
 
+                //TODO: support MEMBER so we can call methods on objects (or should we just completely evaluate this to support function objects)
                 if (!function.type().equals(BytescriptTypes.NAME)) {
-                    throw error("Unknown function", node);
+                    throw error("Unknown function, got a " + function.type(), node);
                 }
 
                 String funValue = function.value();

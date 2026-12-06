@@ -42,11 +42,9 @@ public enum BytescriptTypes {
     SWITCH, //TODO: handle in evaluate()
     CASE,
     DEFAULT,
-    IMPORT, //TODO - the only thing IMPORT does is make a class use it's simple name from the last part of a package.
-            // In JVM Bytecode, all classes use their full package name, like lanse.bonkuniverse.share.core.celestial.Celestial,
-            // And so when Java becomes bytecode, the imports are removed, and it searches through the file to replace the simple
-            // names and convert them back into full names. This just makes it easier for java to deal with it.
-    PACKAGE, SPAWN; //TODO - should be auto generated to match the folder path starting at the root of the project.
+    IMPORT,
+    PACKAGE,
+    SPAWN;
 
     //TODO - all bytescript things like the capitalized ones should be centralized here
     // They dont need colors bc they never render (for now)

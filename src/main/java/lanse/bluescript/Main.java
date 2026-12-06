@@ -22,6 +22,6 @@ public class Main {
     }
 
     private static void doGlobalInitializations() {
-        BuiltinMacro.initMacroMap();;
+        BuiltinMacro.initMacroMap();
     }
 }

@@ -750,7 +750,16 @@ public class BlueScriptParser {
             access = tokens.get(pos - 1).text();
         }
 
-        if (isType(peek().text())) {
+        String next = peek().text();
+        if (simpleNameResolution.containsKey(next)){
+            Node classNode = doAmbiguousMagicClazzHellOfDoom(next);
+
+            if (classNode != null){
+                return classNode;
+            }
+        }
+
+        if (isType(next)) {
             String declaredType = type();
             String declaredName = name();
 
@@ -814,6 +823,19 @@ public class BlueScriptParser {
         Node expr = expression();
         expect(";");
         return node(EXPRESSION, "", line, expr);
+    }
+
+    private Node doAmbiguousMagicClazzHellOfDoom(String className) {
+        //TODO - if next list is pattern variableName = new OR variableName = expression:
+        // This is a declaration of type className
+        // -
+        // Else if next is pattern . functionName ( then it is a function call of className
+        // -
+        // Else if next is pattern < then do magic generic hell
+        // -
+        // Else return null and it will continue on after this
+
+        return null;
     }
 
     private Node block(int line) {

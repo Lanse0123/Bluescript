@@ -752,8 +752,7 @@ public class BlueScriptParser {
 
         String next = peek().text();
         if (simpleNameResolution.containsKey(next)){
-            Node classNode = doAmbiguousMagicClazzHellOfDoom(next);
-
+            Node classNode = doAmbiguousMagicClazzHellOfDoom(next, line, constant, access);
             if (classNode != null){
                 return classNode;
             }
@@ -762,62 +761,7 @@ public class BlueScriptParser {
         if (isType(next)) {
             String declaredType = type();
             String declaredName = name();
-
-            if (match("(")) {
-                List<Node> parts = new ArrayList<>();
-
-                if (!check(")")) {
-                    do {
-                        int paramLine = peek().line();
-                        String paramType = type();
-                        String paramName = name();
-                        parts.add(node(PARAM, paramType + " " + paramName, paramLine));
-                    } while (match(","));
-                }
-
-                expect(")");
-                expect("{");
-                parts.add(block(line));
-
-                return node(FUNCTION, access + " " + declaredType + " " + declaredName, line, parts);
-            }
-
-            List<Node> declarations = new ArrayList<>();
-
-            do {
-                List<Node> parts = new ArrayList<>();
-
-                if (match("<")) {
-                    Token lifetime = take();
-                    String duration = lifetime.text();
-
-                    if (check("s")) {
-                        duration += take().text();
-                    }
-
-                    expect(">");
-                    parts.add(node(LIFETIME, duration, lifetime.line()));
-                }
-
-                if (match("=")) {
-                    parts.add(expression());
-                }
-
-                declarations.add(node(VARIABLE, declaredType + " " + declaredName, line, parts));
-
-                if (!match(",")) {
-                    break;
-                }
-
-                declaredName = name();
-            } while (true);
-
-            expect(";");
-            return node(DECLARE, constant + " " + access, line, declarations);
-        }
-
-        if (constant || !access.isEmpty()) {
-            throw error("Expected a declaration");
+            return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
         }
 
         Node expr = expression();
@@ -825,17 +769,19 @@ public class BlueScriptParser {
         return node(EXPRESSION, "", line, expr);
     }
 
-    private Node doAmbiguousMagicClazzHellOfDoom(String className) {
-        //TODO - if next list is pattern variableName = new OR variableName = expression:
-        // This is a declaration of type className
-        // -
-        // Else if next is pattern . functionName ( then it is a function call of className
-        // -
-        // Else if next is pattern < then do magic generic hell
-        // -
-        // Else return null and it will continue on after this
+    private Node doAmbiguousMagicClazzHellOfDoom(String className, int line, boolean constant, String access) {
+        int start = pos;
 
-        return null;
+        String declaredType = type();
+
+        if (!identifier(peek())) {
+            pos = start;
+            return null;
+        }
+
+        String declaredName = name();
+
+        return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
     }
 
     private Node block(int line) {
@@ -1048,5 +994,62 @@ public class BlueScriptParser {
 
         expect("]");
         return node(LIST, "", line, values);
+    }
+
+    private Node parseTypedDeclaration(String declaredType, String declaredName, int line, boolean constant, String access) {
+        // Function declaration
+        if (match("(")) {
+            List<Node> parts = new ArrayList<>();
+
+            if (!check(")")) {
+                do {
+                    int paramLine = peek().line();
+                    String paramType = type();
+                    String paramName = name();
+                    parts.add(node(PARAM, paramType + " " + paramName, paramLine));
+                } while (match(","));
+            }
+
+            expect(")");
+            expect("{");
+            parts.add(block(line));
+
+            return node(FUNCTION, access + " " + declaredType + " " + declaredName, line, parts);
+        }
+
+        // Variable declaration
+        List<Node> declarations = new ArrayList<>();
+
+        do {
+            List<Node> parts = new ArrayList<>();
+
+            if (match("<")) {
+                Token lifetime = take();
+                String duration = lifetime.text();
+
+                if (check("s")) {
+                    duration += take().text();
+                }
+
+                expect(">");
+                parts.add(node(LIFETIME, duration, lifetime.line()));
+            }
+
+            if (match("=")) {
+                parts.add(expression());
+            }
+
+            declarations.add(node(VARIABLE, declaredType + " " + declaredName, line, parts));
+
+            if (!match(",")) {
+                break;
+            }
+
+            declaredName = name();
+        } while (true);
+
+        expect(";");
+
+        return node(DECLARE, constant + " " + access, line, declarations);
     }
 }

@@ -1,4 +1,4 @@
-function sayHello(String name) {
+function sayHello(string name) {
     print("Hello " + name);
 }
 

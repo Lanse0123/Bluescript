@@ -57,6 +57,10 @@ public class BluescriptClass {
         return new BluescriptObject(this, realArgs);
     }
 
+    public Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> getMethods() {
+        return methods;
+    }
+
     private static boolean valueInstanceOfType(String type, Object value) {
         //TODO: fill out better
         return switch (type) {
@@ -114,7 +118,7 @@ public class BluescriptClass {
         return switch (value) {
             case Byte _ -> "byte";
             case Integer _ -> "int";
-            case String _ -> "String";
+            case String _ -> "string";
             case BluescriptObject o -> o.getClazz().getName();
             case null -> "void";
             default -> throw new RuntimeException("Unknown type " + value.getClass().getSimpleName());

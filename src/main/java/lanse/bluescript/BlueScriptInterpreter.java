@@ -487,18 +487,28 @@ public class BlueScriptInterpreter {
                 List<BlueScriptParser.Node> children = node.children();
                 BlueScriptParser.Node function = children.getFirst();
 
-                //TODO: support MEMBER so we can call methods on objects (or should we just completely evaluate this to support function objects)
-                if (!function.type().equals(BytescriptTypes.NAME)) {
-                    throw error("Unknown function, got a " + function.type(), node);
-                }
-
                 String funValue = function.value();
 
                 if (BuiltinMacro.isBuiltinMacro(funValue)) {
+                    if (!function.type().equals(BytescriptTypes.NAME)) {
+                        throw error("Unknown function, got a " + function.type(), node);
+                    }
+
                     yield BuiltinMacro.getMacro(funValue).execute(this, arguments, node);
                 } else {
                     List<Object> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
-                    FunctionDefinition definition = getFunctionDefinition(functionArguments, funValue, functions);
+                    FunctionDefinition definition;
+
+                    if (function.type().equals(BytescriptTypes.NAME)) {
+                        definition = getFunctionDefinition(functionArguments, funValue, functions);
+                    }
+                    else if (function.type().equals(BytescriptTypes.MEMBER)) {
+                        definition = getFunctionDefinition(functionArguments, funValue, ((BluescriptObject) evaluate(function.children().getFirst(), arguments)).getClazz().getMethods());
+                    }
+                    else {
+                        throw error("Unknown function, got a " + function.type(), node);
+                    }
+
                     Map<String, Object> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, definition);
                     //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
                     yield execute(definition.body, globals.childScope(resolvedFunctionParameters));
@@ -562,7 +572,12 @@ public class BlueScriptInterpreter {
         }
 
         if (type.equals("string")){
-            return value;
+            if (value instanceof String) {
+                return value;
+            }
+            else {
+                throw error("Cannot convert " + BluescriptClass.typeName(value) + " to string");
+            }
         }
 
         if (programInterpreter.hasClass(type)) {

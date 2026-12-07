@@ -34,6 +34,15 @@ public class BlueProgramInterpreter {
         return classes.get(objectClass).newInstance(args);
     }
 
+    public boolean hasClass(String type) {
+        //TODO: handle generic over var (i.e. List<var>)
+        return classes.containsKey(type);
+    }
+
+    public boolean isAssignableFrom(String type, BluescriptClass clazz) {
+        return clazz.getName().equals(type);
+    }
+
     private void loadInterpreterForClass(String objectClass) {
         while (getInterpreter(objectClass) == null && objectClass.indexOf('.') != -1) {
             objectClass = objectClass.substring(0, objectClass.lastIndexOf('.'));

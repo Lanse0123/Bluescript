@@ -22,6 +22,10 @@ public class BluescriptClass {
         this.fieldNamesToTypes = fieldNamesToTypes;
     }
 
+    public String getName() {
+        return className;
+    }
+
     public BluescriptObject newInstance(List<Object> arguments) {
         BlueScriptInterpreter.FunctionDefinition constructorDefinition = BlueScriptInterpreter.getFunctionDefinition(arguments, className, constructors);
         Map<String, Object> resolvedFunctionParameters = BlueScriptInterpreter.createResolvedFunctionParameters(arguments, constructorDefinition);
@@ -111,6 +115,8 @@ public class BluescriptClass {
             case Byte _ -> "byte";
             case Integer _ -> "int";
             case String _ -> "String";
+            case BluescriptObject o -> o.getClazz().getName();
+            case null -> "void";
             default -> throw new RuntimeException("Unknown type " + value.getClass().getSimpleName());
         };
     }

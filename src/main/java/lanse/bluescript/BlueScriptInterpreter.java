@@ -103,11 +103,6 @@ public class BlueScriptInterpreter {
                         } else {
                             Object evaluated = evaluate(initializer, arguments);
 
-                            //TODO - if classList.contains(type) then it is a blueObject
-//                            if (){
-//
-//                            }
-
                             // Collections should not go through numeric conversion because that would be stupid and nobody likes it when they are taking the time to read some code for a language parser or any code in particular to be honest and seeing some parts of it that are incredibly dumb and a waste of time to be reading, as shown by this comment here.
                             switch (type) {
                                 case "list", "array" -> {
@@ -568,6 +563,15 @@ public class BlueScriptInterpreter {
 
         if (type.equals("string")){
             return value;
+        }
+
+        if (programInterpreter.hasClass(type)) {
+            if (value instanceof BluescriptObject object && programInterpreter.isAssignableFrom(type, object.getClazz())) {
+                return value;
+            }
+            else {
+                throw error("Cannot assign from " + BluescriptClass.typeName(value) + " to " + type);
+            }
         }
 
         if (!(value instanceof Number number)) {

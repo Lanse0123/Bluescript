@@ -10,4 +10,8 @@ public class BluescriptObject {
         this.clazz = clazz;
         this.fields = args;
     }
+
+    public BluescriptClass getClazz() {
+        return clazz;
+    }
 }

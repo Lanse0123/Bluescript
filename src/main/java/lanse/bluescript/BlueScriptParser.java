@@ -746,7 +746,7 @@ public class BlueScriptParser {
         boolean constant = match("const", "final");
         String access = "";
 
-        if (match("public", "protected", "private", "activator")) {
+        if (match(String.valueOf(UnsortedKeywords.SCOPE))) {
             access = tokens.get(pos - 1).text();
         }
 

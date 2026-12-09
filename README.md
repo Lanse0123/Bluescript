@@ -30,7 +30,7 @@ In some languages, strings can be defined using single quotes:
 'hi mom'
 ```
 
-In other languages, you need 2 quotes
+In other languages, you need 2 quotes:
 ```
 "hi mom"
 ```
@@ -103,12 +103,10 @@ if (true or false or false or false or false or true or false or false or false 
 }
 
 print_nodes;
-```
 
  |
  v
 
-```
 [1::IF]
   [1:or:BINARY]
     [1:or:BINARY]
@@ -143,7 +141,7 @@ print_nodes;
 ```
 
 ## Loops
-BlueScript has for () and while () like Java.
+BlueScript has for () loops and while () loops like Java.
 
 It also has loop () loops!
 ```
@@ -168,7 +166,7 @@ var count = 0;
 
 loop (10 times){
     loop(10 times){
-      print(count++);
+      print(count++); //prints 100 times
     }
 }
 ```
@@ -249,7 +247,9 @@ print("hello world");
 customClass x = new customClass("name", 42);
 x.sayHi("Lanse");
 print(x);
+```
 
+```
 class customClass {
     function customClass(string name, int age) {
         this.name = name;

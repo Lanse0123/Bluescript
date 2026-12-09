@@ -4,7 +4,6 @@ BlueScript (standing for BS) is the best programming language ever made!
 It is safe, and just as powerful as languages like java and python.
 
 ## Dialects
-//TODO - i dont like this sentence
 BlueScript is a very developed and exquisite language, with diversity of speech.
 
 ```
@@ -26,7 +25,6 @@ otherwise {
 ## Primitives
 
 ### strings
-
 In some languages, strings can be defined using single quotes:
 ```
 'hi mom'
@@ -44,7 +42,6 @@ string b = "''"'''"this also works'''''''''";
 ```
 
 ### booleans
-
 Just like a normal language, BlueScript has `true` and `false`.
 
 BS also has `maybe` which is like mayyyybeeee true, mayybbeeeee false, idk. 
@@ -56,7 +53,6 @@ Lastly theres `unlikely` which probably isnt true.
 (`maybe` is true 50% of the time, `probably` is true 95% of the time, `unlikely` is true 5% of the time)
 
 ### arithmetic
-
 BlueScript has byte, short, int, and long as numeric primitives.
 
 It also has bigint and bigdub as numeric primitives that let you use BIG numbers!
@@ -80,7 +76,6 @@ double cheese = sin(pie);
 ```
 
 ### collections
-
 lists, arrays, hashmaps, and hashpools are now primitive because Lanse said so!
 
 ```
@@ -90,9 +85,7 @@ hashpool otherOtherStuff = ["'a''': [1, 2, 3, 4, 5], "b": [6, 9]];
 ```
 
 If you are scared of scary names, `var` is a magic keyword that somehow always works.
-
 ## Imports
-
 In BlueScript, we support our local programmers, and value their code over code from abroad.
 
 As per Donnald J Trump's orders, there is now tariffs on imported code, and it has less 
@@ -102,7 +95,6 @@ priority than domestic code. If there is a naming collision, the domestic code g
 Also, imports aren't real (as denoted by being green), they just help make the programmer feel better.
 
 ## ByteScript
-
 When you run a BlueScript program, it gets converted into a ByteScript program (still stands for BS).
 
 ```
@@ -151,7 +143,6 @@ print_nodes;
 ```
 
 ## Loops
-
 BlueScript has for () and while () like Java.
 
 It also has loop () loops!
@@ -167,9 +158,9 @@ loop (a times){
 }
 ```
 
-or loop (infinite times) to make an infinity loop!
+or `loop (infinite times)` to make an infinity loop!
 
-∞ can replace 'infinite'.
+`∞` can replace `infinite`.
 
 Nested loopdy loops are quite readable!
 ```
@@ -183,7 +174,6 @@ loop (10 times){
 ```
 
 ## Multithreading
-
 Multithreading is where code becomes a nightmare in most languages.
 
 Not BlueScript! threads and threadpools are primitive, which means its easy!
@@ -226,7 +216,6 @@ sleep(1000);
 ```
 
 ## Safety
-
 Reading and writing to files is a dangerous and archaic way of storing data.
 
 In BlueScript, there is no way to store and load data yet.
@@ -241,7 +230,6 @@ You can also use attempt / capture blocks.
 They don't work yet, and any error thrown will crash the entire language.
 
 ## Classes
-
 BlueScript is an Object Oriented Programming Language made in Java.
 
 However, unlike Java, classes are optional. 
@@ -281,7 +269,6 @@ You can also just use `abstract` but that is less fun.
 (REMINDER! Don't get too deep into hypotheticals, it can get quite confusing!)
 
 ## Performance
-
 Unfortunately, BlueScript is not as fast as languages like Java and C++ yet.
 
 The compiler will become multithreaded, but that is a later task.
@@ -302,7 +289,6 @@ loop (10_000_000 times){
 stop(looper); //[looper] Elapsed: 2305.4853ms (2.3054853s)
 ```
 ## Contributing
-
 If you would like to help develop BlueScript, feel free to let us know!
 
 The best way to contact us is to join our Discord Server here: https://discord.gg/qsbJrBdw5V
@@ -324,7 +310,6 @@ returnn = go up the stack trace by 2
 returnnnnnnn = go up the stack trace by 7
 ```
 ## Compiling
-
 The BlueScript runner jar does not exist yet, so currently the process is more annoying.
 
 Download this git code, and run Main (you must have java 25).

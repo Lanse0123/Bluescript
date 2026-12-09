@@ -86,13 +86,7 @@ hashpool otherOtherStuff = ["'a''': [1, 2, 3, 4, 5], "b": [6, 9]];
 
 If you are scared of scary names, `var` is a magic keyword that somehow always works.
 ## Imports
-In BlueScript, we support our local programmers, and value their code over code from abroad.
-
-As per Donnald J Trump's orders, there is now tariffs on imported code, and it has less 
-
-priority than domestic code. If there is a naming collision, the domestic code gets right of way.
-
-Also, imports aren't real (as denoted by being green), they just help make the programmer feel better.
+In BlueScript, we support our local programmers, and value their code over code from abroad. As per Donnald J Trump's orders, there is now tariffs on imported code, and it has less priority than domestic code. If there is a naming collision, the domestic code gets right of way.
 
 ## ByteScript
 When you run a BlueScript program, it gets converted into a ByteScript program (still stands for BS).
@@ -214,18 +208,9 @@ sleep(1000);
 ```
 
 ## Safety
-Reading and writing to files is a dangerous and archaic way of storing data.
+Reading and writing to files is a dangerous and archaic way of storing data. In BlueScript, there is no way to store and load data yet. We will find a safe alternative soon!
 
-In BlueScript, there is no way to store and load data yet.
-
-We will find a safe alternative safe soon!
-
-
-Error handling is defined with try / catch blocks.
-
-You can also use attempt / capture blocks.
-
-They don't work yet, and any error thrown will crash the entire language.
+Error handling is defined with try / catch blocks. You can also use attempt / capture blocks. They don't work yet, and any error thrown will crash the entire language.
 
 ## Classes
 BlueScript is an Object Oriented Programming Language made in Java.

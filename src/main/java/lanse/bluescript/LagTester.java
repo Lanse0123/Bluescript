@@ -24,7 +24,7 @@ public class LagTester {
         double ms = durationNs / 1000000.0;
         double seconds = ms / 1000.0;
 
-        System.out.println("[" + label + "] Elapsed: " + ms + " (" + seconds + ")");
+        System.out.println("[" + label + "] Elapsed: " + ms + "ms (" + seconds + "s)");
         running = false;
     }
 }

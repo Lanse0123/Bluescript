@@ -1,7 +1,6 @@
 import customClass;
 
 print("hello world");
-//TODO: validate types so we can't just assign a class to a string
 customClass x = new customClass("name", 42);
 x.sayHi("Lanse");
 print(x);

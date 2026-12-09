@@ -23,6 +23,13 @@ dependencies {
     // reflection! fun!
     implementation("org.atteo.classindex:classindex:3.13")
     annotationProcessor("org.atteo.classindex:classindex:3.13") // for gradle 5.0+
+
+    // json for gson :p
+    implementation("org.json:json:20251224")
+    implementation ("com.google.code.gson:gson:2.14.0")
+
+    // %appdata%
+    implementation("dev.dirs:directories:26")
 }
 
 tasks.test {

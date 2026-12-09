@@ -1,5 +1,6 @@
 package lanse.bluescript;
 
+import lanse.Storage;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
 import lanse.bluescript.security.c.h.e.c.k.SecurityCheck;
 
@@ -15,6 +16,8 @@ public class Main {
         doGlobalInitializations();
 
         SecurityCheck.securityCheck("security check");
+
+        Storage.init();
 
         BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
         interpreter.addPackageRoots(List.of(Path.of("src/main/bluescript")));

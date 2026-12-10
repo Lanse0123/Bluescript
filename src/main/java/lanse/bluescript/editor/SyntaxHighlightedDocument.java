@@ -1,5 +1,6 @@
-package lanse.bluescript;
+package lanse.bluescript.editor;
 
+import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 
 import javax.swing.event.UndoableEditEvent;
@@ -8,7 +9,7 @@ import javax.swing.undo.CompoundEdit;
 import java.awt.*;
 import java.util.List;
 
-import static lanse.bluescript.BlueScriptEditor.MUTED;
+import static lanse.bluescript.editor.EditorUtils.*;
 
 public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     private int transactionDepth;
@@ -40,8 +41,7 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     }
 
     @Override
-    public void insertString(int offset, String text, AttributeSet attrs)
-            throws BadLocationException {
+    public void insertString(int offset, String text, AttributeSet attrs) throws BadLocationException {
         beginTransaction();
         try {
             super.insertString(offset, text, attrs);
@@ -62,8 +62,7 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
         }
     }
 
-    private void highlightAffectedLines(int offset, int length)
-            throws BadLocationException {
+    private void highlightAffectedLines(int offset, int length) throws BadLocationException {
         if (highlighting) return;
 
         highlighting = true;
@@ -116,7 +115,6 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
 
                 setCharacterAttributes(tokenOffset, tokenLength, style, true);
             }
-            //TODO - Colors complain a lot in other file types
         } finally {
             highlighting = false;
         }

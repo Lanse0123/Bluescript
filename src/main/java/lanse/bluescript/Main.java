@@ -2,6 +2,7 @@ package lanse.bluescript;
 
 import lanse.Storage;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
+import lanse.bluescript.editor.BlueScriptEditor;
 import lanse.bluescript.security.c.h.e.c.k.SecurityCheck;
 
 import java.nio.file.Path;

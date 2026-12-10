@@ -1,4 +1,6 @@
-package lanse.bluescript;
+package lanse.bluescript.editor;
+
+import lanse.bluescript.BlueProgramInterpreter;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -11,6 +13,7 @@ import javax.swing.undo.UndoManager;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,19 +23,14 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static lanse.bluescript.editor.EditorUtils.*;
+
 public class BlueScriptEditor {
-
-    //TODO - add area for printing to show up
-
-    private static final Color BACKGROUND = new Color(43, 43, 43);
-    private static final Color PANEL = new Color(49, 51, 53);
-    private static final Color TOOLBAR = new Color(60, 63, 65);
-    private static final Color BORDER = new Color(70, 73, 75);
-    private static final Color TEXT = new Color(220, 220, 220);
-    protected static final Color MUTED = new Color(150, 150, 150);
 
     private JFrame frame;
     private JFrame parent;
+
+    private AirportTerminal terminal;
 
     private Container previousContent;
     private String previousTitle;
@@ -50,8 +48,6 @@ public class BlueScriptEditor {
     private boolean loadingFile;
 
     private record FileNode(Path path) {}
-
-    private BlueScriptEditor() {}
 
     public static void openEditor(Optional<JFrame> parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
         SwingUtilities.invokeLater(() -> {
@@ -191,6 +187,8 @@ public class BlueScriptEditor {
     }
 
     private JPanel createMainPanel() {
+        terminal = new AirportTerminal();
+
         editor = new JTextPane();
         editor.setBackground(BACKGROUND);
         editor.setForeground(TEXT);
@@ -271,15 +269,38 @@ public class BlueScriptEditor {
         projectPanel.add(projectTitle, BorderLayout.NORTH);
         projectPanel.add(new JScrollPane(projectTree), BorderLayout.CENTER);
 
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, projectPanel, editorScroll);
+        // Editor + terminal
+        terminal.editorTerminalSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, editorScroll, null);
+        terminal.editorTerminalSplit.setResizeWeight(1.0);
+        terminal.editorTerminalSplit.setDividerSize(5);
+        terminal.editorTerminalSplit.setBorder(null);
+        terminal.editorTerminalSplit.setBackground(BACKGROUND);
 
-        split.setDividerLocation(260);
-        split.setDividerSize(5);
-        split.setBorder(null);
-        split.setBackground(BACKGROUND);
+        // Left tool bar
+        JPanel toolStripe = new JPanel();
+        toolStripe.setLayout(new BoxLayout(toolStripe, BoxLayout.Y_AXIS));
+        toolStripe.setBackground(TOOLBAR);
+        toolStripe.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, BORDER));
+
+        //TODO - this shouldn't be text
+        JButton terminalButton = createButton(">_");
+        terminalButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        terminalButton.addActionListener(_ -> terminal.toggleTerminal());
+
+        toolStripe.add(Box.createVerticalStrut(8));
+        toolStripe.add(terminalButton);
+
+        // Project explorer + editor
+        JSplitPane projectEditorSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, projectPanel, terminal.editorTerminalSplit);
+
+        projectEditorSplit.setDividerLocation(260);
+        projectEditorSplit.setDividerSize(5);
+        projectEditorSplit.setBorder(null);
+        projectEditorSplit.setBackground(BACKGROUND);
 
         JPanel main = new JPanel(new BorderLayout());
-        main.add(split, BorderLayout.CENTER);
+        main.add(toolStripe, BorderLayout.WEST);
+        main.add(projectEditorSplit, BorderLayout.CENTER);
 
         return main;
     }
@@ -436,7 +457,7 @@ public class BlueScriptEditor {
         fileLabel.setText(name + (fileHasUnsavedChanges ? " *" : ""));
     }
 
-    private boolean confirmSaveChanges() {
+    protected boolean confirmSaveChanges() {
         if (!fileHasUnsavedChanges) {
             return true;
         }
@@ -497,22 +518,13 @@ public class BlueScriptEditor {
         parent.repaint();
     }
 
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-
-        button.setForeground(TEXT);
-        button.setBackground(TOOLBAR);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDER), new EmptyBorder(5, 10, 5, 10)));
-
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-        return button;
-    }
-
     //TODO - below code is wrong ai slop probably
 
     private void runCurrentFile() {
+        if (terminal.programRunning) {
+            return;
+        }
+
         if (currentFile == null) {
             JOptionPane.showMessageDialog(parent != null ? parent : frame, "No script is currently open.", "Cannot Run", JOptionPane.WARNING_MESSAGE);
             return;
@@ -530,13 +542,31 @@ public class BlueScriptEditor {
         Path packageRoot = findPackageRoot();
 
         if (packageRoot == null) {
-            JOptionPane.showMessageDialog(parent != null ? parent : frame, "Could not find the BlueScript package root.", "Cannot Run", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(parent != null ? parent : frame, "Could not find the package root (src/main/java).", "Cannot Run", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         String programID = packageRoot.relativize(currentFile).toString().replace('\\', '.').replace('/', '.').replaceFirst("\\.bs$", "");
 
+        // Open the terminal automatically.
+        if (!terminal.terminalVisible) {
+            terminal.toggleTerminal();
+        }
+
+        terminal.terminalOutput.setText("");
+        terminal.terminalOutput.append("> Running " + programID + "\n\n");
+
         statusLabel.setText("Running " + programID + "...");
+        terminal.programRunning = true;
+
+        // Preserve the application's original output streams.
+        terminal.originalOut = System.out;
+        terminal.originalErr = System.err;
+
+        PrintStream terminalStream = new PrintStream(new AirportTerminal.TerminalOutputStream(terminal), true, StandardCharsets.UTF_8);
+
+        System.setOut(terminalStream);
+        System.setErr(terminalStream);
 
         new SwingWorker<Void, Void>() {
             @Override
@@ -552,15 +582,20 @@ public class BlueScriptEditor {
                 try {
                     get();
                     statusLabel.setText("Finished running " + programID);
-
+                    terminal.printToTerminal("\n> Process finished successfully.\n");
                 } catch (Exception e) {
                     Throwable cause = e.getCause() != null ? e.getCause() : e;
 
                     cause.printStackTrace();
 
                     statusLabel.setText("Execution failed");
-
-                    JOptionPane.showMessageDialog(parent != null ? parent : frame, cause.getMessage(), "BlueScript Runtime Error", JOptionPane.ERROR_MESSAGE);
+                    terminal.printToTerminal("\n> Process finished with an error.\n");
+                } finally {
+                    terminalStream.flush();
+                    System.setOut(terminal.originalOut);
+                    System.setErr(terminal.originalErr);
+                    terminalStream.close();
+                    terminal.programRunning = false;
                 }
             }
         }.execute();

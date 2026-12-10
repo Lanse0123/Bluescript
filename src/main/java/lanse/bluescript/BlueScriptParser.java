@@ -144,7 +144,7 @@ public class BlueScriptParser {
         return compile(thisPackage, source);
     }
 
-    protected static List<Token> tokenize(String source) {
+    public static List<Token> tokenize(String source) {
         List<Token> out = new ArrayList<>();
         int i = 0, line = 1, col = 1;
 

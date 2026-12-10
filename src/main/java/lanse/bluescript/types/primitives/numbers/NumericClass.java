@@ -14,7 +14,7 @@ public abstract class NumericClass extends BlueClass {
     }
 
     @Override
-    public abstract Numeric newInstance(List<BlueObject> arguments);
+    public abstract Numeric newInstance(List<BlueObject> arguments, BlueClass subclass);
 
     public abstract Numeric fromBytes(byte[] bytes);
 }

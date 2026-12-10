@@ -36,7 +36,7 @@ public class VariableCollection {
                 return null;
             }
             if (declaredType.hasImplicitConstructorFor(newValue.getClazz())) {
-                newValue = declaredType.newInstance(List.of(newValue));
+                newValue = declaredType.newInstance(List.of(newValue), null);
             }
             return newValue;
         }

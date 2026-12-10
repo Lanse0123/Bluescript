@@ -1,7 +1,5 @@
 package lanse.bluescript.types.primitives.map;
 
-import lanse.bluescript.BlueScriptInterpreter;
-import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
@@ -18,7 +16,7 @@ public class BlueMapClass extends BlueClass {
     }
 
     @Override
-    public BlueMap newInstance(List<BlueObject> arguments) {
+    public BlueMap newInstance(List<BlueObject> arguments, BlueClass subclass) {
         return null;
     }
 }

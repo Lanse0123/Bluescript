@@ -17,7 +17,7 @@ public class BigDubClass extends NumericClass {
     }
 
     @Override
-    public BigDub newInstance(List<BlueObject> arguments) {
+    public BigDub newInstance(List<BlueObject> arguments, BlueClass subclass) {
         if (arguments.size() != 1) {
             throw new RuntimeException("Expected exactly 1 argument for creating a number, but got " + arguments.size());
         }

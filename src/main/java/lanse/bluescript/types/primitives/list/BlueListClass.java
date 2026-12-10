@@ -1,7 +1,5 @@
 package lanse.bluescript.types.primitives.list;
 
-import lanse.bluescript.BlueScriptInterpreter;
-import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
@@ -14,7 +12,7 @@ public class BlueListClass extends BlueClass {
     }
 
     @Override
-    public BlueList newInstance(List<BlueObject> arguments) {
+    public BlueList newInstance(List<BlueObject> arguments, BlueClass subclass) {
         return new BlueList(this, arguments);
     }
 }

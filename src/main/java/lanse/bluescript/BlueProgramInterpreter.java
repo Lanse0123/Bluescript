@@ -8,10 +8,7 @@ import lanse.bluescript.types.BlueObject;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class BlueProgramInterpreter {
     private Path withPackageRoot(String programID, Path packageRoot) {
@@ -84,7 +81,13 @@ public class BlueProgramInterpreter {
     private void handleScriptLoad(BlueScriptParser.Node root) {
         for (BlueScriptParser.Node node : root.dfs()) {
             if (node.type() == BytescriptTypes.CLASS) {
-                String name = node.value();
+                EnumSet<BluescriptClass.ClassModifiers> modifiers = EnumSet.noneOf(BluescriptClass.ClassModifiers.class);
+                String[] description = node.value().split(" ");
+                for (int i = 0; i < description.length - 1; i++) {
+                    modifiers.add(BluescriptClass.ClassModifiers.valueOf(description[i].toUpperCase(Locale.ROOT)));
+                }
+
+                String name = description[description.length - 1];
                 List<BlueScriptParser.Node> methodDeclarations = new ArrayList<>();
                 for (BlueScriptParser.Node child : node.children().getFirst().children()) {
                     if (child.type() == BytescriptTypes.FUNCTION) {
@@ -104,7 +107,7 @@ public class BlueProgramInterpreter {
                     BluescriptFunction.FunctionDefinition functionDefinition = new BluescriptFunction.FunctionDefinition(parameters, function.children().getLast());
                     methods.put(functionKey, functionDefinition);
                 }
-                classManager.addClass(name, new BluescriptClass(name, Map.of(), methods));
+                classManager.addClass(name, new BluescriptClass(name, modifiers, Map.of(), methods));
             }
         }
     }

@@ -63,7 +63,7 @@ public class ClassManager {
 
     //Don't call from outside BlueProgramInterpreter, since we need to make sure the class is loaded
     public BlueObject createObject(String objectClass, List<BlueObject> args) {
-        return classes.get(objectClass).newInstance(args);
+        return classes.get(objectClass).newInstance(args, null);
     }
 
     public BlueClass getClass(String type) {
@@ -125,7 +125,7 @@ public class ClassManager {
         }
 
         public BlueList builtinList(List<BlueObject> list) {
-            return classManager.blueListClass.newInstance(list);
+            return classManager.blueListClass.newInstance(list, null);
         }
 
         public BlueMap builtinMap(Map<BlueObject, BlueObject> values) {

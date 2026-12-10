@@ -17,7 +17,7 @@ public class BlueThreadPoolClass extends BlueClass {
     }
 
     @Override
-    public BlueObject newInstance(List<BlueObject> arguments) {
+    public BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) {
         if (arguments.size() != 2) {
             throw new RuntimeException("Expected 2 arguments for creating a threadpool but got " + arguments.size());
         }
@@ -34,7 +34,7 @@ public class BlueThreadPoolClass extends BlueClass {
             }
             return new BlueThreadPool(this, name, validatedWorkers);
         } else if (arguments.get(1) instanceof I32 number) {
-            List<BlueThread> workerThreads = IntStream.range(0, number.javaIntValue()).mapToObj(i -> new BlueThreadClass().newInstance(List.of(name.concat("-" + i)))).toList();
+            List<BlueThread> workerThreads = IntStream.range(0, number.javaIntValue()).mapToObj(i -> new BlueThreadClass().newInstance(List.of(name.concat("-" + i)), null)).toList();
             return new BlueThreadPool(this, name, workerThreads);
 
         } else {

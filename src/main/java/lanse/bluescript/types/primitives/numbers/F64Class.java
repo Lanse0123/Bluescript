@@ -1,7 +1,6 @@
 package lanse.bluescript.types.primitives.numbers;
 
-import lanse.bluescript.BlueScriptInterpreter;
-import lanse.bluescript.types.AnyFunction;
+import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
@@ -13,7 +12,7 @@ public class F64Class extends NumericClass {
     }
 
     @Override
-    public Numeric newInstance(List<BlueObject> arguments) {
+    public Numeric newInstance(List<BlueObject> arguments, BlueClass subclass) {
         return null;
     }
 

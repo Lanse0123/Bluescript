@@ -23,7 +23,7 @@ public abstract class BlueClass {
         return className;
     }
 
-    public abstract BlueObject newInstance(List<BlueObject> arguments);
+    public abstract BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass);
 
     public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getMethods() {
         return methods;

@@ -7,3 +7,6 @@ class customClass {
         print("Hello " + name + "!");
     }
 }
+
+hypothetical class parentClass {
+}

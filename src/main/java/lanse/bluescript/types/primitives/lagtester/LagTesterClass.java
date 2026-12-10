@@ -24,7 +24,7 @@ public class LagTesterClass extends BlueClass {
     }
 
     @Override
-    public BlueObject newInstance(List<BlueObject> arguments) {
+    public BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) {
         if (arguments.size() != 1) {
             throw new RuntimeException("Expected exactly 1 argument for creating a lagtester, but got " + arguments.size());
         }

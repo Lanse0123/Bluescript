@@ -537,6 +537,14 @@ public class BlueScriptParser {
                     return block(line);
                 }
 
+                case "abstract", "hypothetical" -> {
+                    take();
+                    expect("class");
+                    String className = name();
+                    expect("{");
+                    return node(CLASS, "abstract " + className, line, block(line));
+                }
+
                 case "class" -> {
                     take();
                     String className = name();

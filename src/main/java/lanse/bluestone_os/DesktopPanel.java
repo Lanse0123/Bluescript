@@ -1,5 +1,6 @@
 package lanse.bluestone_os;
 
+import lanse.bluestone_os.components.BottomBar;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.InteractableComponent;
 import lanse.bluestone_os.components.WindowComponent;
@@ -20,6 +21,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     private final List<InteractableComponent> components = new ArrayList<>();
     private InteractableComponent mostRecentlyInteractedComponent = null;
     public int clickCount = 0;
+    private final BottomBar bottomBar = new BottomBar();
 
     public DesktopPanel() {
         backgroundImage = BlueDesktop.getDesktopBackgroundImage();
@@ -55,6 +57,8 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         for (InteractableComponent component : components){
             component.draw(g2d, screenWidth, screenHeight);
         }
+
+        bottomBar.draw(g2d, screenWidth, screenHeight);
     }
 
     @Override
@@ -77,6 +81,11 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         int x = e.getX();
         int y = e.getY();
         boolean leftOrRightClick = e.getButton() == MouseEvent.BUTTON1;
+
+        if (bottomBar.overlapsPoint(y, getHeight())){
+            bottomBar.onClick(x, y);
+            return;
+        }
 
         if (mostRecentlyInteractedComponent != null){
             if (mostRecentlyInteractedComponent.overlapsPoint(x, y)){

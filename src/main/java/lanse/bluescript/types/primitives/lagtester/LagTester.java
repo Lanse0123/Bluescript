@@ -12,9 +12,10 @@ public class LagTester extends BlueObject {
     public LagTester(BlueClass clazz, BlueString label) {
         super(clazz);
         this.label = label;
+        start();
     }
 
-    public void start() {
+    private void start() {
         this.startTime = System.nanoTime();
         this.running = true;
     }

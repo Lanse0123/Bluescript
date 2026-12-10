@@ -1,26 +1,35 @@
 package lanse.bluescript.types.primitives.string;
 
+import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 public class BlueString extends BlueObject {
     private final String text;
 
-    public BlueString(BlueStringClass clazz, String text) {
+    public BlueString(BlueClass clazz, String text) {
         super(clazz);
         this.text = text;
     }
 
-    public BlueString(BlueStringClass clazz, BlueString other) {
+    public BlueString(BlueClass clazz, BlueString other) {
         super(clazz);
         this.text = other.text;
     }
 
     public BlueString concat(String other) {
-        return new BlueString((BlueStringClass) getClazz(), text + other);
+        return new BlueString(getClazz(), text + other);
     }
 
     public BlueString concat(BlueString other) {
-        return new BlueString((BlueStringClass) getClazz(), text + other.text);
+        return new BlueString(getClazz(), text + other.text);
+    }
+
+    public BlueString toLower() {
+        return new BlueString(getClazz(), text.toLowerCase());
+    }
+
+    public BlueString toUpper() {
+        return new BlueString(getClazz(), text.toUpperCase());
     }
 
     @Override

@@ -1,6 +1,7 @@
 package lanse.bluescript;
 
 import lanse.bluescript.keywordlike.BytescriptTypes;
+import lanse.bluescript.types.BluescriptFunction;
 import lanse.bluescript.types.primitives.ClassManager;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
@@ -90,7 +91,7 @@ public class BlueProgramInterpreter {
                         methodDeclarations.add(child);
                     }
                 }
-                Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods = new HashMap<>();
+                Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> methods = new HashMap<>();
                 for (BlueScriptParser.Node function : methodDeclarations) {
                     //TODO: allow classes to reference later-defined classes or themselves in their arguments
                     List<BlueScriptInterpreter.ParameterData> parameters = new ArrayList<>(function.children().size() - 1);
@@ -99,8 +100,8 @@ public class BlueProgramInterpreter {
                         BlueClass parameterType = getClass(function.children().get(i).children().getFirst().value());
                         parameters.add(new BlueScriptInterpreter.ParameterData(parameterName, parameterType, false));
                     }
-                    BlueScriptInterpreter.FunctionKey functionKey = new BlueScriptInterpreter.FunctionKey(function.value(), parameters.stream().map(BlueScriptInterpreter.ParameterData::expectedType).toList());
-                    BlueScriptInterpreter.FunctionDefinition functionDefinition = new BlueScriptInterpreter.FunctionDefinition(parameters, function.children().getLast());
+                    BluescriptFunction.FunctionKey functionKey = new BluescriptFunction.FunctionKey(function.value(), parameters.stream().map(BlueScriptInterpreter.ParameterData::expectedType).toList());
+                    BluescriptFunction.FunctionDefinition functionDefinition = new BluescriptFunction.FunctionDefinition(parameters, function.children().getLast());
                     methods.put(functionKey, functionDefinition);
                 }
                 classManager.addClass(name, new BluescriptClass(name, Map.of(), methods));

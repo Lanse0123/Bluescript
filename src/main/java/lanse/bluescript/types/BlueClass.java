@@ -1,7 +1,5 @@
 package lanse.bluescript.types;
 
-import lanse.bluescript.BlueScriptInterpreter;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -10,10 +8,10 @@ public abstract class BlueClass {
     private final String className;
     private final BlueClass parent;
 
-    private final Map<BlueScriptInterpreter.FunctionKey, ? extends AnyFunction> methods;
-    private final Map<BlueScriptInterpreter.FunctionKey, ? extends AnyFunction> constructors;
+    private final Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods;
+    private final Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> constructors;
 
-    public BlueClass(String className, Map<BlueScriptInterpreter.FunctionKey, ? extends AnyFunction> methods) {
+    public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods) {
         this.className = className;
         this.parent = null;
 
@@ -27,7 +25,7 @@ public abstract class BlueClass {
 
     public abstract BlueObject newInstance(List<BlueObject> arguments);
 
-    public Map<BlueScriptInterpreter.FunctionKey, ? extends AnyFunction> getMethods() {
+    public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getMethods() {
         return methods;
     }
 

@@ -3,12 +3,12 @@ package lanse.bluescript;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
+import lanse.bluescript.types.BluescriptFunction;
 import lanse.bluescript.types.primitives.ClassManager;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
 import lanse.bluescript.types.primitives.numbers.BigInt;
-import lanse.bluescript.types.primitives.numbers.I32;
 import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.threads.BlueThread;
 import lanse.bluescript.types.primitives.threads.BlueThreadPool;
@@ -34,13 +34,11 @@ public class BlueScriptInterpreter {
             return new VariableCollection.VariableData(expectedType, value, isFinal);
         }
     }
-    public record FunctionKey(String name, List<BlueClass> types) {}
-    public record FunctionDefinition(List<ParameterData> parameters, BlueScriptParser.Node body) implements AnyFunction {}
 
     private final BlueProgramInterpreter programInterpreter;
     //this is what should not have been reassigned, so go undo that when variables go missing next
     private VariableCollection globals = null;
-    private final Map<FunctionKey, AnyFunction> functions = new HashMap<>();
+    private final Map<BluescriptFunction.FunctionKey, AnyFunction> functions = new HashMap<>();
     private final BlueScriptParser.Node program;
 
     public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program) {
@@ -97,8 +95,8 @@ public class BlueScriptInterpreter {
                     functionArguments.add(paramClass);
                     functionArgumentNames.add(new ParameterData(node.children().get(i).value(), paramClass, false));
                 }
-                FunctionKey functionKey = new FunctionKey(functionName, functionArguments);
-                FunctionDefinition functionDefinition = new FunctionDefinition(functionArgumentNames, body);
+                BluescriptFunction.FunctionKey functionKey = new BluescriptFunction.FunctionKey(functionName, functionArguments);
+                BluescriptFunction.FunctionDefinition functionDefinition = new BluescriptFunction.FunctionDefinition(functionArgumentNames, body);
 
                 functions.put(functionKey, functionDefinition);
             }
@@ -450,22 +448,36 @@ public class BlueScriptInterpreter {
                     yield BuiltinMacro.getMacro(funValue).execute(this, arguments, node);
                 } else {
                     List<BlueObject> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
-                    FunctionDefinition definition;
+                    AnyFunction definition;
+                    BlueObject hostObject;
 
                     if (function.type().equals(BytescriptTypes.NAME)) {
+                        hostObject = null;
                         definition = getFunctionDefinition(functionArguments, funValue, functions);
                     }
                     else if (function.type().equals(BytescriptTypes.MEMBER)) {
-                        definition = getFunctionDefinition(functionArguments, funValue, (evaluate(function.children().getFirst(), arguments)).getClazz().getMethods());
+                        hostObject = evaluate(function.children().getFirst(), arguments);
+                        definition = getFunctionDefinition(functionArguments, funValue, hostObject.getClazz().getMethods());
                     }
                     else {
                         throw error("Unknown function, got a " + function.type(), node);
                     }
 
-                    Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, definition);
-                    //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
-                    execute(definition.body, globals.childScope(resolvedFunctionParameters));
-                    yield null;
+                    yield switch (definition) {
+                        case AnyFunction.NoArgsOneReturnPrivilegedFunction noArgsOneReturnPrivilegedFunction -> {
+                            yield noArgsOneReturnPrivilegedFunction.execute(hostObject);
+                        }
+                        case AnyFunction.NoArgsPrivilegedFunction noArgsPrivilegedFunction -> {
+                            noArgsPrivilegedFunction.execute(hostObject);
+                            yield null;
+                        }
+                        case BluescriptFunction.FunctionDefinition functionDefinition -> {
+                            Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, functionDefinition);
+                            //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
+                            execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
+                            yield null;
+                        }
+                    };
                 }
             }
 
@@ -482,21 +494,21 @@ public class BlueScriptInterpreter {
     }
 
     @NotNull
-    public static FunctionDefinition getFunctionDefinition(List<BlueObject> functionArguments, String funValue, Map<FunctionKey, ? extends AnyFunction> potentialFunctions) {
+    public static AnyFunction getFunctionDefinition(List<BlueObject> functionArguments, String funValue, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> potentialFunctions) {
         List<BlueClass> argumentTypes = functionArguments.stream().map(BlueObject::getClazz).toList();
         //TODO: enable running a java-defined function
-        AnyFunction definition = potentialFunctions.get(new FunctionKey(funValue, argumentTypes));
-        if (!(definition instanceof FunctionDefinition bluescriptDefinition)) {
+        AnyFunction definition = potentialFunctions.get(new BluescriptFunction.FunctionKey(funValue, argumentTypes));
+        if (definition == null) {
             throw error("Unable to find function " + funValue + " for arguments " + functionArguments + " (types=" + argumentTypes + ")");
         }
-        return bluescriptDefinition;
+        return definition;
     }
 
     @NotNull
-    public static Map<String, VariableCollection.VariableData> createResolvedFunctionParameters(List<BlueObject> functionArguments, FunctionDefinition definition) {
+    public static Map<String, VariableCollection.VariableData> createResolvedFunctionParameters(List<BlueObject> functionArguments, BluescriptFunction.FunctionDefinition definition) {
         Map<String, VariableCollection.VariableData> resolvedFunctionParameters = new HashMap<>(functionArguments.size());
         for (int i = 0; i < functionArguments.size(); i++) {
-            resolvedFunctionParameters.put(definition.parameters.get(i).name, definition.parameters.get(i).resolve(functionArguments.get(i)));
+            resolvedFunctionParameters.put(definition.parameters().get(i).name, definition.parameters().get(i).resolve(functionArguments.get(i)));
         }
         return resolvedFunctionParameters;
     }

@@ -1,7 +1,7 @@
 string value = "heLLo";
 
-string value1 = lowercase(value);
-string value2 = uppercase(value);
+string value1 = value.toLower();
+string value2 = value.toUpper();
 
 print(value1);
 print(value2);

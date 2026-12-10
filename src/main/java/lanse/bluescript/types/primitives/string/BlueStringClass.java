@@ -1,14 +1,21 @@
 package lanse.bluescript.types.primitives.string;
 
+import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.BluescriptFunction;
 
 import java.util.List;
 import java.util.Map;
 
 public class BlueStringClass extends BlueClass {
     public BlueStringClass() {
-        super("string", Map.of());
+        super("string", Map.of(
+                new BluescriptFunction.FunctionKey("toLower", List.of()),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).toLower(),
+                new BluescriptFunction.FunctionKey("toUpper", List.of()),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).toUpper()
+        ));
     }
 
     public BlueString string(String text) {

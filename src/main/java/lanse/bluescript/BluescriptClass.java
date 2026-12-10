@@ -2,6 +2,7 @@ package lanse.bluescript;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.BluescriptFunction;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -14,10 +15,10 @@ public class BluescriptClass extends BlueClass {
     private final String className;
     private final Map<String, BlueClass> fieldNamesToTypes;
 
-    private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods;
-    private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> constructors;
+    private final Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> methods;
+    private final Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> constructors;
 
-    public BluescriptClass(String className, Map<String, BlueClass> fieldNamesToTypes, Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods) {
+    public BluescriptClass(String className, Map<String, BlueClass> fieldNamesToTypes, Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> methods) {
         super(className, methods);
         this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -30,7 +31,7 @@ public class BluescriptClass extends BlueClass {
     }
 
     public BluescriptObject newInstance(List<BlueObject> arguments) {
-        BlueScriptInterpreter.FunctionDefinition constructorDefinition = BlueScriptInterpreter.getFunctionDefinition(arguments, className, constructors);
+        BluescriptFunction.FunctionDefinition constructorDefinition = (BluescriptFunction.FunctionDefinition) BlueScriptInterpreter.getFunctionDefinition(arguments, className, constructors);
         Map<String, VariableCollection.VariableData> resolvedFunctionParameters = BlueScriptInterpreter.createResolvedFunctionParameters(arguments, constructorDefinition);
         return newInstance(resolvedFunctionParameters);
     }
@@ -60,7 +61,7 @@ public class BluescriptClass extends BlueClass {
         return new BluescriptObject(this, realArgs);
     }
 
-    public Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> getMethods() {
+    public Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> getMethods() {
         return methods;
     }
 

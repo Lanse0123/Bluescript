@@ -1,4 +1,4 @@
-lagtest looper;
+lagtest looper = "looper";
 
 int count = 0;
 int otherCount = 1___________________________________________________________________________________________________0;
@@ -10,6 +10,6 @@ loop (10_000_000 times){
     count++;
 }
 
-stop(looper);
+looper.finish();
 
 print_nodes;

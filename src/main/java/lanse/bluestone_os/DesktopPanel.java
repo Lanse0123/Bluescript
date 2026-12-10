@@ -1,16 +1,29 @@
 package lanse.bluestone_os;
 
+import lanse.bluestone_os.components.DesktopComponent;
+import lanse.bluestone_os.components.InteractableComponent;
+import lanse.bluestone_os.components.WindowComponent;
+
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
-public class DesktopPanel extends JPanel {
+public class DesktopPanel extends JPanel implements MouseWheelListener, MouseListener, MouseMotionListener, KeyListener {
+
+    //This is just GamePanel but renamed
 
     private BufferedImage backgroundImage;
+    private final List<InteractableComponent> components = new ArrayList<>();
+    private InteractableComponent mostRecentlyInteractedComponent = null;
+    public int clickCount = 0;
 
     public DesktopPanel() {
         backgroundImage = BlueDesktop.getDesktopBackgroundImage();
         setBackground(Color.BLACK);
+        components.add(new DesktopComponent("Hello World", false, 10, 10));
     }
 
     @Override
@@ -20,5 +33,114 @@ public class DesktopPanel extends JPanel {
         if (backgroundImage != null) {
             g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), null);
         }
+
+        Graphics2D g2d = (Graphics2D) g;
+        int screenWidth = getWidth();
+        int screenHeight = getHeight();
+
+        for (InteractableComponent component : components){
+            component.draw(g2d, screenWidth, screenHeight);
+        }
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        int x = e.getX();
+        int y = e.getY();
+        boolean leftOrRightClick = e.getButton() == MouseEvent.BUTTON1;
+
+        if (mostRecentlyInteractedComponent != null){
+            if (mostRecentlyInteractedComponent.overlapsPoint(x, y)){
+                clickCount++;
+                mostRecentlyInteractedComponent.onClick(leftOrRightClick, clickCount);
+                return;
+            }
+            else {
+                if (mostRecentlyInteractedComponent instanceof DesktopComponent desktopComponent){
+                    desktopComponent.isHighlighted = false;
+                }
+                mostRecentlyInteractedComponent = null;
+            }
+        }
+
+        clickCount = 0;
+        List<InteractableComponent> componentWindowList = new ArrayList<>();
+        List<InteractableComponent> componentAppList = new ArrayList<>();
+
+        for (InteractableComponent component : components){
+            if (component instanceof WindowComponent){
+                componentWindowList.add(component);
+            } else {
+                componentAppList.add(component);
+            }
+        }
+
+        for (InteractableComponent component : componentWindowList){
+            if (component.overlapsPoint(x, y)){
+                clickCount++;
+                component.onClick(leftOrRightClick, clickCount);
+                mostRecentlyInteractedComponent = component;
+                return;
+            }
+        }
+
+        for (InteractableComponent component : componentAppList){
+            if (component.overlapsPoint(x, y)) {
+                clickCount++;
+                component.onClick(leftOrRightClick, clickCount);
+                mostRecentlyInteractedComponent = component;
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseMoved(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseWheelMoved(MouseWheelEvent e) {
+
     }
 }

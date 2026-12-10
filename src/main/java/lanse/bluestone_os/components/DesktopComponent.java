@@ -1,6 +1,6 @@
 package lanse.bluestone_os.components;
 
-import lanse.bluestone_os.TextureKey;
+import lanse.bluestone_os.utils.TextureKey;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;

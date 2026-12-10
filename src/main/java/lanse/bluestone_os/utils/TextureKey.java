@@ -1,4 +1,4 @@
-package lanse.bluestone_os;
+package lanse.bluestone_os.utils;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;

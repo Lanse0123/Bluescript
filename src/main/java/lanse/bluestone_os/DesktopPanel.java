@@ -3,6 +3,7 @@ package lanse.bluestone_os;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.InteractableComponent;
 import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.utils.FPSCounter;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,6 +25,19 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         backgroundImage = BlueDesktop.getDesktopBackgroundImage();
         setBackground(Color.BLACK);
         components.add(new DesktopComponent("Hello World", false, 10, 10));
+
+        //TODO - make reloadable
+        new Timer(1000 / FPSCounter.FRAMES_PER_SECCOND, _ -> repaint()).start();
+
+        addMouseWheelListener(this);
+        addMouseListener(this);
+        addMouseMotionListener(this);
+        addKeyListener(this);
+        setFocusTraversalKeysEnabled(false); //bizarre fix for TAB for chat for command for hint autocomplete
+
+        setFocusable(true);
+        requestFocus();
+        requestFocusInWindow();
     }
 
     @Override

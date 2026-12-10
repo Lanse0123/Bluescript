@@ -51,12 +51,11 @@ public class BlueScriptEditor {
 
     private record FileNode(Path path) {}
 
-    public static void openEditor(Optional<JFrame> parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
+    public void openEditor(Optional<JFrame> parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
         Settings.loadSettings();
 
         SwingUtilities.invokeLater(() -> {
-            BlueScriptEditor instance = new BlueScriptEditor();
-            instance.parent = parent.orElse(null);
+            this.parent = parent.orElse(null);
 
             Path selectedPath;
 
@@ -64,7 +63,7 @@ public class BlueScriptEditor {
                 selectedPath = scriptPath.get().toAbsolutePath().normalize();
 
                 if (!Files.exists(selectedPath)) {
-                    JOptionPane.showMessageDialog(instance.parent, "The specified path does not exist:\n" + selectedPath, "Project Not Found", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this.parent, "The specified path does not exist:\n" + selectedPath, "Project Not Found", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
             } else {
@@ -72,7 +71,7 @@ public class BlueScriptEditor {
                 chooser.setDialogTitle("Open BlueScript Project");
                 chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
-                if (chooser.showOpenDialog(instance.parent) != JFileChooser.APPROVE_OPTION) {
+                if (chooser.showOpenDialog(this.parent) != JFileChooser.APPROVE_OPTION) {
                     return;
                 }
 
@@ -80,21 +79,21 @@ public class BlueScriptEditor {
             }
 
             if (Files.isDirectory(selectedPath)) {
-                instance.projectPath = selectedPath;
+                this.projectPath = selectedPath;
             } else {
-                instance.projectPath = selectedPath.getParent();
-                instance.currentFile = selectedPath;
+                this.projectPath = selectedPath.getParent();
+                this.currentFile = selectedPath;
             }
 
-            if (instance.projectPath == null || !Files.isDirectory(instance.projectPath)) {
-                JOptionPane.showMessageDialog(instance.parent, "Could not determine the project directory.", "Invalid Project", JOptionPane.ERROR_MESSAGE);
+            if (this.projectPath == null || !Files.isDirectory(this.projectPath)) {
+                JOptionPane.showMessageDialog(this.parent, "Could not determine the project directory.", "Invalid Project", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
-            instance.createWindow();
+            this.createWindow();
 
-            if (instance.currentFile != null) {
-                instance.selectFile(instance.currentFile);
+            if (this.currentFile != null) {
+                this.selectFile(this.currentFile);
             }
 
             if (shouldCreateNewForBonk) {
@@ -597,6 +596,18 @@ public class BlueScriptEditor {
             } catch (BadLocationException e) {
                 e.printStackTrace();
             }
+        });
+    }
+
+    public void clearErrorHighlights() {
+        SwingUtilities.invokeLater(() -> {
+            Highlighter highlighter = editor.getHighlighter();
+
+            for (Object tag : errorHighlights) {
+                highlighter.removeHighlight(tag);
+            }
+
+            errorHighlights.clear();
         });
     }
 

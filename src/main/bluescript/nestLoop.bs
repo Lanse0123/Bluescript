@@ -1,6 +1,6 @@
 var count = 0;
 
-loop (10){
+loop (10 times){
     loop(10 times){
         print(count++);
     }

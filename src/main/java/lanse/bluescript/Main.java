@@ -13,6 +13,8 @@ public class Main {
 
     private static final String scriptID = "newTest";
 
+    public static BlueScriptEditor blueScriptEditor;
+
     public static void main(String[] args) {
         doGlobalInitializations();
 
@@ -25,7 +27,8 @@ public class Main {
 //        interpreter.run(scriptID);
 
         //TODO - it doesnt open the file from this call, you need to click another then click original to open it
-        BlueScriptEditor.openEditor(Optional.empty(), Optional.of(interpreter.getProgramPath(scriptID)), false);
+        blueScriptEditor = new BlueScriptEditor();
+        blueScriptEditor.openEditor(Optional.empty(), Optional.of(interpreter.getProgramPath(scriptID)), false);
     }
 
     private static void doGlobalInitializations() {

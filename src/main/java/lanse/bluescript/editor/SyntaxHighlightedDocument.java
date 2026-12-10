@@ -1,6 +1,7 @@
 package lanse.bluescript.editor;
 
 import lanse.bluescript.BlueScriptParser;
+import lanse.bluescript.Main;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 
 import javax.swing.event.UndoableEditEvent;
@@ -80,6 +81,8 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
             } catch (RuntimeException e) {
                 return;
             }
+
+            Main.blueScriptEditor.clearErrorHighlights();
 
             // clear existing styles only after it tokenizes
             setCharacterAttributes(0, getLength(), defaultStyle, true);

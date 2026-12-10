@@ -39,6 +39,7 @@ public class BlueScriptInterpreter {
     private VariableCollection globals = null;
     private final Map<BluescriptFunction.FunctionKey, AnyFunction> functions = new HashMap<>();
     private final BlueScriptParser.Node program;
+    private BlueObject lastReturnValue = null;
 
     public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program) {
         this.programInterpreter = programInterpreter;
@@ -48,7 +49,8 @@ public class BlueScriptInterpreter {
     private enum Flow {
         NORMAL,
         BREAK,
-        CONTINUE
+        CONTINUE,
+        RETURN
     }
 
     public void run() {
@@ -171,6 +173,9 @@ public class BlueScriptInterpreter {
                     if (flow == Flow.BREAK) {
                         break;
                     }
+                    if (flow == Flow.RETURN) {
+                        return Flow.RETURN;
+                    }
 
                     current.increment();
                     // CONTINUE proceeds to the next iteration.
@@ -188,6 +193,9 @@ public class BlueScriptInterpreter {
 
                     if (flow == Flow.BREAK) {
                         break;
+                    }
+                    if (flow == Flow.RETURN) {
+                        return Flow.RETURN;
                     }
 
                     // CONTINUE naturally rechecks the condition.
@@ -213,6 +221,9 @@ public class BlueScriptInterpreter {
 
                     if (flow == Flow.BREAK) {
                         break;
+                    }
+                    if (flow == Flow.RETURN) {
+                        return Flow.RETURN;
                     }
 
                     // Both NORMAL and CONTINUE execute the update.
@@ -271,6 +282,11 @@ public class BlueScriptInterpreter {
 //                } else {
 //                    throw error("Cannot stop " + target, node);
 //                }
+            }
+
+            case RETURN -> {
+                lastReturnValue = evaluate(node.children().getFirst(), arguments);
+                return Flow.RETURN;
             }
 
             default -> throw error("Unsupported statement: " + node.type(), node);
@@ -458,17 +474,20 @@ public class BlueScriptInterpreter {
 
                     yield switch (definition) {
                         case AnyFunction.NoArgsOneReturnPrivilegedFunction noArgsOneReturnPrivilegedFunction -> {
+                            lastReturnValue = null;
                             yield noArgsOneReturnPrivilegedFunction.execute(hostObject);
                         }
                         case AnyFunction.NoArgsPrivilegedFunction noArgsPrivilegedFunction -> {
                             noArgsPrivilegedFunction.execute(hostObject);
-                            yield null;
+                            yield lastReturnValue = null;
                         }
                         case BluescriptFunction.FunctionDefinition functionDefinition -> {
                             Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, functionDefinition);
                             //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
                             execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
-                            yield null;
+                            BlueObject returnValue = lastReturnValue;
+                            lastReturnValue = null;
+                            yield returnValue;
                         }
                     };
                 }

@@ -3,12 +3,13 @@ package lanse.bluescript.types.primitives.list;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.numbers.U32;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 
-public class BlueList extends BlueObject {
+public class BlueList extends BlueObject implements Iterable<BlueObject> {
     private List<BlueObject> list;
 
     public BlueList(BlueClass clazz, List<BlueObject> list) {
@@ -31,5 +32,11 @@ public class BlueList extends BlueObject {
     @Override
     public String toString() {
         return list.toString();
+    }
+
+    @NotNull
+    @Override
+    public Iterator<BlueObject> iterator() {
+        return list.iterator();
     }
 }

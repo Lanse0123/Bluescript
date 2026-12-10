@@ -4,8 +4,6 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,41 +63,4 @@ public class BluescriptClass extends BlueClass {
         return methods;
     }
 
-    private static boolean valueInstanceOfType(String type, Object value) {
-        //TODO: fill out better
-        return switch (type) {
-            case "byte" -> value instanceof Byte;
-            case "short" -> value instanceof Short;
-            case "int" -> value instanceof Integer;
-            case "long" -> value instanceof Long;
-            case "signal" -> value instanceof Signal;
-            case "bigint" -> value instanceof BigInteger;
-            case "bigdub" -> value instanceof BigDecimal;
-            case "float" -> value instanceof Float;
-            case "double" -> value instanceof Double;
-            case "var" -> false; //TODO: idk
-            case "list" -> value instanceof List<?>;
-            case "hashmap" -> value instanceof Map<?,?>;
-            case "hashpool" -> value instanceof Map<?,?>;
-            case "thread" -> false;
-            case "threadpool" -> false;
-            case "char" -> value instanceof Character;
-            case "string" -> value instanceof String;
-            case "random" -> false;
-            case "boolean" -> value instanceof Boolean;
-            default -> false; //TODO: support custom class comparisons
-        };
-
-    }
-
-    public static String typeName(Object value) {
-        return switch (value) {
-            case Byte _ -> "byte";
-            case Integer _ -> "int";
-            case String _ -> "string";
-            case BluescriptObject o -> o.getClazz().getName();
-            case null -> "void";
-            default -> throw new RuntimeException("Unknown type " + value.getClass().getSimpleName());
-        };
-    }
 }

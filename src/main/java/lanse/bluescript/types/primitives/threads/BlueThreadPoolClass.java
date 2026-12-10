@@ -1,5 +1,6 @@
 package lanse.bluescript.types.primitives.threads;
 
+import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.numbers.I32;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.BlueClass;
@@ -18,19 +19,16 @@ public class BlueThreadPoolClass extends BlueClass {
     @Override
     public BlueObject newInstance(List<BlueObject> arguments) {
         if (arguments.size() != 2) {
-            throw new RuntimeException("Expected 1 argument for creating a threadpool but got " + arguments.size());
+            throw new RuntimeException("Expected 2 arguments for creating a threadpool but got " + arguments.size());
         }
         if (!(arguments.get(0) instanceof BlueString name)) {
             throw new RuntimeException("Cannot create a threadpool with an argument of type " + arguments.getFirst().getClazz().getName() + " for the name");
         }
-        if (arguments.get(1) instanceof List<?> workers) {
-            List<BlueThread> validatedWorkers = new ArrayList<>(workers.size());
-            for (Object arg : workers) {
-                if (!(arg instanceof BlueObject object)) {
-                    throw new RuntimeException("What! Non-bluescript object of type " + arg.getClass().getSimpleName() + " in the arguments");
-                }
-                if (!(object instanceof BlueThread worker)) {
-                    throw new RuntimeException("Invalid worker of type " + object.getClazz().getName());
+        if (arguments.get(1) instanceof BlueList workers) {
+            List<BlueThread> validatedWorkers = new ArrayList<>(workers.javaSize());
+            for (BlueObject arg : workers) {
+                if (!(arg instanceof BlueThread worker)) {
+                    throw new RuntimeException("Invalid worker of type " + arg.getClazz().getName());
                 }
                 validatedWorkers.add(worker);
             }

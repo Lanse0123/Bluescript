@@ -10,13 +10,12 @@ import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
 import lanse.bluescript.types.primitives.numbers.BigInt;
 import lanse.bluescript.types.primitives.numbers.U32;
-import lanse.bluescript.types.primitives.threads.BlueThread;
-import lanse.bluescript.types.primitives.threads.BlueThreadPool;
 import lanse.bluescript.types.primitives.numbers.Numeric;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.threads.GenericThread;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigInteger;
@@ -229,21 +228,15 @@ public class BlueScriptInterpreter {
 
             case RUN -> {
                 BlueScriptParser.Node variableName = node.children().getFirst();
-                BlueClass variableType = arguments.getDeclaredVariableType(variableName);
-                Object variableValue = arguments.getVariableValue(variableName);
+                BlueObject variableValue = arguments.getVariableValue(variableName);
 
                 BlueScriptParser.Node body = node.children().get(1);
 
-                if (variableType.equals("thread")){
-                    if (!(variableValue instanceof BlueThread blueThread)) {
-                        throw error("Variable type is Thread but value is actually " + variableValue.getClass().getSimpleName(), variableName);
-                    }
-                    blueThread.addTask(() -> execute(body, arguments.childScope()));
-                } else if (variableType.equals("threadpool")){
-                    if (!(variableValue instanceof BlueThreadPool blueThreadPool)) {
-                        throw error("Variable type is ThreadPool but value is actually " + variableValue.getClass().getSimpleName(), variableName);
-                    }
-                    blueThreadPool.addTask(() -> execute(body, arguments.childScope()));
+                if (variableValue instanceof GenericThread thread) {
+                    thread.addTask(() -> execute(body, arguments.childScope()));
+                }
+                else {
+                    throw error("Cannot call run on non-thread variable of class " + variableValue.getClazz().getName(), node);
                 }
             }
 

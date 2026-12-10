@@ -8,5 +8,4 @@ run(value){
     print("bye");
 }
 
-//TODO: fix parsing error at end of file
 print_nodes;

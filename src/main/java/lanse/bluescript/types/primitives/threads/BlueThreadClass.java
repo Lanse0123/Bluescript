@@ -3,6 +3,7 @@ package lanse.bluescript.types.primitives.threads;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,11 @@ import java.util.Map;
 public class BlueThreadClass extends BlueClass {
     public BlueThreadClass() {
         super("thread", Map.of());
+    }
+
+    @Override
+    public boolean hasImplicitConstructorFor(BlueClass other) {
+        return other instanceof BlueStringClass;
     }
 
     @Override

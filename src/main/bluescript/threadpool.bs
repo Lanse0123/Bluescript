@@ -2,7 +2,7 @@ thread name1 = "name1";
 thread name2 = "name2";
 thread name3 = "name3";
 
-threadpool name4 = ["pool", [name1, name2, name3]];
+threadpool name4 = new threadpool("pool", [name1, name2, name3]);
 
 run(name1){
   print("1: got here first!");
@@ -14,6 +14,7 @@ run(name1){
   print("1: and now me");
 }
 
+//TODO: we want this to parse as a constructor, but I don't want implicit conversion from lists in general. Should we be doing something different during parsing rather than interpreting?
 threadpool name5 = ["anonymousPool", 3];
 
 run(name5){

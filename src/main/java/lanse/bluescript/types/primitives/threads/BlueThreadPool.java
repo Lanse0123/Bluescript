@@ -7,44 +7,30 @@ import lanse.bluescript.types.BlueObject;
 import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
 
-public class BlueThreadPool extends BlueObject {
-    private final LinkedBlockingQueue<Runnable> queuedTasks;
-    private final Thread queueThread;
+public class BlueThreadPool extends GenericThread {
     private final List<BlueThread> workerThreads;
-    private final BlueString name;
 
     public BlueThreadPool(BlueClass clazz, BlueString name, List<BlueThread> workerThreads) {
-        super(clazz);
-        this.name = name;
-        queuedTasks = new LinkedBlockingQueue<>();
+        super(clazz, name);
         this.workerThreads = workerThreads;
-        queueThread = new Thread(() -> {
-            while (true) {
-                try {
-                    Runnable nextTask = queuedTasks.take();
-                    for (BlueThread worker : this.workerThreads) {
-                        if (worker.isEmpty()) {
-                            worker.addTask(nextTask);
-                            break;
-                        }
-                    }
-                } catch (Throwable e) {
-                    System.err.println("Error adding tasks in " + name + ": " + e.getMessage());
-                }
-            }
-        }, name.toString());
-        queueThread.start();
     }
 
-    public void addTask(Runnable task) {
-        queuedTasks.add(task);
+    @Override
+    protected void runThread() {
+        while (true) {
+            try {
+                Runnable nextTask = queuedTasks.take();
+                for (BlueThread worker : this.workerThreads) {
+                    if (worker.isEmpty()) {
+                        worker.addTask(nextTask);
+                        break;
+                    }
+                }
+            } catch (Throwable e) {
+                System.err.println("Error adding tasks in " + name + ": " + e.getMessage());
+            }
+        }
     }
 
     //TODO: when it is removed from all VariableCollections and has no tasks left it should destroy itself (and the contained threads)
-
-
-    @Override
-    public String toString() {
-        return name.toString();
-    }
 }

@@ -12,7 +12,8 @@ Design doc: https://docs.google.com/document/d/1B5_3rjbn0x2iqrukxPX_w6F2f6mxjuYi
 
 -Make ByteScript viewer in java
 
--When you leave a function, remove its variables from the variable map
+-With proper error messages, if you type "perchance" without a condition after it have the error be "you can't just say perchance"
+ - if nearby token contains "Mario" make some secret other error message to match the meme
 
 What I need for 2048:
 enum

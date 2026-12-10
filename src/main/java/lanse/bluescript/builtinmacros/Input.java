@@ -3,6 +3,7 @@ package lanse.bluescript.builtinmacros;
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
+import lanse.bluescript.types.BlueObject;
 
 import java.math.BigDecimal;
 import java.util.Scanner;
@@ -12,14 +13,14 @@ public class Input extends BuiltinMacro {
     private static final Scanner scanner = new Scanner(System.in);
 
     @Override
-    public Object execute(BlueScriptInterpreter interpreter, VariableCollection argumentContext, BlueScriptParser.Node callNode) {
+    public BlueObject execute(BlueScriptInterpreter interpreter, VariableCollection argumentContext, BlueScriptParser.Node callNode) {
         new Print().execute(interpreter, argumentContext, callNode);
 
         String input = scanner.nextLine();
         try {
-            return new BigDecimal(input);
+            return interpreter.builtinCreator().builtinBigDub(new BigDecimal(input));
         } catch (NumberFormatException e) {
-            return input;
+            return interpreter.builtinCreator().builtinString(input);
         }
     }
 }

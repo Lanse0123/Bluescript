@@ -2,6 +2,10 @@ package lanse.bluescript;
 
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
+import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.bool.Bool;
+import lanse.bluescript.types.primitives.numbers.*;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -12,23 +16,23 @@ import java.util.Objects;
  * Binary Operator evaluation was becoming too big, so I moved it to it's own class so I can stop seeing it... **/
 public class BlueScriptMathEvaluator {
 
-    public static Object evaluateBinary(Object left, Object right, String operator) {
+    public static BlueObject evaluateBinary(BlueObject left, BlueObject right, String operator, ClassManager.BuiltinCreator builtinCreator) {
         if (BluescriptKeywords.booleanLogicOperators.contains(operator)) {
-            if (!(left instanceof Boolean a) || !(right instanceof Boolean b)) {
+            if (!(left instanceof Bool a) || !(right instanceof Bool b)) {
                 throw error("Expected booleans for " + operator);
             }
 
-            return BluescriptKeywords.booleanLogicOperators.get(operator).operation.apply(a, b);
+            return builtinCreator.builtinBool(BluescriptKeywords.booleanLogicOperators.get(operator).operation.apply(a.value(), b.value()));
         }
 
         //TODO: move into a ComparisonOperator class / enum
-        if (!(left instanceof Number a) || !(right instanceof Number b)) {
+        if (!(left instanceof Numeric a) || !(right instanceof Numeric b)) {
             if (operator.equals("==")) {
-                return Objects.equals(left, right);
+                return builtinCreator.builtinBool(Objects.equals(left, right));
             }
 
             if (operator.equals("!=")) {
-                return !Objects.equals(left, right);
+                return builtinCreator.builtinBool(!Objects.equals(left, right));
             }
 
             throw error("Expected numbers for " + operator);
@@ -42,11 +46,11 @@ public class BlueScriptMathEvaluator {
         if (bitwise) {
             //All bitwise operations work on the actual bits instead of being safe. This leads to weird results
             // when doing stuff on floats, doubles, and BigDecimals.
-            if (a instanceof BigDecimal || b instanceof BigDecimal) {
+            if (a instanceof BigDub || b instanceof BigDub) {
                 //TODO - this shouldnt be to double value, it shouldnt be a long. it should be a bigDecimal...
-                long x = Double.doubleToRawLongBits(a.doubleValue());
-                long y = Double.doubleToRawLongBits(b.doubleValue());
-                int shift = b.intValue();
+                long x = Double.doubleToRawLongBits(a.javaValue().doubleValue());
+                long y = Double.doubleToRawLongBits(b.javaValue().doubleValue());
+                int shift = b.javaValue().intValue();
 
                 long bits = switch (operator) {
                     case "bor" -> x | y;
@@ -65,14 +69,14 @@ public class BlueScriptMathEvaluator {
                     throw error("Bitwise operation produced a non-finite BigDecimal");
                 }
 
-                return BigDecimal.valueOf(result);
+                return builtinCreator.builtinBigDub(BigDecimal.valueOf(result));
             }
 
-            if (a instanceof BigInteger || b instanceof BigInteger) {
+            if (a instanceof BigInt || b instanceof BigInt) {
                 BigInteger x = new BigInteger(a.toString());
                 BigInteger y = new BigInteger(b.toString());
 
-                return switch (operator) {
+                return builtinCreator.builtinBigInteger(switch (operator) {
                     case "bor" -> x.or(y);
                     case "bxor" -> x.xor(y);
                     case "band" -> x.and(y);
@@ -80,13 +84,13 @@ public class BlueScriptMathEvaluator {
                     case "brshift" -> x.shiftRight(y.intValueExact());
                     case "burshift" -> throw new RuntimeException("Unsigned right shift requires a fixed-width integer");
                     default -> throw error("Unsupported operator: " + operator);
-                };
+                });
             }
 
-            if (a instanceof Double || b instanceof Double) {
-                long x = Double.doubleToRawLongBits(a.doubleValue());
-                long y = Double.doubleToRawLongBits(b.doubleValue());
-                int shift = b.intValue();
+            if (a instanceof F64 || b instanceof F64) {
+                long x = Double.doubleToRawLongBits(a.javaValue().doubleValue());
+                long y = Double.doubleToRawLongBits(b.javaValue().doubleValue());
+                int shift = b.javaValue().intValue();
 
                 long bits = switch (operator) {
                     case "bor" -> x | y;
@@ -98,13 +102,13 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return Double.longBitsToDouble(bits);
+                return builtinCreator.builtinF64(Double.longBitsToDouble(bits));
             }
 
-            if (a instanceof Float || b instanceof Float) {
-                int x = Float.floatToRawIntBits(a.floatValue());
-                int y = Float.floatToRawIntBits(b.floatValue());
-                int shift = b.intValue();
+            if (a instanceof F32 || b instanceof F32) {
+                int x = Float.floatToRawIntBits(a.javaValue().floatValue());
+                int y = Float.floatToRawIntBits(b.javaValue().floatValue());
+                int shift = b.javaValue().intValue();
 
                 int bits = switch (operator) {
                     case "bor" -> x | y;
@@ -116,14 +120,14 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return Float.intBitsToFloat(bits);
+                return builtinCreator.builtinF32(Float.intBitsToFloat(bits));
             }
 
-            if (a instanceof Long || b instanceof Long) {
-                long x = a.longValue();
-                long y = b.longValue();
+            if (a instanceof I64 || b instanceof I64) {
+                long x = a.javaValue().longValue();
+                long y = b.javaValue().longValue();
 
-                return switch (operator) {
+                return builtinCreator.builtinI64(switch (operator) {
                     case "bor" -> x | y;
                     case "bxor" -> x ^ y;
                     case "band" -> x & y;
@@ -131,13 +135,13 @@ public class BlueScriptMathEvaluator {
                     case "brshift" -> x >> y;
                     case "burshift" -> x >>> y;
                     default -> throw error("Unsupported operator: " + operator);
-                };
+                });
             }
 
-            int x = a.intValue();
-            int y = b.intValue();
+            int x = a.javaValue().intValue();
+            int y = b.javaValue().intValue();
 
-            return switch (operator) {
+            return builtinCreator.builtinI32(switch (operator) {
                 case "bor" -> x | y;
                 case "bxor" -> x ^ y;
                 case "band" -> x & y;
@@ -145,76 +149,76 @@ public class BlueScriptMathEvaluator {
                 case "brshift" -> x >> y;
                 case "burshift" -> x >>> y;
                 default -> throw error("Unsupported operator: " + operator);
-            };
+            });
         }
         else {
-            if (a instanceof BigDecimal || b instanceof BigDecimal) {
+            if (a instanceof BigDub || b instanceof BigDub) {
                 BigDecimal x = new BigDecimal(a.toString());
                 BigDecimal y = new BigDecimal(b.toString());
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return BluescriptKeywords.binaryMathOperators.get(operator).applyBigDecimal.apply(x, y);
+                    return builtinCreator.builtinBigDub(BluescriptKeywords.binaryMathOperators.get(operator).applyBigDecimal.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return BluescriptKeywords.numericComparisonOperators.get(operator).applyBigDecimal.apply(x, y);
+                    return builtinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyBigDecimal.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof BigInteger || b instanceof BigInteger) {
+            if (a instanceof BigInt || b instanceof BigInt) {
                 BigInteger x = new BigInteger(a.toString());
                 BigInteger y = new BigInteger(b.toString());
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return BluescriptKeywords.binaryMathOperators.get(operator).applyBigInteger.apply(x, y);
+                    return builtinCreator.builtinBigInteger(BluescriptKeywords.binaryMathOperators.get(operator).applyBigInteger.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return BluescriptKeywords.numericComparisonOperators.get(operator).applyBigInteger.apply(x, y);
+                    return builtinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyBigInteger.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof Double || b instanceof Double) {
-                double x = a.doubleValue();
-                double y = b.doubleValue();
+            if (a instanceof F64 || b instanceof F64) {
+                double x = a.javaValue().doubleValue();
+                double y = b.javaValue().doubleValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return BluescriptKeywords.binaryMathOperators.get(operator).applyDouble.apply(x, y);
+                    return builtinCreator.builtinF64(BluescriptKeywords.binaryMathOperators.get(operator).applyDouble.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return BluescriptKeywords.numericComparisonOperators.get(operator).applyDouble.apply(x, y);
+                    return builtinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyDouble.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof Float || b instanceof Float) {
-                float x = a.floatValue();
-                float y = b.floatValue();
+            if (a instanceof F32 || b instanceof F32) {
+                float x = a.javaValue().floatValue();
+                float y = b.javaValue().floatValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return BluescriptKeywords.binaryMathOperators.get(operator).applyFloat.apply(x, y);
+                    return builtinCreator.builtinF32(BluescriptKeywords.binaryMathOperators.get(operator).applyFloat.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return BluescriptKeywords.numericComparisonOperators.get(operator).applyFloat.apply(x, y);
+                    return builtinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyFloat.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof Long || b instanceof Long) {
-                long x = a.longValue();
-                long y = b.longValue();
+            if (a instanceof I64 || b instanceof I64) {
+                long x = a.javaValue().longValue();
+                long y = b.javaValue().longValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return BluescriptKeywords.binaryMathOperators.get(operator).applyLong.apply(x, y);
+                    return builtinCreator.builtinI64(BluescriptKeywords.binaryMathOperators.get(operator).applyLong.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return BluescriptKeywords.numericComparisonOperators.get(operator).applyLong.apply(x, y);
+                    return builtinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyLong.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
         }
 
-        int x = a.intValue();
-        int y = b.intValue();
+        int x = a.javaValue().intValue();
+        int y = b.javaValue().intValue();
 
         Integer result;
         if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-            return BluescriptKeywords.numericComparisonOperators.get(operator).applyInteger.apply(x, y);
+            return builtinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyInteger.apply(x, y));
         } else if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
             result = BluescriptKeywords.binaryMathOperators.get(operator).applyInteger.apply(x, y);
         }
@@ -222,52 +226,25 @@ public class BlueScriptMathEvaluator {
             throw error("Unsupported operator: " + operator);
         }
 
-        int value = result;
+        return builtinCreator.builtinI32(result);
+//        int value = result;
 
         //Autocorrected by Java, cool when statements
-        return switch (a) {
-            case Signal _ when b instanceof Signal -> Signal.valueOf(value);
-            case Byte _ when b instanceof Byte -> (byte) value;
-            case Short _ when b instanceof Short -> (short) value;
-            default -> value;
-        };
+        //TODO: uncomment so we don't keep promoting things unnecessarily
+//        return switch (a) {
+//            case Signal _ when b instanceof Signal -> Signal.valueOf(value);
+//            case Byte _ when b instanceof Byte -> (byte) value;
+//            case Short _ when b instanceof Short -> (short) value;
+//            default -> value;
+//        };
     }
 
-    public static Object evaluateAbs(Object argument, int line) {
-        if (!(argument instanceof Number number)) {
-            throw error("abs expects a number at line" + line);
+    public static BlueObject evaluateMath(BuiltinTrigLikeFunctions function, BlueObject argument, int line, ClassManager.BuiltinCreator builtinCreator) {
+        if (!(argument instanceof Numeric number)) {
+            throw error(function.name() + " expects a number at line" + line);
         }
 
-        return switch (number) {
-            case BigDecimal n -> n.abs();
-            case BigInteger n -> n.abs();
-            case Double n -> Math.abs(n);
-            case Float n -> Math.abs(n);
-            case Long n -> Math.absExact(n);
-            case Integer n -> Math.absExact(n);
-            case Short n -> (short) Math.abs(n);
-            case Byte n -> (byte) Math.abs(n);
-            case Signal n -> n;
-            default -> unsupportedNumberType(line, number);
-        };
-    }
-
-    public static Object evaluateMath(BuiltinTrigLikeFunctions function, Object argument, int line) {
-        if (!(argument instanceof Number number)) {
-            throw error("abs expects a number at line" + line);
-        }
-
-        return switch (number) {
-            case BigDecimal n -> function.applyBigDecimal.apply(n);
-            case BigInteger n -> function.applyBigInteger.apply(n);
-            case Float _, Double _ -> function.applyDouble.apply(number.doubleValue());
-            case Long _, Integer _, Short _, Byte _, Signal _ -> function.applyLong.applyAsDouble(number.longValue());
-            default -> unsupportedNumberType(line, number);
-        };
-    }
-
-    private static Object unsupportedNumberType(int line, Number number) {
-        throw error("Unsupported number type " + number.getClass().getSimpleName() + " at line " + line);
+        return number.evaluateTrigLikeFunction(function, builtinCreator);
     }
 
     private static RuntimeException error(String message) {

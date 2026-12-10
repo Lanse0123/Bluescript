@@ -1,17 +1,19 @@
 package lanse.bluescript;
 
+import lanse.bluescript.types.BlueObject;
+
 import java.util.Map;
 
-public class BluescriptObject {
-    private final BluescriptClass clazz;
-    private final Map<String, Object> fields;
+public class BluescriptObject extends BlueObject {
+    private final Map<String, BlueObject> fields;
 
-    public BluescriptObject(BluescriptClass clazz, Map<String, Object> args) {
-        this.clazz = clazz;
+    public BluescriptObject(BluescriptClass clazz, Map<String, BlueObject> args) {
+        super(clazz);
         this.fields = args;
     }
 
-    public BluescriptClass getClazz() {
-        return clazz;
+    @Override
+    public String toString() {
+        return getClazz().getName() + " " + fields.toString();
     }
 }

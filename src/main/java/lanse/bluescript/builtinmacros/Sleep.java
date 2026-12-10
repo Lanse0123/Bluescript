@@ -3,10 +3,11 @@ package lanse.bluescript.builtinmacros;
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
+import lanse.bluescript.types.BlueObject;
 
 public class Sleep extends BuiltinMacro {
     @Override
-    public Object execute(BlueScriptInterpreter interpreter, VariableCollection argumentContext, BlueScriptParser.Node callNode) {
+    public BlueObject execute(BlueScriptInterpreter interpreter, VariableCollection argumentContext, BlueScriptParser.Node callNode) {
         try {
             long value = Long.parseLong(callNode.children().get(1).value());
             try {

@@ -9,7 +9,7 @@ public class UnsortedKeywords {
     }
 
     public static final Set<String> UNSORTED = Set.of(
-            "return", "break", "continue", "reverse", "class", "lagtest", "abstract", "extends", "isa",
+            "return", "break", "continue", "reverse", "class", "abstract", "extends", "isa",
             "run", "switch", "case", "default", "stop", "new", "const", "final", "function"
     );
 

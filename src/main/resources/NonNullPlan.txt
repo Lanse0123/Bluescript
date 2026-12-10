@@ -1,0 +1,21 @@
+By default, objects cannot be null.
+
+Special type/annotation to allow them being null:
+- Option<T> / Maybe<T>
+- T?
+
+Allow nesting (should be rare):
+- Option<Option<T>> or T??????????????
+- I guess we don't necessarily have to, but it should make programs more consistent
+
+Initialization:
+- For multistep initialization, all field's types are nullable
+- Constructors and methods marked `initializer` are the only ones allowed to run
+- At the end of the constructor, all fields must have a value assigned to them
+  - Should we allow not assigning to nullable fields? If so, argument against allowing nesting.
+
+Access:
+- cat.color
+- cat.?color
+- o.?field and o.?method() to allow returning null instead of getting the field or method if o is null
+- default return extra level of nullability, custom operator to instead crash if lhs is null

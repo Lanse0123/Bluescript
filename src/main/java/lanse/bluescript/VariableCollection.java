@@ -1,28 +1,49 @@
 package lanse.bluescript;
 
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class VariableCollection {
-    private static class VariableData {
-        private String type;
-        private Object value;
+    public static class VariableData {
+        private final BlueClass declaredType;
+        private BlueObject object;
+        private final boolean isFinal = false;
 
-        public VariableData(String type, Object value) {
-            this.type = type;
-            this.value = value;
+        public VariableData(BlueClass declaredType, BlueObject object, boolean isFinal) {
+            this.declaredType = declaredType;
+            this.object = doImplicitConversion(object);
         }
 
-        private String type() {
-            return type;
+        private BlueObject update(BlueObject newValue) {
+            if (isFinal) {
+                throw new RuntimeException("Cannot assign to final / const variable!");
+            }
+            newValue = doImplicitConversion(newValue);
+            object = newValue;
+            return newValue;
         }
 
-        private Object value() {
-            return value;
+        private BlueObject doImplicitConversion(BlueObject newValue) {
+            //TODO: numeric conversions
+            if (newValue == null) {
+                return null;
+            }
+            if (declaredType.hasImplicitConstructorFor(newValue.getClazz())) {
+                newValue = declaredType.newInstance(List.of(newValue));
+            }
+            return newValue;
+        }
+
+        //TODO: ugh, public getter
+        public BlueObject getObject() {
+            return object;
         }
     }
 
@@ -39,19 +60,17 @@ public class VariableCollection {
         variables = new HashMap<>();
     }
 
-    private VariableCollection(VariableCollection parent, Map<String, Object> newVariables) {
+    private VariableCollection(VariableCollection parent, Map<String, VariableData> newVariables) {
         this.parent = parent;
         variables = new HashMap<>();
-        for (Map.Entry<String, Object> variable : newVariables.entrySet()) {
-            variables.put(variable.getKey(), new VariableData(BluescriptClass.typeName(variable.getValue()), variable.getValue()));
-        }
+        variables.putAll(newVariables);
     }
 
     public VariableCollection childScope() {
         return new VariableCollection(this);
     }
 
-    public VariableCollection childScope(Map<String, Object> arguments) {
+    public VariableCollection childScope(Map<String, VariableData> arguments) {
         return new VariableCollection(this, arguments);
     }
 
@@ -70,64 +89,37 @@ public class VariableCollection {
         return variables.containsKey(variableName) || (parent != null && parent.variableExists(variableName));
     }
 
-    public String getVariableType(BlueScriptParser.Node node) {
-        return getWithFallback(node).type;
+    public BlueClass getDeclaredVariableType(BlueScriptParser.Node node) {
+        return getWithFallback(node).declaredType;
     }
 
-    public Object getVariableValue(BlueScriptParser.Node node) {
-        return getWithFallback(node).value;
+    public BlueObject getVariableValue(BlueScriptParser.Node node) {
+        return getWithFallback(node).object;
     }
 
     @Nullable
-    public Object update(BlueScriptParser.Node target, Object value) {
+    public BlueObject update(BlueScriptParser.Node target, BlueObject value) {
         if (!variableExists(target.value())) {
             throw new RuntimeException("Variable " + target.value() + " already exists - cannot assign (at line " + target.line() + ")");
         }
 
-        VariableData data = getWithFallback(target);
-        String type = data.type;
-
-        if (BlueScriptUtils.isNumericType(type) || type.equals("var")) {
-            value = convertToType(type, value);
-        }
-
-        data.value = value;
-        return value;
+        return getWithFallback(target).update(value);
     }
 
-    @Nullable
-    public Object create(BlueScriptParser.Node target, String type, Object value) {
-        if (variableExists(target.value())) {
-            throw new RuntimeException("Variable " + target.value() + " already exists - cannot create (at line " + target.line() + ")");
-        }
-        if (BlueScriptUtils.isNumericType(type) || type.equals("var")) {
-            value = convertToType(type, value);
-        }
-        variables.put(target.value(), new VariableData(type, value));
-        return value;
-    }
-
-    @Nullable
-    public Object create(String variableName, String type, Object value) {
+    public void create(String variableName, BlueClass type, BlueObject value) {
         if (variableExists(variableName)) {
             throw new RuntimeException("Variable " + variableName + " already exists - cannot create");
         }
-        if (BlueScriptUtils.isNumericType(type) || type.equals("var")) {
-            value = convertToType(type, value);
-        }
 
-        variables.put(variableName, new VariableData(type, value));
-        return value;
+        variables.put(variableName, new VariableData(type, value, false));
     }
 
-    @Nullable
-    public Object assign(BlueScriptParser.Node target, String type, Object value) {
-        if (variableExists(target.value())) {
-            return update(target, value);
+    public void create(BlueScriptParser.Node node, BlueClass type, BlueObject value) {
+        if (variableExists(node.value())) {
+            throw new RuntimeException("Variable " + node.type() + " already exists - cannot create (at line " + node.line() + ")");
         }
-        else {
-            return create(target, type, value);
-        }
+
+        variables.put(node.value(), new VariableData(type, value, false));
     }
 
     private Object convertToType(String type, Object value) {

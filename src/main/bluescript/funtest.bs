@@ -1,5 +1,9 @@
+function generateHelloString(string name) {
+    return "Hello " + name;
+}
+
 function sayHello(string name) {
-    print("Hello " + name);
+    print(generateHelloString(name));
 }
 
 sayHello("Lanse");

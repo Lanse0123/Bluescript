@@ -3,6 +3,7 @@ package lanse.bluescript.builtinmacros;
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
+import lanse.bluescript.types.BlueObject;
 import org.atteo.classindex.ClassIndex;
 import org.atteo.classindex.IndexSubclasses;
 
@@ -33,5 +34,5 @@ public abstract class BuiltinMacro {
         }
     }
 
-    public abstract Object execute(BlueScriptInterpreter interpreter, VariableCollection argumentContext, BlueScriptParser.Node callNode);
+    public abstract BlueObject execute(BlueScriptInterpreter interpreter, VariableCollection argumentContext, BlueScriptParser.Node callNode);
 }

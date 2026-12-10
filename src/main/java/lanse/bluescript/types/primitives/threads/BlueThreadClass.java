@@ -1,0 +1,25 @@
+package lanse.bluescript.types.primitives.threads;
+
+import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
+
+import java.util.List;
+import java.util.Map;
+
+public class BlueThreadClass extends BlueClass {
+    public BlueThreadClass() {
+        super("thread", Map.of());
+    }
+
+    @Override
+    public BlueThread newInstance(List<BlueObject> arguments) {
+        if (arguments.size() != 1) {
+            throw new RuntimeException("Expected 1 argument for creating a thread but got " + arguments.size());
+        }
+        if (!(arguments.getFirst() instanceof BlueString name)) {
+            throw new RuntimeException("Cannot create a thread with an argument of type " + arguments.getFirst().getClazz().getName());
+        }
+        return new BlueThread(this, name);
+    }
+}

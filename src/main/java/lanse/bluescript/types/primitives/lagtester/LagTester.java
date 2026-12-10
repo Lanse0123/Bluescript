@@ -1,14 +1,20 @@
-package lanse.bluescript;
+package lanse.bluescript.types.primitives.lagtester;
 
-public class LagTester {
-    private String label;
+import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
+
+public class LagTester extends BlueObject {
+    private BlueString label;
     private long startTime;
     private boolean running;
 
-    public LagTester() {}
-
-    public void start(String label) {
+    public LagTester(BlueClass clazz, BlueString label) {
+        super(clazz);
         this.label = label;
+    }
+
+    public void start() {
         this.startTime = System.nanoTime();
         this.running = true;
     }
@@ -26,5 +32,10 @@ public class LagTester {
 
         System.out.println("[" + label + "] Elapsed: " + ms + "ms (" + seconds + "s)");
         running = false;
+    }
+
+    @Override
+    public String toString() {
+        return label.toString();
     }
 }

@@ -3,29 +3,45 @@ package lanse.bluescript;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
-import lanse.bluescript.primitives.BlueThread;
-import lanse.bluescript.primitives.BlueThreadPool;
+import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.bool.Bool;
+import lanse.bluescript.types.primitives.list.BlueList;
+import lanse.bluescript.types.primitives.map.BlueMap;
+import lanse.bluescript.types.primitives.numbers.BigInt;
+import lanse.bluescript.types.primitives.numbers.I32;
+import lanse.bluescript.types.primitives.numbers.U32;
+import lanse.bluescript.types.primitives.threads.BlueThread;
+import lanse.bluescript.types.primitives.threads.BlueThreadPool;
+import lanse.bluescript.types.primitives.numbers.Numeric;
+import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.AnyFunction;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
-import java.util.stream.IntStream;
 
 // interprets a file
 public class BlueScriptInterpreter {
 
-    public record FunctionKey(String name, List<String> types) {}
-    public record FunctionDefinition(List<String> parameterNames, BlueScriptParser.Node body) {}
+    public ClassManager.BuiltinCreator builtinCreator() {
+        return programInterpreter.getBuiltinCreator();
+    }
+
+    public record ParameterData(String name, BlueClass expectedType, boolean isFinal) {
+        private VariableCollection.VariableData resolve(BlueObject value) {
+            return new VariableCollection.VariableData(expectedType, value, isFinal);
+        }
+    }
+    public record FunctionKey(String name, List<BlueClass> types) {}
+    public record FunctionDefinition(List<ParameterData> parameters, BlueScriptParser.Node body) implements AnyFunction {}
 
     private final BlueProgramInterpreter programInterpreter;
     //this is what should not have been reassigned, so go undo that when variables go missing next
     private VariableCollection globals = null;
-    private final Map<FunctionKey, FunctionDefinition> functions = new HashMap<>();
+    private final Map<FunctionKey, AnyFunction> functions = new HashMap<>();
     private final BlueScriptParser.Node program;
-
-    //TODO - this lagTester should not be here
-    private final LagTester lagTester = new LagTester();
 
     public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program) {
         this.programInterpreter = programInterpreter;
@@ -74,11 +90,12 @@ public class BlueScriptInterpreter {
                 String functionName = node.value();
                 BlueScriptParser.Node body = node.children().getLast();
 
-                List<String> functionArguments = new ArrayList<>(node.children().size() - 1);
-                List<String> functionArgumentNames = new ArrayList<>(node.children().size() - 1);
+                List<BlueClass> functionArguments = new ArrayList<>(node.children().size() - 1);
+                List<ParameterData> functionArgumentNames = new ArrayList<>(node.children().size() - 1);
                 for (int i = 0; i < node.children().size() - 1; i++) {
-                    functionArguments.add(node.children().get(i).children().getFirst().value());
-                    functionArgumentNames.add(node.children().get(i).value());
+                    BlueClass paramClass = programInterpreter.getClass(node.children().get(i).children().getFirst().value());
+                    functionArguments.add(paramClass);
+                    functionArgumentNames.add(new ParameterData(node.children().get(i).value(), paramClass, false));
                 }
                 FunctionKey functionKey = new FunctionKey(functionName, functionArguments);
                 FunctionDefinition functionDefinition = new FunctionDefinition(functionArgumentNames, body);
@@ -89,69 +106,29 @@ public class BlueScriptInterpreter {
             case DECLARE -> {
                 for (BlueScriptParser.Node variable : node.children()) {
                     String[] declaration = variable.value().split(" ", 2);
-                    String type = declaration[0];
-                    String name = declaration[1];
 
-                    Object value = null;
-
+                    //TODO: bluescript-custom null value
+                    BlueObject value = null;
                     if (!variable.children().isEmpty()) {
                         BlueScriptParser.Node initializer = variable.children().getFirst();
 
-                        if (initializer.type().equals(BytescriptTypes.NUMBER) && BlueScriptUtils.isNumericType(type)) {
-                            value = BlueScriptUtils.parseNumber(type, initializer.value());
+                        value = evaluate(initializer, arguments);
+                    }
 
-                        } else {
-                            Object evaluated = evaluate(initializer, arguments);
-
-                            // Collections should not go through numeric conversion because that would be stupid and nobody likes it when they are taking the time to read some code for a language parser or any code in particular to be honest and seeing some parts of it that are incredibly dumb and a waste of time to be reading, as shown by this comment here.
-                            switch (type) {
-                                case "list", "array" -> {
-                                    if (!(evaluated instanceof List<?>)) {
-                                        throw error("Expected a list for " + name, variable);
-                                    }
-
-                                    value = evaluated;
-                                }
-
-                                case "hashmap", "hashpool" -> {
-                                    if (!(evaluated instanceof Map<?, ?>)) {
-                                        throw error("Expected a map for " + name, variable);
-                                    }
-
-                                    value = evaluated;
-                                }
-
-                                case "thread" -> {
-                                    if (!(evaluated instanceof String)) {
-                                        throw error("Expected a string for " + name + "'s name", variable);
-                                    }
-
-                                    value = new BlueThread("bluescript-" + evaluated);
-                                }
-
-                                case "threadpool" -> {
-                                    //TODO - a threadpool should be defined with a list of thread variables.
-                                    if (!(evaluated instanceof List<?>)) {
-                                        throw error("Expected a name and list of thread variables for " + name, variable);
-                                    }
-
-                                    String threadPoolName = "bluescript-" + (String) (((List<?>) evaluated).get(0));
-
-                                    Object workerDescription = ((List<?>) evaluated).get(1);
-                                    List<BlueThread> workerThreads;
-                                    if (workerDescription instanceof List<?>) {
-                                        workerThreads = (List<BlueThread>) workerDescription;
-                                    }
-                                    else {
-                                        workerThreads = IntStream.range(0, ((Number) workerDescription).intValue()).mapToObj(i -> new BlueThread(threadPoolName + "-" + i)).toList();
-                                    }
-
-                                    value = new BlueThreadPool(threadPoolName, workerThreads);
-                                }
-                                default -> value = convertToType(type, evaluated);
-                            }
+                    String rawClass = declaration[0];
+                    BlueClass type;
+                    if (rawClass.equals("var")) {
+                        if (value == null) {
+                            throw error("'var' requires an assignment on the right, but none was provided", variable);
+                        }
+                        else {
+                            type = value.getClazz();
                         }
                     }
+                    else {
+                        type = programInterpreter.getClass(rawClass);
+                    }
+                    String name = declaration[1];
 
                     arguments.create(name, type, value);
                 }
@@ -171,31 +148,34 @@ public class BlueScriptInterpreter {
                 BlueScriptParser.Node countNode = node.children().get(0);
                 BlueScriptParser.Node body = node.children().get(1);
 
-                Object value = evaluate(countNode, arguments);
+                BlueObject value = evaluate(countNode, arguments);
 
-                if (!(value instanceof Number number)) {
+                if (!(value instanceof Numeric number)) {
                     throw error("Expected a number for loop count", node);
                 }
 
-                long count;
+                //TODO: optimize for when it can be a long or smaller
+                BigInt count = builtinCreator().builtinBigInteger(new BigInteger(value.toString()));
 
-                try {
-                    count = new BigDecimal(number.toString()).longValueExact();
-                } catch (ArithmeticException | NumberFormatException e) {
-                    throw error("Loop count must be a whole number within the long range", node);
-                }
+//                try {
+//                    count = new BigDecimal(number.toString()).longValueExact();
+//                } catch (ArithmeticException | NumberFormatException e) {
+//                    throw error("Loop count must be a whole number within the long range", node);
+//                }
 
-                if (count < 0) {
+                if (count.isNegative()) {
                     throw error("Loop count cannot be negative", node);
                 }
 
-                for (long i = 0; i < count; i++) {
+                BigInt current = programInterpreter.getBuiltinCreator().builtinBigInteger(BigInteger.ZERO);
+                while (current.compareTo(count) < 0) {
                     Flow flow = execute(body, arguments.childScope());
 
                     if (flow == Flow.BREAK) {
                         break;
                     }
 
+                    current.increment();
                     // CONTINUE proceeds to the next iteration.
                 }
             }
@@ -245,21 +225,13 @@ public class BlueScriptInterpreter {
                 }
             }
 
-            case LAGTEST -> {
-                String variableName = node.value();
-
-                arguments.create(node, "lagtest", lagTester);
-
-                lagTester.start(variableName);
-            }
-
             case SPAWN -> {
                 programInterpreter.getInterpreter(node.value()).run();
             }
 
             case RUN -> {
-                BlueScriptParser.Node variableName = node.children().get(0);
-                String variableType = arguments.getVariableType(variableName);
+                BlueScriptParser.Node variableName = node.children().getFirst();
+                BlueClass variableType = arguments.getDeclaredVariableType(variableName);
                 Object variableValue = arguments.getVariableValue(variableName);
 
                 BlueScriptParser.Node body = node.children().get(1);
@@ -298,16 +270,16 @@ public class BlueScriptInterpreter {
                     System.exit(0);
                 }
 
-                Object target = evaluate(node.children().getFirst(), arguments);
-
-                if (target instanceof LagTester) {
-                    lagTester.stop();
-                } else if (target instanceof Thread thread){
-                    //TODO - stop that thread task
-
-                } else {
-                    throw error("Cannot stop " + target, node);
-                }
+//                Object target = evaluate(node.children().getFirst(), arguments);
+//
+//                if (target instanceof LagTester) {
+//                    lagTester.stop();
+//                } else if (target instanceof BlueThread thread){
+//                    //TODO - stop that thread task
+//
+//                } else {
+//                    throw error("Cannot stop " + target, node);
+//                }
             }
 
             default -> throw error("Unsupported statement: " + node.type(), node);
@@ -317,27 +289,19 @@ public class BlueScriptInterpreter {
     }
 
     //Because yes, everything here is in COBOL-CASE (DASH-CASE), because screw readability for low level languages hehe
-    public Object evaluate(BlueScriptParser.Node node, VariableCollection arguments) {
+    public BlueObject evaluate(BlueScriptParser.Node node, VariableCollection arguments) {
         return switch (node.type()) {
             case NUMBER -> {
                 String text = node.value();
 
-                if (text.contains(".") || text.contains("e") || text.contains("E")) {
-                    if (text.endsWith("F")){
-                        yield Float.parseFloat(text);
-                    } else {
-                        yield Double.parseDouble(text);
-                    }
-                }
-
-                yield Integer.parseInt(text);
+                yield Numeric.parseGenericNumber(text, programInterpreter.getBuiltinCreator());
             }
 
-            case STRING -> node.value();
+            case STRING -> programInterpreter.getBuiltinCreator().builtinString(node.value());
 
-            case LITERAL -> BluescriptKeywords.literals.get(node).supplier.get();
+            case LITERAL -> BluescriptKeywords.literals.get(node).supplier.apply(programInterpreter.getBuiltinCreator());
 
-            case RANDOM -> BluescriptKeywords.randoms.get(node).supplier.get();
+            case RANDOM -> BluescriptKeywords.randoms.get(node).supplier.apply(programInterpreter.getBuiltinCreator());
 
             case NAME -> arguments.getVariableValue(node);
 
@@ -347,13 +311,13 @@ public class BlueScriptInterpreter {
                 if (BluescriptKeywords.assignmentMathOperators.contains(operator)) {
                     BlueScriptParser.Node target = getAssignmentTarget(node, arguments);
 
-                    Object oldValue = arguments.getVariableValue(target);
-                    Object value = evaluate(node.children().get(1), arguments);
+                    BlueObject oldValue = arguments.getVariableValue(target);
+                    BlueObject value = evaluate(node.children().get(1), arguments);
 
                     // TODO: why can we not just call with a direct operator instead of having to reconstruct the string
                     // Please refactor so that can happen :)
                     String mathOperator = BluescriptKeywords.assignmentMathOperators.get(operator).operator.symbol;
-                    value = BlueScriptMathEvaluator.evaluateBinary(oldValue, value, mathOperator);
+                    value = BlueScriptMathEvaluator.evaluateBinary(oldValue, value, mathOperator, programInterpreter.getBuiltinCreator());
 
                     value = arguments.update(target, value);
                     yield value;
@@ -361,81 +325,81 @@ public class BlueScriptInterpreter {
                 if (operator.equals("=")) {
                     BlueScriptParser.Node target = getAssignmentTarget(node, arguments);
 
-                    Object value = evaluate(node.children().get(1), arguments);
+                    BlueObject value = evaluate(node.children().get(1), arguments);
 
-                    value = arguments.assign(target, "var", value);
+                    value = arguments.update(target, value);
                     yield value;
                 }
 
-                Object left = evaluate(node.children().get(0), arguments);
+                BlueObject left = evaluate(node.children().get(0), arguments);
 
                 //Simple optimization for AND and OR operations, same way java does it to reduce redundant checks
                 if (operator.equals("AND") || operator.equals("OR")) {
-                    if (!(left instanceof Boolean value)) {
+                    if (!(left instanceof Bool value)) {
                         throw error("Expected boolean for " + operator, node);
                     }
 
-                    if (operator.equals("AND") && !value) {
-                        yield false;
+                    if (operator.equals("AND") && !value.value()) {
+                        yield programInterpreter.getBuiltinCreator().builtinBool(false);
                     }
 
-                    if (operator.equals("OR") && value) {
-                        yield true;
+                    if (operator.equals("OR") && value.value()) {
+                        yield programInterpreter.getBuiltinCreator().builtinBool(true);
                     }
                 }
 
-                Object right = evaluate(node.children().get(1), arguments);
+                BlueObject right = evaluate(node.children().get(1), arguments);
 
                 //TODO: support user-defined operator overloading
-                if (left instanceof String leftString && right instanceof String rightString) {
-                    yield leftString + rightString;
+                if (left instanceof BlueString leftString && right instanceof BlueString rightString) {
+                    yield leftString.concat(rightString);
                 }
 
-                yield BlueScriptMathEvaluator.evaluateBinary(left, right, operator);
+                yield BlueScriptMathEvaluator.evaluateBinary(left, right, operator, programInterpreter.getBuiltinCreator());
             }
 
             case LIST -> {
-                List<Object> values = new ArrayList<>();
+                List<BlueObject> values = new ArrayList<>();
 
                 for (BlueScriptParser.Node child : node.children()) {
                     values.add(evaluate(child, arguments));
                 }
 
-                yield values;
+                yield programInterpreter.getBuiltinCreator().builtinList(values);
             }
 
             case MAP -> {
-                Map<Object, Object> values = new LinkedHashMap<>();
+                Map<BlueObject, BlueObject> values = new LinkedHashMap<>();
 
                 for (BlueScriptParser.Node entry : node.children()) {
-                    Object key = evaluate(entry.children().get(0), arguments);
-                    Object value = evaluate(entry.children().get(1), arguments);
+                    BlueObject key = evaluate(entry.children().get(0), arguments);
+                    BlueObject value = evaluate(entry.children().get(1), arguments);
 
                     values.put(key, value);
                 }
 
-                yield values;
+                yield programInterpreter.getBuiltinCreator().builtinMap(values);
             }
 
             case INDEX -> {
-                Object target = evaluate(node.children().get(0), arguments);
-                Object index = evaluate(node.children().get(1), arguments);
+                BlueObject target = evaluate(node.children().get(0), arguments);
+                BlueObject index = evaluate(node.children().get(1), arguments);
 
-                if (target instanceof List<?> list) {
-                    if (!(index instanceof Number number)) {
+                if (target instanceof BlueList list) {
+                    //TODO: support other numbers for this
+                    if (!(index instanceof U32 number)) {
                         throw error("List index must be a number", node);
                     }
 
-                    int i = number.intValue();
-
-                    if (i < 0 || i >= list.size()) {
-                        throw error("List index out of bounds: " + i, node);
+                    //TODO: check if less than zero for signed numbers
+                    if (number.javaSignedIntValue() >= list.javaSize()) {
+                        throw error("List index out of bounds: " + number, node);
                     }
 
-                    yield list.get(i);
+                    yield list.get(number);
                 }
 
-                if (target instanceof Map<?, ?> map) {
+                if (target instanceof BlueMap map) {
                     yield map.get(index);
                 }
 
@@ -450,10 +414,10 @@ public class BlueScriptInterpreter {
                     throw error("Postfix " + operator + " requires a variable", node);
                 }
 
-                Object oldValue = arguments.getVariableValue(target);
+                BlueObject oldValue = arguments.getVariableValue(target);
 
-                if (!(oldValue instanceof Number number)) {
-                    throw error("Postfix " + operator + " requires a number", node);
+                if (!(oldValue instanceof Numeric number)) {
+                    throw error("Postfix " + operator + " requires a number but got " + oldValue.getClazz().getName(), node);
                 }
 
                 if (operator.length() < 2 || (!operator.matches("\\++") && !operator.matches("-+"))) {
@@ -466,18 +430,7 @@ public class BlueScriptInterpreter {
                     offset = -offset;
                 }
 
-                Object newValue = switch (number) {
-                    case Signal _ -> Signal.valueOf(number.intValue() + offset);
-                    case BigDecimal decimal -> decimal.add(BigDecimal.valueOf(offset));
-                    case BigInteger integer -> integer.add(BigInteger.valueOf(offset));
-                    case Double _ -> number.doubleValue() + offset;
-                    case Float _ -> number.floatValue() + offset;
-                    case Long _ -> number.longValue() + offset;
-                    case Short _ -> (short) (number.shortValue() + offset);
-                    case Byte _ -> (byte) (number.byteValue() + offset);
-                    case Integer _ -> number.intValue() + offset;
-                    default -> throw error("Unsupported numeric type: " + number.getClass().getSimpleName(), node);
-                };
+                Numeric newValue = number.add(offset);
 
                 arguments.update(target, newValue);
                 yield oldValue;
@@ -496,29 +449,30 @@ public class BlueScriptInterpreter {
 
                     yield BuiltinMacro.getMacro(funValue).execute(this, arguments, node);
                 } else {
-                    List<Object> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
+                    List<BlueObject> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
                     FunctionDefinition definition;
 
                     if (function.type().equals(BytescriptTypes.NAME)) {
                         definition = getFunctionDefinition(functionArguments, funValue, functions);
                     }
                     else if (function.type().equals(BytescriptTypes.MEMBER)) {
-                        definition = getFunctionDefinition(functionArguments, funValue, ((BluescriptObject) evaluate(function.children().getFirst(), arguments)).getClazz().getMethods());
+                        definition = getFunctionDefinition(functionArguments, funValue, (evaluate(function.children().getFirst(), arguments)).getClazz().getMethods());
                     }
                     else {
                         throw error("Unknown function, got a " + function.type(), node);
                     }
 
-                    Map<String, Object> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, definition);
+                    Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, definition);
                     //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
-                    yield execute(definition.body, globals.childScope(resolvedFunctionParameters));
+                    execute(definition.body, globals.childScope(resolvedFunctionParameters));
+                    yield null;
                 }
             }
 
             case NEW -> {
                 String className = node.value();
 
-                List<Object> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
+                List<BlueObject> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
 
                 yield programInterpreter.createObject(className, args);
             }
@@ -528,20 +482,21 @@ public class BlueScriptInterpreter {
     }
 
     @NotNull
-    public static FunctionDefinition getFunctionDefinition(List<Object> functionArguments, String funValue, Map<FunctionKey, FunctionDefinition> potentialFunctions) {
-        List<String> argumentTypes = functionArguments.stream().map(BluescriptClass::typeName).toList();
-        FunctionDefinition definition = potentialFunctions.get(new FunctionKey(funValue, argumentTypes));
-        if (definition == null) {
+    public static FunctionDefinition getFunctionDefinition(List<BlueObject> functionArguments, String funValue, Map<FunctionKey, ? extends AnyFunction> potentialFunctions) {
+        List<BlueClass> argumentTypes = functionArguments.stream().map(BlueObject::getClazz).toList();
+        //TODO: enable running a java-defined function
+        AnyFunction definition = potentialFunctions.get(new FunctionKey(funValue, argumentTypes));
+        if (!(definition instanceof FunctionDefinition bluescriptDefinition)) {
             throw error("Unable to find function " + funValue + " for arguments " + functionArguments + " (types=" + argumentTypes + ")");
         }
-        return definition;
+        return bluescriptDefinition;
     }
 
     @NotNull
-    public static Map<String, Object> createResolvedFunctionParameters(List<Object> functionArguments, FunctionDefinition definition) {
-        Map<String, Object> resolvedFunctionParameters = new HashMap<>(functionArguments.size());
+    public static Map<String, VariableCollection.VariableData> createResolvedFunctionParameters(List<BlueObject> functionArguments, FunctionDefinition definition) {
+        Map<String, VariableCollection.VariableData> resolvedFunctionParameters = new HashMap<>(functionArguments.size());
         for (int i = 0; i < functionArguments.size(); i++) {
-            resolvedFunctionParameters.put(definition.parameterNames.get(i), functionArguments.get(i));
+            resolvedFunctionParameters.put(definition.parameters.get(i).name, definition.parameters.get(i).resolve(functionArguments.get(i)));
         }
         return resolvedFunctionParameters;
     }
@@ -562,75 +517,11 @@ public class BlueScriptInterpreter {
         return target;
     }
 
-    private Object convertToType(String type, Object value) {
-        if (value == null) {
-            return null;
+    private boolean truthy(BlueObject value) {
+        if (value instanceof Bool b) {
+            return b.value();
         }
-
-        if (type.equals("var")) {
-            return value;
-        }
-
-        if (type.equals("string")){
-            if (value instanceof String) {
-                return value;
-            }
-            else {
-                throw error("Cannot convert " + BluescriptClass.typeName(value) + " to string");
-            }
-        }
-
-        if (programInterpreter.hasClass(type)) {
-            if (value instanceof BluescriptObject object && programInterpreter.isAssignableFrom(type, object.getClazz())) {
-                return value;
-            }
-            else {
-                throw error("Cannot assign from " + BluescriptClass.typeName(value) + " to " + type);
-            }
-        }
-
-        if (!(value instanceof Number number)) {
-            throw error("Expected a number for " + type + ", found: " + value);
-        }
-
-        return switch (type) {
-            case "byte" -> number.byteValue();
-            case "short" -> number.shortValue();
-            case "int" -> number.intValue();
-            case "long" -> number.longValue();
-            case "float" -> number.floatValue();
-            case "double" -> number.doubleValue();
-            case "signal" -> Signal.valueOf(number);
-
-            case "bigint" -> {
-                if (number instanceof BigInteger bigInteger) {
-                    yield bigInteger;
-                }
-
-                if (number instanceof BigDecimal bigDecimal) {
-                    yield bigDecimal.toBigInteger();
-                }
-
-                yield new BigDecimal(number.toString()).toBigInteger();
-            }
-
-            case "bigdub" -> {
-                if (number instanceof BigDecimal bigDecimal) {
-                    yield bigDecimal;
-                }
-
-                yield new BigDecimal(number.toString());
-            }
-
-            default -> value;
-        };
-    }
-
-    private boolean truthy(Object value) {
-        if (value instanceof Boolean b) {
-            return b;
-        }
-        throw error("Expected a boolean, found: " + value);
+        throw error("Expected a boolean, found: " + value.getClazz().getName());
     }
 
     //TODO - maybe I need a bluescript error class or something

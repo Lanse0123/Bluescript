@@ -1,6 +1,9 @@
 package lanse.bluescript;
 
 import lanse.bluescript.keywordlike.BytescriptTypes;
+import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,7 +19,7 @@ public class BlueProgramInterpreter {
 
     private final List<Path> packageRoots = new ArrayList<>();
     private final Map<String, BlueScriptInterpreter> files = new HashMap<>();
-    private final Map<String, BluescriptClass> classes = new HashMap<>();
+    private final ClassManager classManager = new ClassManager();
 
     public BlueProgramInterpreter() {}
 
@@ -29,18 +32,18 @@ public class BlueProgramInterpreter {
         interpreter.run();
     }
 
-    public Object createObject(String objectClass, List<Object> args) {
+    public BlueObject createObject(String objectClass, List<BlueObject> args) {
         loadInterpreterForClass(objectClass);
-        return classes.get(objectClass).newInstance(args);
+        return classManager.createObject(objectClass, args);
     }
 
-    public boolean hasClass(String type) {
-        //TODO: handle generic over var (i.e. List<var>)
-        return classes.containsKey(type);
+    public BlueClass getClass(String type) {
+        loadInterpreterForClass(type);
+        return classManager.getClass(type);
     }
 
-    public boolean isAssignableFrom(String type, BluescriptClass clazz) {
-        return clazz.getName().equals(type);
+    public ClassManager.BuiltinCreator getBuiltinCreator() {
+        return classManager.builtinCreator();
     }
 
     private void loadInterpreterForClass(String objectClass) {
@@ -89,11 +92,18 @@ public class BlueProgramInterpreter {
                 }
                 Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods = new HashMap<>();
                 for (BlueScriptParser.Node function : methodDeclarations) {
-                    BlueScriptInterpreter.FunctionKey functionKey = new BlueScriptInterpreter.FunctionKey(function.value(), function.children().stream().limit(function.children().size() - 1).map((BlueScriptParser.Node node1) -> node1.children().getFirst().value()).toList());
-                    BlueScriptInterpreter.FunctionDefinition functionDefinition = new BlueScriptInterpreter.FunctionDefinition(function.children().stream().limit(function.children().size() - 1).map(BlueScriptParser.Node::value).toList(), function.children().getLast());
+                    //TODO: allow classes to reference later-defined classes or themselves in their arguments
+                    List<BlueScriptInterpreter.ParameterData> parameters = new ArrayList<>(function.children().size() - 1);
+                    for (int i = 0; i < function.children().size() - 1; i++) {
+                        String parameterName = function.children().get(i).value();
+                        BlueClass parameterType = getClass(function.children().get(i).children().getFirst().value());
+                        parameters.add(new BlueScriptInterpreter.ParameterData(parameterName, parameterType, false));
+                    }
+                    BlueScriptInterpreter.FunctionKey functionKey = new BlueScriptInterpreter.FunctionKey(function.value(), parameters.stream().map(BlueScriptInterpreter.ParameterData::expectedType).toList());
+                    BlueScriptInterpreter.FunctionDefinition functionDefinition = new BlueScriptInterpreter.FunctionDefinition(parameters, function.children().getLast());
                     methods.put(functionKey, functionDefinition);
                 }
-                classes.put(name, new BluescriptClass(name, Map.of(), methods));
+                classManager.addClass(name, new BluescriptClass(name, Map.of(), methods));
             }
         }
     }

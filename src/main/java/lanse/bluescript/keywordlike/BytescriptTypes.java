@@ -11,7 +11,6 @@ public enum BytescriptTypes {
     WHILE,
     FOR,
     UNTIL,
-    LAGTEST,
     RUN,
     BREAK,
     CONTINUE,

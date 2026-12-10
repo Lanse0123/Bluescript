@@ -1,0 +1,35 @@
+package lanse.bluescript.types.primitives.list;
+
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.numbers.U32;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class BlueList extends BlueObject {
+    private List<BlueObject> list;
+
+    public BlueList(BlueClass clazz, List<BlueObject> list) {
+        super(clazz);
+        this.list = list;
+    }
+
+    public int javaSize() {
+        return list.size();
+    }
+
+    public BlueObject get(U32 index) {
+        return list.get(index.javaSignedIntValue());
+    }
+
+    public void sortWith(Comparator<BlueObject> comparator) {
+        list.sort(comparator);
+    }
+
+    @Override
+    public String toString() {
+        return list.toString();
+    }
+}

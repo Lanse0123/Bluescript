@@ -1,21 +1,24 @@
 package lanse.bluescript;
 
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class BluescriptClass {
+public class BluescriptClass extends BlueClass {
     private final String className;
-    private final Map<String, String> fieldNamesToTypes;
+    private final Map<String, BlueClass> fieldNamesToTypes;
 
     private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods;
     private final Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> constructors;
 
-    public BluescriptClass(String className, Map<String, String> fieldNamesToTypes, Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods) {
+    public BluescriptClass(String className, Map<String, BlueClass> fieldNamesToTypes, Map<BlueScriptInterpreter.FunctionKey, BlueScriptInterpreter.FunctionDefinition> methods) {
+        super(className, methods);
         this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.className = className;
@@ -26,24 +29,24 @@ public class BluescriptClass {
         return className;
     }
 
-    public BluescriptObject newInstance(List<Object> arguments) {
+    public BluescriptObject newInstance(List<BlueObject> arguments) {
         BlueScriptInterpreter.FunctionDefinition constructorDefinition = BlueScriptInterpreter.getFunctionDefinition(arguments, className, constructors);
-        Map<String, Object> resolvedFunctionParameters = BlueScriptInterpreter.createResolvedFunctionParameters(arguments, constructorDefinition);
+        Map<String, VariableCollection.VariableData> resolvedFunctionParameters = BlueScriptInterpreter.createResolvedFunctionParameters(arguments, constructorDefinition);
         return newInstance(resolvedFunctionParameters);
     }
 
-    public BluescriptObject newInstance(Map<String, Object> namedArgs) {
-        Map<String, Object> realArgs = new HashMap<>();
-        for (Map.Entry<String, String> field : fieldNamesToTypes.entrySet()) {
+    public BluescriptObject newInstance(Map<String, VariableCollection.VariableData> namedArgs) {
+        Map<String, BlueObject> realArgs = new HashMap<>();
+        for (Map.Entry<String, BlueClass> field : fieldNamesToTypes.entrySet()) {
             String fieldName = field.getKey();
-            String fieldType = field.getValue();
-            Object value = namedArgs.remove(fieldName);
+            BlueClass fieldType = field.getValue();
+            VariableCollection.VariableData value = namedArgs.remove(fieldName);
             if (value == null) {
-                realArgs.put(fieldName, defaultValue(fieldType));
+                throw new RuntimeException("No argument provided for " + fieldName);
             }
             else {
-                if (valueInstanceOfType(fieldType, value)) {
-                    realArgs.put(fieldName, value);
+                if (fieldType.isAssignableFrom(value.getObject())) {
+                    realArgs.put(fieldName, value.getObject());
                 }
                 else {
                     //TODO: util function for getting readable type name
@@ -86,32 +89,6 @@ public class BluescriptClass {
             default -> false; //TODO: support custom class comparisons
         };
 
-    }
-
-    private static Object defaultValue(String type) {
-        //TODO: fill out better
-        return switch (type) {
-            case "byte" -> (byte) 0;
-            case "short" -> (short) 0;
-            case "int" -> (int) 0;
-            case "long" -> (long) 0;
-            case "signal" -> Signal.valueOf(0);
-            case "bigint" -> BigInteger.ZERO;
-            case "bigdub" -> BigDecimal.ZERO;
-            case "float" -> 0f;
-            case "double" -> 0d;
-            case "var" -> null;
-            case "list" -> new ArrayList<>();
-            case "hashmap" -> new HashMap<>();
-            case "hashpool" -> new HashMap<Object, ArrayList<Object>>();
-            case "thread" -> null;
-            case "threadpool" -> null;
-            case "char" -> '\0';
-            case "string" -> "";
-            case "random" -> null;
-            case "boolean" -> false;
-            default -> null;
-        };
     }
 
     public static String typeName(Object value) {

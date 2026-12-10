@@ -23,10 +23,6 @@ public class AirportTerminal {
     protected boolean programRunning;
 
     public AirportTerminal() {
-        createTerminalPanel();
-    }
-
-    private JPanel createTerminalPanel() {
         terminalOutput = new JTextArea();
         terminalOutput.setEditable(false);
         terminalOutput.setBackground(new Color(30, 30, 30));
@@ -58,8 +54,6 @@ public class AirportTerminal {
 
         terminalPanel.add(header, BorderLayout.NORTH);
         terminalPanel.add(scroll, BorderLayout.CENTER);
-
-        return terminalPanel;
     }
 
     protected void printToTerminal(String text) {
@@ -74,7 +68,7 @@ public class AirportTerminal {
 
         if (terminalVisible) {
             if (terminalPanel == null) {
-                createTerminalPanel();
+                new AirportTerminal();
             }
 
             editorTerminalSplit.setBottomComponent(terminalPanel);

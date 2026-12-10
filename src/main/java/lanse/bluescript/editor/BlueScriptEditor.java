@@ -1,5 +1,6 @@
 package lanse.bluescript.editor;
 
+import lanse.Settings;
 import lanse.bluescript.BlueProgramInterpreter;
 
 import javax.swing.*;
@@ -12,15 +13,14 @@ import javax.swing.tree.TreePath;
 import javax.swing.undo.UndoManager;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import static lanse.bluescript.editor.EditorUtils.*;
@@ -50,6 +50,8 @@ public class BlueScriptEditor {
     private record FileNode(Path path) {}
 
     public static void openEditor(Optional<JFrame> parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
+        Settings.loadSettings();
+
         SwingUtilities.invokeLater(() -> {
             BlueScriptEditor instance = new BlueScriptEditor();
             instance.parent = parent.orElse(null);
@@ -155,9 +157,13 @@ public class BlueScriptEditor {
             left.add(back);
         }
 
-        JButton open = createButton("Open Project");
+        JButton open = createButton("Open");
         open.addActionListener(_ -> chooseProject());
         left.add(open);
+
+        JButton recent = createButton("Recent");
+        recent.addActionListener(_ -> openRecentProject(frame));
+        left.add(recent);
 
         JButton save = createButton("Save");
         save.addActionListener(_ -> saveFile());
@@ -491,6 +497,7 @@ public class BlueScriptEditor {
         }
 
         projectPath = chooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        Settings.addRecentProject(String.valueOf(projectPath));
         currentFile = null;
         fileHasUnsavedChanges = false;
 
@@ -505,6 +512,40 @@ public class BlueScriptEditor {
         }
 
         statusLabel.setText("Opened project " + projectPath.getFileName());
+    }
+
+    //Copied from Abstract IDE
+    private void openRecentProject(JFrame frame) {
+        List<String> recent = Settings.getRecentProjects();
+        if (recent.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "No recent projects found.");
+            return;
+        }
+
+        String selected = (String) JOptionPane.showInputDialog(
+                frame, "Select a recent project:",
+                "Open Recent Project", JOptionPane.PLAIN_MESSAGE,
+                null, recent.toArray(), recent.getFirst()
+        );
+
+        if (selected != null) {
+            File selectedFolder = new File(selected);
+            projectPath = selectedFolder.toPath().toAbsolutePath().normalize();
+            currentFile = null;
+            fileHasUnsavedChanges = false;
+
+            editor.setText("");
+            updateFileLabel();
+            refreshProjectTree();
+
+            if (parent != null) {
+                parent.setTitle("BlueScript - " + projectPath.getFileName());
+            } else {
+                frame.setTitle("BlueScript - " + projectPath.getFileName());
+            }
+
+            statusLabel.setText("Opened project " + projectPath.getFileName());
+        }
     }
 
     private void returnToParent() {

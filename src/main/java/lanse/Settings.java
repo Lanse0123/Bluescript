@@ -1,5 +1,6 @@
 package lanse;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.nio.file.Path;
@@ -9,6 +10,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -18,6 +21,9 @@ import java.util.logging.Logger;
 public class Settings {
 
     private static final Path SETTINGS_PATH = Path.of(Storage.projectDirectories.configDir, "settings.json");
+
+    private static final int MAX_RECENT_PROJECTS = 50;
+    private static List<String> recentProjects = new ArrayList<>();
 
     //TODO - most of this stuff was copy pasted from bonk and isnt needed
     private static boolean extraDebugStuff = false;
@@ -56,6 +62,14 @@ public class Settings {
                 fullscreen = json.optBoolean("fullscreen", false);
                 loadingAnimation = json.optBoolean("loadingAnimation", true);
 
+                recentProjects.clear();
+                JSONArray recentArray = json.optJSONArray("recentProjects");
+                if (recentArray != null) {
+                    for (int i = 0; i < recentArray.length(); i++) {
+                        recentProjects.add(recentArray.optString(i));
+                    }
+                }
+
             } catch (IOException e) {
                 Logger.getGlobal().log(Level.WARNING, "Error loading the Settings", e);
                 setDefaultSettings();
@@ -82,23 +96,25 @@ public class Settings {
         try {
             Files.createDirectories(SETTINGS_PATH.getParent());
 
-            JSONObject settingsJson = new JSONObject();
-            settingsJson.put("volume", volume);
-            settingsJson.put("drawFPS", drawFPS);
-            settingsJson.put("drawCoords", drawCoords);
-            settingsJson.put("fullscreen", fullscreen);
-            settingsJson.put("zoomPercent", zoomPercent);
-            settingsJson.put("currentSkin", currentSkin);
-            settingsJson.put("outlineText", outlineText);
-            settingsJson.put("loadingAnimation", loadingAnimation);
-            settingsJson.put("drawChunkBorders", drawChunkBorders);
+            JSONObject json = new JSONObject();
+            json.put("volume", volume);
+            json.put("drawFPS", drawFPS);
+            json.put("drawCoords", drawCoords);
+            json.put("fullscreen", fullscreen);
+            json.put("zoomPercent", zoomPercent);
+            json.put("currentSkin", currentSkin);
+            json.put("outlineText", outlineText);
+            json.put("loadingAnimation", loadingAnimation);
+            json.put("drawChunkBorders", drawChunkBorders);
+
+            json.put("recentProjects", recentProjects);
 
             if (!headlessServerName.isEmpty()) {
-                settingsJson.put("headlessServerName", headlessServerName);
+                json.put("headlessServerName", headlessServerName);
             }
 
             try (FileWriter file = new FileWriter(SETTINGS_PATH.toFile())) {
-                file.write(settingsJson.toString(4));
+                file.write(json.toString(4));
             }
 
         } catch (IOException e) {
@@ -201,5 +217,17 @@ public class Settings {
 
     public static void setHeadlessServerName(String newHeadlessServerName) {
         headlessServerName = newHeadlessServerName;
+    }
+
+    public static List<String> getRecentProjects() { return new ArrayList<>(recentProjects); }
+
+    public static void addRecentProject(String path) {
+        recentProjects.remove(path);
+        recentProjects.addFirst(path);
+        if (recentProjects.size() > MAX_RECENT_PROJECTS) {
+            recentProjects = recentProjects.subList(0, MAX_RECENT_PROJECTS);
+        }
+
+        Settings.saveSettings();
     }
 }

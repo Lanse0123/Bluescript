@@ -1,7 +1,6 @@
 package lanse.bluescript.builtinmacros;
 
 import lanse.bluescript.BlueScriptInterpreter;
-import lanse.bluescript.BlueScriptMathEvaluator;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
 import lanse.bluescript.types.BlueObject;

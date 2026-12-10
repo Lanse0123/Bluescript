@@ -4,7 +4,6 @@ package lanse.bluestone_os;
 import lanse.Settings;
 
 import javax.swing.*;
-import java.awt.*;
 
 public class BluestoneOS {
 

@@ -15,7 +15,6 @@ import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.List;
 
 public class Sort extends BuiltinMacro {
     @Override

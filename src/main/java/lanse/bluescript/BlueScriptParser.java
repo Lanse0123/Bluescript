@@ -1,5 +1,6 @@
 package lanse.bluescript;
 
+import lanse.bluescript.editor.BlueScriptException;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.keywordlike.UnsortedKeywords;
@@ -475,9 +476,8 @@ public class BlueScriptParser {
         return check("<STOP>");
     }
 
-    //TODO - make error handling better across all of BlueScript
-    private RuntimeException error(String message) {
-        return new RuntimeException(message + " at " + peek().line() + ":" + peek().column());
+    private BlueScriptException error(String message) {
+        return new BlueScriptException(message, peek().line(), peek().column());
     }
 
     private boolean identifier(Token token) {

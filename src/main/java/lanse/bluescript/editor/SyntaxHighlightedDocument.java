@@ -9,7 +9,7 @@ import javax.swing.undo.CompoundEdit;
 import java.awt.*;
 import java.util.List;
 
-import static lanse.bluescript.editor.EditorUtils.*;
+import static lanse.bluescript.editor.EditorUtils.MUTED;
 
 public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     private int transactionDepth;
@@ -34,8 +34,7 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     private void endTransaction() {
         if (--transactionDepth == 0) {
             transaction.end();
-            super.fireUndoableEditUpdate(
-                    new UndoableEditEvent(this, transaction));
+            super.fireUndoableEditUpdate(new UndoableEditEvent(this, transaction));
             transaction = null;
         }
     }

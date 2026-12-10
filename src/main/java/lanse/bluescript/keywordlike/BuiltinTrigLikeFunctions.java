@@ -1,8 +1,6 @@
 package lanse.bluescript.keywordlike;
 
 import ch.obermuhlner.math.big.BigDecimalMath;
-import lanse.bluescript.types.primitives.numbers.BigDub;
-import lanse.bluescript.types.primitives.numbers.BigInt;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

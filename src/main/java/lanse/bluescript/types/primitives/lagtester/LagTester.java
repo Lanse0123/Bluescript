@@ -1,8 +1,8 @@
 package lanse.bluescript.types.primitives.lagtester;
 
-import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.string.BlueString;
 
 public class LagTester extends BlueObject {
     private BlueString label;

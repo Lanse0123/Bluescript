@@ -1,6 +1,8 @@
 package lanse.bluescript.types.primitives;
 
 import lanse.bluescript.BluescriptClass;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.lagtester.LagTesterClass;
@@ -11,8 +13,6 @@ import lanse.bluescript.types.primitives.map.BlueMapClass;
 import lanse.bluescript.types.primitives.numbers.*;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.primitives.string.BlueStringClass;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.threads.BlueThreadClass;
 import lanse.bluescript.types.primitives.threads.BlueThreadPoolClass;
 

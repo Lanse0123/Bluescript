@@ -7,7 +7,6 @@ import lanse.bluescript.types.primitives.ClassManager;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 public enum Randoms {
     SIGNAL((builtinCreator) -> builtinCreator.builtinF64(RandomContainer.RANDOM.nextInt(Signal.MAX_VALUE + 1))),

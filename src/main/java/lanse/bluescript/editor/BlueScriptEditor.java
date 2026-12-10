@@ -5,7 +5,9 @@ import lanse.bluescript.BlueProgramInterpreter;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.text.*;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.Element;
+import javax.swing.text.Highlighter;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
@@ -559,6 +561,45 @@ public class BlueScriptEditor {
         parent.repaint();
     }
 
+    private final Highlighter.HighlightPainter errorPainter = new SquigglyUnderlinePainter(new Color(255, 75, 75));
+    private final List<Object> errorHighlights = new ArrayList<>();
+
+    public void highlightErrorLine(int line) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                Highlighter highlighter = editor.getHighlighter();
+
+                for (Object tag : errorHighlights) {
+                    highlighter.removeHighlight(tag);
+                }
+
+                errorHighlights.clear();
+
+                Element root = editor.getDocument().getDefaultRootElement();
+
+                if (line < 1 || line > root.getElementCount()) {
+                    return;
+                }
+
+                Element element = root.getElement(line - 1);
+
+                int start = element.getStartOffset();
+                int end = Math.min(element.getEndOffset(), editor.getDocument().getLength());
+
+                if (start < end) {
+                    Object tag = highlighter.addHighlight(start, end, errorPainter);
+                    errorHighlights.add(tag);
+                }
+
+                editor.setCaretPosition(start);
+                editor.requestFocusInWindow();
+
+            } catch (BadLocationException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
     //TODO - below code is wrong ai slop probably
 
     private void runCurrentFile() {
@@ -605,9 +646,10 @@ public class BlueScriptEditor {
         terminal.originalErr = System.err;
 
         PrintStream terminalStream = new PrintStream(new AirportTerminal.TerminalOutputStream(terminal), true, StandardCharsets.UTF_8);
-
-        System.setOut(terminalStream);
-        System.setErr(terminalStream);
+        if (AirportTerminal.shouldReplaceTerminalOrUseJavaTerminal) {
+            System.setOut(terminalStream);
+            System.setErr(terminalStream);
+        }
 
         new SwingWorker<Void, Void>() {
             @Override
@@ -626,8 +668,11 @@ public class BlueScriptEditor {
                     terminal.printToTerminal("\n> Process finished successfully.\n");
                 } catch (Exception e) {
                     Throwable cause = e.getCause() != null ? e.getCause() : e;
-
                     cause.printStackTrace();
+
+                    if (cause instanceof BlueScriptException error) {
+                        highlightErrorLine(error.getLine());
+                    }
 
                     statusLabel.setText("Execution failed");
                     terminal.printToTerminal("\n> Process finished with an error.\n");

@@ -1,10 +1,7 @@
 package lanse.bluescript.types.primitives.threads;
 
-import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.BlueObject;
-
-import java.util.concurrent.LinkedBlockingQueue;
+import lanse.bluescript.types.primitives.string.BlueString;
 
 public class BlueThread extends GenericThread {
     public BlueThread(BlueClass clazz, BlueString name) {

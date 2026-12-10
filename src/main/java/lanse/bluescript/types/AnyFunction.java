@@ -1,7 +1,5 @@
 package lanse.bluescript.types;
 
-import java.util.List;
-
 public sealed interface AnyFunction permits AnyFunction.NoArgsOneReturnPrivilegedFunction, AnyFunction.NoArgsPrivilegedFunction, BluescriptFunction.FunctionDefinition {
     @FunctionalInterface
     non-sealed interface NoArgsPrivilegedFunction extends AnyFunction {

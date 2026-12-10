@@ -1,20 +1,21 @@
 package lanse.bluescript;
 
 import lanse.bluescript.builtinmacros.BuiltinMacro;
+import lanse.bluescript.editor.BlueScriptException;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
+import lanse.bluescript.types.AnyFunction;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
 import lanse.bluescript.types.primitives.ClassManager;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
 import lanse.bluescript.types.primitives.numbers.BigInt;
-import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.numbers.Numeric;
+import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.string.BlueString;
-import lanse.bluescript.types.AnyFunction;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.threads.GenericThread;
 import org.jetbrains.annotations.NotNull;
 
@@ -136,7 +137,7 @@ public class BlueScriptInterpreter {
             case IF -> {
                 VariableCollection ifVariables = arguments.childScope();
                 // There's no way it matters if I clone the scope for the inner blocks, right?
-                if (truthy(evaluate(node.children().get(0), ifVariables))) {
+                if (truthy(evaluate(node.children().get(0), ifVariables), node)) {
                     return execute(node.children().get(1), ifVariables);
                 } else if (node.children().size() > 2) {
                     return execute(node.children().get(2), ifVariables);
@@ -188,7 +189,7 @@ public class BlueScriptInterpreter {
 
                 VariableCollection whileVariables = arguments.childScope();
 
-                while (truthy(evaluate(condition, whileVariables))) {
+                while (truthy(evaluate(condition, whileVariables), node)) {
                     Flow flow = execute(body, whileVariables.childScope());
 
                     if (flow == Flow.BREAK) {
@@ -216,7 +217,7 @@ public class BlueScriptInterpreter {
                     return initFlow;
                 }
 
-                while (truthy(evaluate(condition, forVariables))) {
+                while (truthy(evaluate(condition, forVariables), node)) {
                     Flow flow = execute(body, forVariables.childScope());
 
                     if (flow == Flow.BREAK) {
@@ -541,19 +542,19 @@ public class BlueScriptInterpreter {
         return target;
     }
 
-    private boolean truthy(BlueObject value) {
+    private boolean truthy(BlueObject value, BlueScriptParser.Node node) {
         if (value instanceof Bool b) {
             return b.value();
         }
-        throw error("Expected a boolean, found: " + value.getClazz().getName());
+        throw error("Expected a boolean, found: " + value.getClazz().getName(), node);
     }
 
-    //TODO - maybe I need a bluescript error class or something
+    //TODO - this should be removed if possible
     public static RuntimeException error(String message) {
         return new RuntimeException(message);
     }
 
-    public static RuntimeException error(String message, BlueScriptParser.Node node) {
-        return new RuntimeException(message + " at line " + node.line());
+    public static BlueScriptException error(String message, BlueScriptParser.Node node) {
+        return new BlueScriptException(message, node);
     }
 }

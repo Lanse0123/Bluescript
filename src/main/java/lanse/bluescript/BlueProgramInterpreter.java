@@ -1,10 +1,10 @@
 package lanse.bluescript;
 
 import lanse.bluescript.keywordlike.BytescriptTypes;
-import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.ClassManager;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.BluescriptFunction;
+import lanse.bluescript.types.primitives.ClassManager;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

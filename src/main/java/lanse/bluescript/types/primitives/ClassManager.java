@@ -84,6 +84,9 @@ public class ClassManager {
         if (typeAliases.containsKey(type)) {
             type = typeAliases.get(type);
         }
+        if (type.equals("void")) {
+            return null;
+        }
         BlueClass clazz = classes.get(type);
         if (clazz == null) {
             throw new RuntimeException("Unable to find class " + type);

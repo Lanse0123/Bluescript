@@ -2,6 +2,6 @@ import customClass;
 
 print("hello world");
 customClass x = new customClass("name", 42);
-x.sayHi("Lanse");
+customClass.sayHi("Lanse");
 print(x);
 new parentClass();

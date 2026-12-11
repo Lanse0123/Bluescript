@@ -1,12 +1,32 @@
 package lanse.bluescript.types;
 
+import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class BluescriptFunction {
-    public record FunctionKey(String name, List<BlueClass> types) {}
+    public record FunctionKey(boolean isStatic, String name, List<BlueClass> types, BlueClass returnType) {
+        public FunctionKey(String name, List<BlueClass> types) {
+            this(false, name, types, null);
+        }
+        public static FunctionKey parse(String[] nameAndOtherStuff, List<BlueClass> types, BlueProgramInterpreter programInterpreter) throws UnlocatedBlueScriptException {
+            return switch (nameAndOtherStuff.length) {
+                case 1 -> new FunctionKey(nameAndOtherStuff[0], types);
+                case 4 -> {
+                    boolean solitary = Boolean.parseBoolean(nameAndOtherStuff[0]);
+                    String access = nameAndOtherStuff[1];
+                    BlueClass returnType = programInterpreter.getClass(nameAndOtherStuff[2]);
+                    String name = nameAndOtherStuff[3];
+                    yield new FunctionKey(solitary, name, types, returnType);
+                }
+                default -> throw BlueScriptInterpreter.error("Invalid function name and types: " + Arrays.toString(nameAndOtherStuff));
+            };
+        }
+    }
 
     public record FunctionDefinition(List<BlueScriptInterpreter.ParameterData> parameters, BlueScriptParser.Node body) implements AnyFunction {}
 }

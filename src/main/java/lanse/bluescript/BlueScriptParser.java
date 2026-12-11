@@ -465,6 +465,16 @@ public class BlueScriptParser {
         return false;
     }
 
+    private boolean match(Collection<String> values) {
+        for (String value : values) {
+            if (check(value)) {
+                pos++;
+                return true;
+            }
+        }
+        return false;
+    }
+
     private Token take() {
         return tokens.get(pos++);
     }
@@ -778,16 +788,23 @@ public class BlueScriptParser {
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         // Declarations and functions and stuff
-        boolean constant = match("const", "final");
+        boolean constant = match(UnsortedKeywords.CONST_KEYWORDS);
         String access = "";
 
-        if (match(String.valueOf(UnsortedKeywords.SCOPE))) {
+        if (match(UnsortedKeywords.SCOPE)) {
             access = tokens.get(pos - 1).text();
+        }
+
+        boolean solitary = match(UnsortedKeywords.STATIC_KEYWORDS);
+
+        if (match("function")) {
+            String declaredName = name();
+            return parseTypedDeclaration("void", declaredName, line, constant, solitary, access);
         }
 
         String next = peek().text();
         if (simpleNameResolution.containsKey(next)){
-            Node classNode = doAmbiguousMagicClazzHellOfDoom(next, line, constant, access);
+            Node classNode = doAmbiguousMagicClazzHellOfDoom(next, line, constant, solitary, access);
             if (classNode != null){
                 return classNode;
             }
@@ -796,7 +813,7 @@ public class BlueScriptParser {
         if (isType(next)) {
             String declaredType = type();
             String declaredName = name();
-            return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
+            return parseTypedDeclaration(declaredType, declaredName, line, constant, solitary, access);
         }
 
         if (isClass(next)) {
@@ -806,7 +823,7 @@ public class BlueScriptParser {
 
             if (identifier(peek())) {
                 String declaredName = name();
-                return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
+                return parseTypedDeclaration(declaredType, declaredName, line, constant, solitary, access);
             }
 
             pos = start;
@@ -817,7 +834,7 @@ public class BlueScriptParser {
         return node(EXPRESSION, "", line, expr);
     }
 
-    private Node doAmbiguousMagicClazzHellOfDoom(String className, int line, boolean constant, String access) {
+    private Node doAmbiguousMagicClazzHellOfDoom(String className, int line, boolean constant, boolean solitary, String access) {
         int start = pos;
 
         String declaredType = type();
@@ -829,7 +846,7 @@ public class BlueScriptParser {
 
         String declaredName = name();
 
-        return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
+        return parseTypedDeclaration(declaredType, declaredName, line, constant, solitary, access);
     }
 
     private Node block(int line) {
@@ -1044,25 +1061,19 @@ public class BlueScriptParser {
         return node(LIST, "", line, values);
     }
 
-    private Node parseTypedDeclaration(String declaredType, String declaredName, int line, boolean constant, String access) {
+    private Node parseTypedDeclaration(String declaredType, String declaredName, int line, boolean constant, boolean solitary, String access) {
         // Function declaration
         if (match("(")) {
-            List<Node> parts = new ArrayList<>();
+            List<Node> parts = parameters(line);
 
-            if (!check(")")) {
-                do {
-                    int paramLine = peek().line();
-                    String paramType = type();
-                    String paramName = name();
-                    parts.add(node(PARAM, paramType + " " + paramName, paramLine));
-                } while (match(","));
+            if (match("returns")) {
+                declaredType = type();
             }
 
-            expect(")");
             expect("{");
             parts.add(block(line));
 
-            return node(FUNCTION, access + " " + declaredType + " " + declaredName, line, parts);
+            return node(FUNCTION, solitary + " " + access + " " + declaredType + " " + declaredName, line, parts);
         }
 
         // Variable declaration
@@ -1098,6 +1109,6 @@ public class BlueScriptParser {
 
         expect(";");
 
-        return node(DECLARE, constant + " " + access, line, declarations);
+        return node(DECLARE, constant + " " + access + " " + solitary, line, declarations);
     }
 }

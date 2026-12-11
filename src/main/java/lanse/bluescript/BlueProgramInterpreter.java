@@ -110,9 +110,15 @@ public class BlueProgramInterpreter {
                         BlueClass parameterType = getClass(function.children().get(i).children().getFirst().value());
                         parameters.add(new BlueScriptInterpreter.ParameterData(parameterName, parameterType, false));
                     }
-                    BluescriptFunction.FunctionKey functionKey = new BluescriptFunction.FunctionKey(function.value(), parameters.stream().map(BlueScriptInterpreter.ParameterData::expectedType).toList());
-                    BluescriptFunction.FunctionDefinition functionDefinition = new BluescriptFunction.FunctionDefinition(parameters, function.children().getLast());
-                    methods.put(functionKey, functionDefinition);
+                    try {
+                        List<BlueClass> parameterTypes = parameters.stream().map(BlueScriptInterpreter.ParameterData::expectedType).toList();
+                        BluescriptFunction.FunctionKey functionKey = BluescriptFunction.FunctionKey.parse(function.value().split(" "), parameterTypes, this);
+                        BluescriptFunction.FunctionDefinition functionDefinition = new BluescriptFunction.FunctionDefinition(parameters, function.children().getLast());
+                        methods.put(functionKey, functionDefinition);
+                    }
+                    catch (UnlocatedBlueScriptException e) {
+                        throw BlueScriptInterpreter.locateError(e, function);
+                    }
                 }
                 classManager.addClass(name, new BluescriptClass(name, modifiers, Map.of(), methods));
             }

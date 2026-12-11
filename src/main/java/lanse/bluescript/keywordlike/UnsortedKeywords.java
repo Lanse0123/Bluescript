@@ -1,18 +1,22 @@
 package lanse.bluescript.keywordlike;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class UnsortedKeywords {
 
     public static boolean contains(String keyword){
-        return UNSORTED.contains(keyword) || LOOPS.contains(keyword) || SCOPE.contains(keyword) || CONDITIONS.contains(keyword);
+        return UNSORTED.contains(keyword) || LOOPS.contains(keyword) || SCOPE.contains(keyword) || CONDITIONS.contains(keyword) || CONST_KEYWORDS.contains(keyword) || STATIC_KEYWORDS.contains(keyword);
     }
 
     public static final Set<String> UNSORTED = Set.of(
             "return", "break", "continue", "reverse", "class", "abstract", "hypothetical", "extends", "isa",
-            "run", "switch", "case", "default", "stop", "new", "const", "final", "function", "try", "attempt",
-            "catch", "capture"
+            "run", "switch", "case", "default", "stop", "new", "function", "try", "attempt", "catch", "capture"
     );
+
+    public static final Set<String> CONST_KEYWORDS = Set.of("const", "final");
+
+    public static final Set<String> STATIC_KEYWORDS = Set.of("solitary", "unchaperoned");
 
     public static final Set<String> LOOPS = Set.of(
             "loop", "until", "while", "for", "times", "infinite"

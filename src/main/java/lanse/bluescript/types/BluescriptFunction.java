@@ -7,6 +7,7 @@ import lanse.bluescript.editor.UnlocatedBlueScriptException;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class BluescriptFunction {
     public record FunctionKey(boolean isStatic, String name, List<BlueClass> types, BlueClass returnType) {
@@ -25,6 +26,16 @@ public class BluescriptFunction {
                 }
                 default -> throw BlueScriptInterpreter.error("Invalid function name and types: " + Arrays.toString(nameAndOtherStuff));
             };
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof FunctionKey other && Objects.equals(name, other.name) && Objects.equals(types, other.types);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(name, types);
         }
     }
 

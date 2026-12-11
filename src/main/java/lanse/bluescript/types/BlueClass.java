@@ -19,8 +19,8 @@ public abstract class BlueClass {
         this.parent = null;
 
         this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.staticMethods = Map.of();
+        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.staticMethods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> staticMethods) {
@@ -54,5 +54,9 @@ public abstract class BlueClass {
     public boolean isAssignableFrom(BlueObject value) {
         //TODO: support numeric conversions, subclasses and other stuff
         return value.getClazz() == this;
+    }
+
+    protected Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getConstructors() {
+        return constructors;
     }
 }

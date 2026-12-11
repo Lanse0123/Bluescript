@@ -9,7 +9,6 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class BluescriptClass extends BlueClass {
     public enum ClassModifiers {ABSTRACT}
@@ -18,14 +17,9 @@ public class BluescriptClass extends BlueClass {
     private final String className;
     private final Map<String, BlueClass> fieldNamesToTypes;
 
-    private final Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> methods;
-    private final Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> constructors;
-
     public BluescriptClass(String className, EnumSet<ClassModifiers> modifiers, Map<String, BlueClass> fieldNamesToTypes, Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> methods) {
         super(className, methods);
         this.modifiers = modifiers;
-        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.className = className;
         this.fieldNamesToTypes = fieldNamesToTypes;
     }
@@ -38,7 +32,7 @@ public class BluescriptClass extends BlueClass {
         if (subclass == null && modifiers.contains(ClassModifiers.ABSTRACT)) {
             throw BlueScriptInterpreter.error("Not allowed to instantiate abstract class " + getName());
         }
-        BluescriptFunction.FunctionDefinition constructorDefinition = (BluescriptFunction.FunctionDefinition) BlueScriptInterpreter.getFunctionDefinition(arguments, className, constructors);
+        BluescriptFunction.FunctionDefinition constructorDefinition = (BluescriptFunction.FunctionDefinition) BlueScriptInterpreter.getFunctionDefinition(arguments, className, getConstructors());
         Map<String, VariableCollection.VariableData> resolvedFunctionParameters = BlueScriptInterpreter.createResolvedFunctionParameters(arguments, constructorDefinition);
         return newInstance(resolvedFunctionParameters);
     }
@@ -67,9 +61,4 @@ public class BluescriptClass extends BlueClass {
 //        }
         return new BluescriptObject(this, realArgs);
     }
-
-    public Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> getMethods() {
-        return methods;
-    }
-
 }

@@ -1,5 +1,6 @@
 package lanse.bluescript;
 
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
@@ -30,7 +31,7 @@ public class BlueProgramInterpreter {
         interpreter.run();
     }
 
-    public BlueObject createObject(String objectClass, List<BlueObject> args) {
+    public BlueObject createObject(String objectClass, List<BlueObject> args) throws UnlocatedBlueScriptException {
         loadInterpreterForClass(objectClass);
         return classManager.createObject(objectClass, args);
     }

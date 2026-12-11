@@ -62,7 +62,7 @@ public class ClassManager {
     }
 
     //Don't call from outside BlueProgramInterpreter, since we need to make sure the class is loaded
-    public BlueObject createObject(String objectClass, List<BlueObject> args) {
+    public BlueObject createObject(String objectClass, List<BlueObject> args) throws lanse.bluescript.editor.UnlocatedBlueScriptException {
         return classes.get(objectClass).newInstance(args, null);
     }
 

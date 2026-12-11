@@ -1,5 +1,6 @@
 package lanse.bluescript;
 
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
@@ -33,7 +34,7 @@ public class BluescriptClass extends BlueClass {
         return className;
     }
 
-    public BluescriptObject newInstance(List<BlueObject> arguments, BlueClass subclass) {
+    public BluescriptObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException {
         if (subclass == null && modifiers.contains(ClassModifiers.ABSTRACT)) {
             throw BlueScriptInterpreter.error("Not allowed to instantiate abstract class " + getName());
         }

@@ -23,6 +23,12 @@ public class BlueScriptException extends RuntimeException {
         this.column = 0; //TODO - WRONG
     }
 
+    public BlueScriptException(UnlocatedBlueScriptException cause, BlueScriptParser.Node node) {
+        super(cause.getMessage() + " at line " + node.line(), cause);
+        this.line = node.line();
+        this.column = 0; //TODO - WRONG
+    }
+
     public int getLine() {
         return line;
     }

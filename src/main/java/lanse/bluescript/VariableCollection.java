@@ -1,11 +1,10 @@
 package lanse.bluescript;
 
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import org.jetbrains.annotations.Nullable;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,23 +13,24 @@ public class VariableCollection {
     public static class VariableData {
         private final BlueClass declaredType;
         private BlueObject object;
-        private final boolean isFinal = false;
+        private final boolean isFinal;
 
-        public VariableData(BlueClass declaredType, BlueObject object, boolean isFinal) {
+        public VariableData(BlueClass declaredType, BlueObject object, boolean isFinal) throws UnlocatedBlueScriptException {
             this.declaredType = declaredType;
             this.object = doImplicitConversion(object);
+            this.isFinal = isFinal;
         }
 
-        private BlueObject update(BlueObject newValue) {
+        private BlueObject update(BlueObject newValue) throws UnlocatedBlueScriptException {
             if (isFinal) {
-                throw new RuntimeException("Cannot assign to final / const variable!");
+                throw BlueScriptInterpreter.error("Cannot assign to final / const variable!");
             }
             newValue = doImplicitConversion(newValue);
             object = newValue;
             return newValue;
         }
 
-        private BlueObject doImplicitConversion(BlueObject newValue) {
+        private BlueObject doImplicitConversion(BlueObject newValue) throws UnlocatedBlueScriptException {
             //TODO: numeric conversions
             if (newValue == null) {
                 return null;
@@ -100,71 +100,21 @@ public class VariableCollection {
     @Nullable
     public BlueObject update(BlueScriptParser.Node target, BlueObject value) {
         if (!variableExists(target.value())) {
-            throw new RuntimeException("Variable " + target.value() + " already exists - cannot assign (at line " + target.line() + ")");
+            throw BlueScriptInterpreter.error("Variable " + target.value() + " already exists - cannot assign (at line " + target.line() + ")", target);
         }
 
-        return getWithFallback(target).update(value);
+        try {
+            return getWithFallback(target).update(value);
+        } catch (UnlocatedBlueScriptException e) {
+            throw BlueScriptInterpreter.locateError(e, target);
+        }
     }
 
-    public void create(String variableName, BlueClass type, BlueObject value) {
+    public void create(String variableName, BlueClass type, BlueObject value) throws UnlocatedBlueScriptException {
         if (variableExists(variableName)) {
-            throw new RuntimeException("Variable " + variableName + " already exists - cannot create");
+            throw BlueScriptInterpreter.error("Variable " + variableName + " already exists - cannot create");
         }
 
         variables.put(variableName, new VariableData(type, value, false));
-    }
-
-    public void create(BlueScriptParser.Node node, BlueClass type, BlueObject value) {
-        if (variableExists(node.value())) {
-            throw new RuntimeException("Variable " + node.type() + " already exists - cannot create (at line " + node.line() + ")");
-        }
-
-        variables.put(node.value(), new VariableData(type, value, false));
-    }
-
-    private Object convertToType(String type, Object value) {
-        if (value == null) {
-            return null;
-        }
-
-        if (type.equals("var")) {
-            return value;
-        }
-
-        if (!(value instanceof Number number)) {
-            throw new RuntimeException("Expected a number for " + type + ", found: " + value);
-        }
-
-        return switch (type) {
-            case "byte" -> number.byteValue();
-            case "short" -> number.shortValue();
-            case "int" -> number.intValue();
-            case "long" -> number.longValue();
-            case "float" -> number.floatValue();
-            case "double" -> number.doubleValue();
-            case "signal" -> Signal.valueOf(number);
-
-            case "bigint" -> {
-                if (number instanceof BigInteger bigInteger) {
-                    yield bigInteger;
-                }
-
-                if (number instanceof BigDecimal bigDecimal) {
-                    yield bigDecimal.toBigInteger();
-                }
-
-                yield new BigDecimal(number.toString()).toBigInteger();
-            }
-
-            case "bigdub" -> {
-                if (number instanceof BigDecimal bigDecimal) {
-                    yield bigDecimal;
-                }
-
-                yield new BigDecimal(number.toString());
-            }
-
-            default -> value;
-        };
     }
 }

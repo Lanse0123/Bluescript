@@ -1,5 +1,7 @@
 package lanse.bluescript.types;
 
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
+
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -23,7 +25,7 @@ public abstract class BlueClass {
         return className;
     }
 
-    public abstract BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass);
+    public abstract BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException;
 
     public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getMethods() {
         return methods;

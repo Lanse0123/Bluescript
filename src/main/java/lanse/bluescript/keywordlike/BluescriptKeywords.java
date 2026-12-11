@@ -88,8 +88,11 @@ public class BluescriptKeywords<T extends Enum<T>> {
         } else if (builtinTrigLikeFunctions.contains(keyword) /* || isOtherFunctionType(keyword) */) {
             return new Color(81, 145, 245);
 
-        } else if (keyword.equals(";")){
+        } else if (keyword.equals(";")) {
             return new Color(111, 162, 241);
+
+        } else if (UnsortedKeywords.PRIVILEGED.contains(keyword)){
+            return new Color(255, 133, 240);
 
         } else {
             return Color.WHITE;

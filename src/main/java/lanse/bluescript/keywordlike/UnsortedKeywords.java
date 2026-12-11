@@ -24,4 +24,8 @@ public class UnsortedKeywords {
     public static final Set<String> CONDITIONS = Set.of(
             "if", "else", "perchance", "otherwise"
     );
+
+    public static final Set<String> PRIVILEGED = Set.of(
+            "privileged"
+    );
 }

@@ -104,7 +104,12 @@ public class BlueScriptParser {
     //TODO: make an enum
     private static final Set<String> TYPES = Set.of(
             "byte", "short", "int", "long", "signal", "bigint", "bigdub", "float", "double", "var", "array",
-            "list", "hashmap", "hashpool", "thread", "threadpool", "char", "string", "random", "boolean", "TextureKey"
+            "list", "hashmap", "hashpool", "thread", "threadpool", "char", "string", "random", "boolean"
+    );
+
+    //TODO - this shouldnt even exist, it should be auto generated from the standard library
+    private static final Set<String> CLASSES = Set.of(
+            "TextureKey"
     );
 
     //TODO - some of these are wrong, mainly the bitwise stuff
@@ -500,8 +505,11 @@ public class BlueScriptParser {
     }
 
     public static boolean isType(String s) {
-        //TODO: wrong.
         return TYPES.contains(s);
+    }
+
+    public static boolean isClass(String s) {
+        return CLASSES.contains(s);
     }
 
     private String type() {
@@ -769,6 +777,19 @@ public class BlueScriptParser {
             String declaredType = type();
             String declaredName = name();
             return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
+        }
+
+        if (isClass(next)) {
+            int start = pos;
+
+            String declaredType = type();
+
+            if (identifier(peek())) {
+                String declaredName = name();
+                return parseTypedDeclaration(declaredType, declaredName, line, constant, access);
+            }
+
+            pos = start;
         }
 
         Node expr = expression();

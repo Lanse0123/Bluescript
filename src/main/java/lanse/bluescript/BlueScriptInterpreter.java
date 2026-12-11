@@ -240,9 +240,7 @@ public class BlueScriptInterpreter {
                 }
             }
 
-            case SPAWN -> {
-                programInterpreter.getInterpreter(node.value()).run();
-            }
+            case SPAWN -> programInterpreter.getInterpreter(node.value()).run();
 
             case RUN -> {
                 BlueScriptParser.Node variableName = node.children().getFirst();
@@ -317,7 +315,15 @@ public class BlueScriptInterpreter {
 
             case RANDOM -> BluescriptKeywords.randoms.get(node).supplier.apply(programInterpreter.getBuiltinCreator());
 
-            case NAME -> arguments.getVariableValue(node);
+            case NAME -> {
+                //TODO - try catch is slow, also fix
+                try {
+                    yield arguments.getVariableValue(node);
+                } catch (Exception ignored){
+//                    yield programInterpreter.getClass(node.value()).newInstance(arguments, node.value());
+                    yield null;
+                }
+            }
 
             case BINARY -> {
                 String operator = node.value();

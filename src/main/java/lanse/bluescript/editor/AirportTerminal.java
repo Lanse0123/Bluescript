@@ -12,7 +12,7 @@ import static lanse.bluescript.editor.EditorUtils.*;
 
 public class AirportTerminal {
 
-    public static boolean shouldReplaceTerminalOrUseJavaTerminal = true;
+    public static boolean shouldReplaceTerminalOrUseJavaTerminal = false;
 
     protected JTextArea terminalOutput;
     protected JPanel terminalPanel;

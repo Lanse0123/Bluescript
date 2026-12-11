@@ -79,6 +79,9 @@ public class BluescriptKeywords<T extends Enum<T>> {
         } else if (BlueScriptParser.isType(keyword) || UnsortedKeywords.contains(keyword)) {
             return new Color(113, 119, 247);
 
+        } else if (BlueScriptParser.isClass(keyword)){
+            return new Color(96, 185, 248);
+
         } else if (randoms.contains(keyword)) {
             return new Color(133, 80, 241);
 

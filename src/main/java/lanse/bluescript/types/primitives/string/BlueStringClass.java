@@ -11,10 +11,10 @@ import java.util.Map;
 public class BlueStringClass extends BlueClass {
     public BlueStringClass() {
         super("string", Map.of(
-                new BluescriptFunction.FunctionKey("toLower", List.of()),
-                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).toLower(),
-                new BluescriptFunction.FunctionKey("toUpper", List.of()),
-                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).toUpper()
+                new BluescriptFunction.FunctionKey("lowercase", List.of()),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).lowercase(),
+                new BluescriptFunction.FunctionKey("uppercase", List.of()),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).uppercase()
         ));
     }
 

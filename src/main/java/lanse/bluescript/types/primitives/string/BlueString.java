@@ -24,11 +24,11 @@ public class BlueString extends BlueObject {
         return new BlueString(getClazz(), text + other.text);
     }
 
-    public BlueString toLower() {
+    public BlueString lowercase() {
         return new BlueString(getClazz(), text.toLowerCase());
     }
 
-    public BlueString toUpper() {
+    public BlueString uppercase() {
         return new BlueString(getClazz(), text.toUpperCase());
     }
 

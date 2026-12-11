@@ -7,6 +7,10 @@ import lanse.bluescript.keywordlike.UnsortedKeywords;
 
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static lanse.bluescript.keywordlike.BytescriptTypes.*;
@@ -119,10 +123,44 @@ public class BlueScriptParser {
     };
 
     private BlueScriptParser(String thisPackage, String source) {
-        //TODO - it would be pretty cool to multithread this so as the tokens come in, they get filtered at the same time
-        List<Token> rawTokens = tokenize(source);
+        BlockingQueue<Token> tokenQueue = new LinkedBlockingQueue<>();
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        AtomicReference<List<Token>> result = new AtomicReference<>();
 
-        tokens = filterTokens(thisPackage, rawTokens);
+        Thread tokenizer = new Thread(() -> {
+            try {
+                tokenizeInto(source, tokenQueue::add);
+            } catch (Throwable e) {
+                error.compareAndSet(null, e);
+            } finally {
+                tokenQueue.add(new Token("<END_TOKENS>", 0, 0, TokenType.STOP));
+            }
+        }, "tokenizer");
+
+        Thread tokenFilter = new Thread(() -> {
+            try {
+                result.set(filterTokens(thisPackage, new TokenReader(tokenQueue)));
+            } catch (Throwable e) {
+                error.compareAndSet(null, e);
+            }
+        }, "filterer");
+
+        tokenizer.start();
+        tokenFilter.start();
+
+        try {
+            tokenizer.join();
+            tokenFilter.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Parser interrupted", e);
+        }
+
+        if (error.get() != null) {
+            throw new RuntimeException("Failed to compile BlueScript", error.get());
+        }
+
+        tokens = result.get();
     }
 
     public static Node compile(String thisPackage, String source) {
@@ -152,6 +190,13 @@ public class BlueScriptParser {
 
     public static List<Token> tokenize(String source) {
         List<Token> out = new ArrayList<>();
+
+        tokenizeInto(source, out::add);
+
+        return out;
+    }
+
+    private static void tokenizeInto(String source, Consumer<Token> emit) {
         int i = 0, line = 1, col = 1;
 
         while (i < source.length()) {
@@ -204,7 +249,7 @@ public class BlueScriptParser {
                     col++;
                 } while (i < source.length() && Character.isJavaIdentifierPart(source.charAt(i)));
                 String text = source.substring(start, i);
-                out.add(new Token(text, line, startCol, tokenTypeForIdentifier(text)));
+                emit.accept(new Token(text, line, startCol, tokenTypeForIdentifier(text)));
                 continue;
             }
 
@@ -238,7 +283,7 @@ public class BlueScriptParser {
                     }
                 }
 //                String number = source.substring(start, i).replace("_", "");
-                out.add(new Token(source.substring(start, i), line, startCol, TokenType.NUMERIC));
+                emit.accept(new Token(source.substring(start, i), line, startCol, TokenType.NUMERIC));
                 continue;
             }
 
@@ -311,7 +356,7 @@ public class BlueScriptParser {
                     String quotes = source.substring(startString, i);
 
                     if (quotes.equals("''") || quotes.equals("\"\"")) {
-                        out.add(new Token("", startLine, startColumn, TokenType.STRING));
+                        emit.accept(new Token("", startLine, startColumn, TokenType.STRING));
                         continue;
                     }
 
@@ -319,7 +364,7 @@ public class BlueScriptParser {
                 }
 
                 String value = source.substring(valueStart, end);
-                out.add(new Token(value, startLine, startColumn, TokenType.STRING));
+                emit.accept(new Token(value, startLine, startColumn, TokenType.STRING));
                 continue;
             }
 
@@ -332,14 +377,14 @@ public class BlueScriptParser {
             }
 
             if (op != null) {
-                out.add(new Token(op, line, col, TokenType.OPERATOR));
+                emit.accept(new Token(op, line, col, TokenType.OPERATOR));
                 i += op.length();
                 col += op.length();
                 continue;
             }
 
             if ("(){}[];,.<>:+-*/%^=!&|".indexOf(c) >= 0) {
-                out.add(new Token(String.valueOf(c), line, col, TokenType.OPERATOR));
+                emit.accept(new Token(String.valueOf(c), line, col, TokenType.OPERATOR));
                 i++;
                 col++;
                 continue;
@@ -348,8 +393,7 @@ public class BlueScriptParser {
             throw new RuntimeException("Unexpected character '" + c + "' at " + line + ":" + col);
         }
 
-        out.add(new Token("<STOP>", line, col, TokenType.STOP));
-        return out;
+        emit.accept(new Token("<STOP>", line, col, TokenType.STOP));
     }
 
     private static TokenType tokenTypeForIdentifier(String identifier) {
@@ -364,50 +408,61 @@ public class BlueScriptParser {
         }
     };
 
-    private List<Token> filterTokens(String thisPackage, List<Token> rawTokens) {
-        List<Token> filteredTokens = new ArrayList<>();
+    private List<Token> filterTokens(String thisPackage, TokenReader rawTokens) {
         List<String> pathsToFullFill = new ArrayList<>();
         pathsToFullFill.add(thisPackage);
 
+        List<Token> filteredTokens = new ArrayList<>();
         boolean printTokens = false;
-        for (int i = 0; i < rawTokens.size(); i++) {
-            Token token = rawTokens.get(i);
+
+        while (!rawTokens.atEnd()) {
+            Token token = rawTokens.take();
 
             if (token.type() == TokenType.COMPILER_FLAG) {
-                if (BluescriptKeywords.compilerDirectives.contains(token.text())) {
-                    Token next = rawTokens.get(i + 1);
+                String text = token.text();
 
-                    String text = token.text();
-                    switch (BluescriptKeywords.compilerDirectives.get(text)) {
-                        case PRINT_TOKENS -> printTokens = true;
-                        case PRINT_NODES -> shouldPrintNodes = true;
-                        case PACKAGE, IMPORT -> {
-                            if (next.type() == TokenType.IDENTIFIER) {
-                                i++; // skip the import
-                                StringBuilder fullImport = new StringBuilder(next.text());
-                                while (rawTokens.get(i + 1).text().equals(".")) {
-                                    i += 2;
-                                    fullImport.append('.');
-                                    fullImport.append(rawTokens.get(i).text());
-                                }
-                                pathsToFullFill.add(fullImport.toString());
+                switch (BluescriptKeywords.compilerDirectives.get(text)) {
+                    case PRINT_TOKENS -> printTokens = true;
+                    case PRINT_NODES -> shouldPrintNodes = true;
+                    case PACKAGE, IMPORT -> {
+                        Token next = rawTokens.take();
+
+                        if (next.type() != TokenType.IDENTIFIER) {
+                            throw new RuntimeException("Expected identifier after " + text + " at line " + token.line());
+                        }
+
+                        StringBuilder fullImport = new StringBuilder(next.text());
+
+                        while (rawTokens.peek().text().equals(".")) {
+                            rawTokens.take();
+
+                            Token part = rawTokens.take();
+
+                            if (part.type() != TokenType.IDENTIFIER) {
+                                throw new RuntimeException("Expected identifier after '.' at line " + part.line());
                             }
-                            else {
-                                throw new RuntimeException("Expected identifier after " + text + " at line " + token.line());
-                            }
-                        } //TODO - not text but like other thingy
+
+                            fullImport.append('.').append(part.text());
+                        }
+
+                        pathsToFullFill.add(fullImport.toString());
                     }
-                    i++; // Skip that semicolon too
-                    if (!rawTokens.get(i).text().equals(";")) {
-                        throw new RuntimeException("Expected ';' after compiler directive, got '" + rawTokens.get(i).text() + "'");
-                    }
-                    continue;
                 }
+
+                Token semicolon = rawTokens.take();
+
+                if (!semicolon.text().equals(";")) {
+                    throw new RuntimeException("Expected ';' after compiler directive, got '" + semicolon.text() + "'");
+                }
+
+                continue;
             }
 
             filteredTokens.add(token);
         }
 
+        // Preserve the STOP token for the parser.
+        filteredTokens.add(rawTokens.take());
         simpleNameResolution = pathsToFullFill.stream().collect(Collectors.toUnmodifiableMap(path -> path.substring(path.lastIndexOf('.') + 1), path -> path));
 
         if (printTokens) {
@@ -416,9 +471,57 @@ public class BlueScriptParser {
             }
         }
 
-        filteredTokens = resolveFullClasses(filteredTokens);
+        return resolveFullClasses(filteredTokens);
+    }
 
-        return filteredTokens;
+    private static class TokenReader {
+        private final BlockingQueue<Token> queue;
+        private final List<Token> buffer = new ArrayList<>();
+
+        private boolean ended;
+
+        public TokenReader(BlockingQueue<Token> queue) {
+            this.queue = queue;
+        }
+
+        public Token peek() {
+            return peek(0);
+        }
+
+        public Token peek(int offset) {
+            while (buffer.size() <= offset && !ended) {
+                try {
+                    Token token = queue.take();
+
+                    if (token.text().equals("<END_TOKENS>")) {
+                        ended = true;
+                    } else {
+                        buffer.add(token);
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Token reader interrupted", e);
+                }
+            }
+
+            if (offset >= buffer.size()) {
+                return new Token("<END_TOKENS>", 0, 0, TokenType.STOP);
+            }
+
+            return buffer.get(offset);
+        }
+
+        public Token take() {
+            Token token = peek();
+            if (!token.text().equals("<END_TOKENS>")) {
+                buffer.removeFirst();
+            }
+            return token;
+        }
+
+        public boolean atEnd() {
+            return peek().text().equals("<STOP>") || peek().text().equals("<END_TOKENS>");
+        }
     }
 
     private List<Token> resolveFullClasses(List<Token> tokens) {

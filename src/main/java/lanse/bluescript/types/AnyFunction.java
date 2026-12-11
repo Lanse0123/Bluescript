@@ -10,6 +10,7 @@ public sealed interface AnyFunction permits AnyFunction.NoArgsOneReturnPrivilege
         void execute(BlueObject object);
     }
 
+    @FunctionalInterface
     non-sealed interface NoArgsOneReturnPrivilegedFunction extends AnyFunction {
         BlueObject execute(BlueObject object);
     }

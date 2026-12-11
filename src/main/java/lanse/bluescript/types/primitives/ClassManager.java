@@ -3,6 +3,7 @@ package lanse.bluescript.types.primitives;
 import lanse.bluescript.BluescriptClass;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.gametypes.textures.TextureKeyClass;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.lagtester.LagTesterClass;
@@ -34,6 +35,7 @@ public class ClassManager {
     private final BigDubClass bigDubClass = new BigDubClass();
     private final BlueListClass blueListClass = new BlueListClass();
     private final BlueMapClass blueMapClass = new BlueMapClass();
+    private final BlueThreadClass blueThreadClass = new BlueThreadClass();
 
     private final Map<String, String> typeAliases = Map.of(
             "int", "i32",
@@ -51,7 +53,8 @@ public class ClassManager {
                 new SignalClass(),
                 bigIntClass, bigDubClass,
                 blueListClass, blueMapClass,
-                new LagTesterClass(), new BlueThreadClass(), new BlueThreadPoolClass()
+                new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
+                new TextureKeyClass()
         );
     }
 

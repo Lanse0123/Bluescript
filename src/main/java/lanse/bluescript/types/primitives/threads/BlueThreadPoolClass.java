@@ -13,8 +13,11 @@ import java.util.List;
 import java.util.Map;
 
 public class BlueThreadPoolClass extends BlueClass {
-    public BlueThreadPoolClass() {
+    private final BlueThreadClass blueThreadClass;
+
+    public BlueThreadPoolClass(BlueThreadClass blueThreadClass) {
         super("threadpool", Map.of());
+        this.blueThreadClass = blueThreadClass;
     }
 
     @Override
@@ -37,9 +40,7 @@ public class BlueThreadPoolClass extends BlueClass {
         } else if (arguments.get(1) instanceof I32 number) {
             List<BlueThread> workerThreads = new ArrayList<>(number.javaIntValue());
             for (int i = 0; i < number.javaIntValue(); i++) {
-                //TODO: we cannot use a new BlueThreadClass - we must get the existing one from the interpreter somehow
-                //otherwise, it would appear that these could all be static at which point what was the point of them?
-                workerThreads.add(new BlueThreadClass().newInstance(List.of(name.concat("-" + i)), null));
+                workerThreads.add(blueThreadClass.newInstance(List.of(name.concat("-" + i)), null));
             }
             return new BlueThreadPool(this, name, workerThreads);
 

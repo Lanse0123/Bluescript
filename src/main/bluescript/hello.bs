@@ -12,4 +12,8 @@ if (x < y) {
 
 print(x + y);
 
+TextureKey textureKey = new TextureKey();
+TextureKey.getCopyOfTexture("idk.png");
+print(textureKey);
+
 print_nodes;

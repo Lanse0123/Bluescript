@@ -104,7 +104,7 @@ public class BlueScriptParser {
     //TODO: make an enum
     private static final Set<String> TYPES = Set.of(
             "byte", "short", "int", "long", "signal", "bigint", "bigdub", "float", "double", "var", "array",
-            "list", "hashmap", "hashpool", "thread", "threadpool", "char", "string", "random", "boolean"
+            "list", "hashmap", "hashpool", "thread", "threadpool", "char", "string", "random", "boolean", "TextureKey"
     );
 
     //TODO - some of these are wrong, mainly the bitwise stuff
@@ -500,6 +500,7 @@ public class BlueScriptParser {
     }
 
     public static boolean isType(String s) {
+        //TODO: wrong.
         return TYPES.contains(s);
     }
 

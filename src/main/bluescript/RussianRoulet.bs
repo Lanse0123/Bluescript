@@ -1,0 +1,5 @@
+perchance (maybe) {
+    error("you died.");
+} otherwise {
+    print("you lived.");
+}

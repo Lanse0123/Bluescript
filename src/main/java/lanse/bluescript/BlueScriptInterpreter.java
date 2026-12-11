@@ -321,7 +321,7 @@ public class BlueScriptInterpreter {
                     yield arguments.getVariableValue(node);
                 } catch (Exception ignored){
 //                    yield programInterpreter.getClass(node.value()).newInstance(arguments, node.value());
-                    yield null;
+                    yield programInterpreter.getClassObject(node.value());
                 }
             }
 
@@ -479,7 +479,7 @@ public class BlueScriptInterpreter {
                             definition = getFunctionDefinition(functionArguments, funValue, functions);
                         } else if (function.type().equals(BytescriptTypes.MEMBER)) {
                             hostObject = evaluate(function.children().getFirst(), arguments);
-                            definition = getFunctionDefinition(functionArguments, funValue, hostObject.getClazz().getMethods());
+                            definition = getFunctionDefinition(functionArguments, funValue, hostObject.getMethods());
                         } else {
                             throw error("Unknown function, got a " + function.type(), node);
                         }
@@ -488,6 +488,10 @@ public class BlueScriptInterpreter {
                             case AnyFunction.NoArgsOneReturnPrivilegedFunction noArgsOneReturnPrivilegedFunction -> {
                                 lastReturnValue = null;
                                 yield noArgsOneReturnPrivilegedFunction.execute(hostObject);
+                            }
+                            case AnyFunction.StaticOneArgOneReturn staticOneArgOneReturn -> {
+                                lastReturnValue = null;
+                                yield staticOneArgOneReturn.execute(hostObject);
                             }
                             case AnyFunction.NoArgsPrivilegedFunction noArgsPrivilegedFunction -> {
                                 noArgsPrivilegedFunction.execute(hostObject);

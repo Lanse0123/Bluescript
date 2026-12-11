@@ -1,5 +1,7 @@
 package lanse.bluescript.types;
 
+import java.util.Map;
+
 public abstract class BlueObject {
     private final BlueClass clazz;
 
@@ -13,4 +15,8 @@ public abstract class BlueObject {
 
     @Override
     public abstract String toString();
+
+    public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getMethods() {
+        return clazz.getMethods();
+    }
 }

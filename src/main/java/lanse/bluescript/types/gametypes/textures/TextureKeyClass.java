@@ -2,8 +2,11 @@ package lanse.bluescript.types.gametypes.textures;
 
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.BluescriptFunction;
+import lanse.bluescript.types.primitives.ClassManager;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -20,8 +23,11 @@ import java.util.logging.Logger;
  * This class stores most textures in a map that can be efficiently searched. If a texture is missing, it automatically
  * sets it to the missing texture. **/
 public class TextureKeyClass extends BlueClass {
-    public TextureKeyClass() {
-        super("TextureKey", Map.of());
+    public TextureKeyClass(ClassManager.BuiltinClassGetter classGetter) {
+        super("TextureKey", Map.of(), Map.of(
+                new BluescriptFunction.FunctionKey("getCopyOfTexture", List.of(classGetter.getStringClass())),
+                (AnyFunction.StaticOneArgOneReturn) TextureKeyClass::getCopyOfTexture
+        ));
     }
 
     @Override
@@ -58,11 +64,12 @@ public class TextureKeyClass extends BlueClass {
         }
     }
 
-    public static BufferedImage getCopyOfTexture(String path) {
-        BufferedImage src = getTexture(path);
+    public static BlueObject getCopyOfTexture(BlueObject path) {
+        BufferedImage src = getTexture(path.toString());
         BufferedImage copy = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
         copy.getGraphics().drawImage(src, 0, 0, null);
-        return copy;
+//        return copy;
+        return null;
     }
 
     public static BufferedImage invalidTexture() {

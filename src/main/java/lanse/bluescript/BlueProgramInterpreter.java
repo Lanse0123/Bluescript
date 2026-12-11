@@ -3,6 +3,7 @@ package lanse.bluescript;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueClassObject;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
 import lanse.bluescript.types.primitives.ClassManager;
@@ -18,7 +19,7 @@ public class BlueProgramInterpreter {
 
     private final List<Path> packageRoots = new ArrayList<>();
     private final Map<String, BlueScriptInterpreter> files = new HashMap<>();
-    private final ClassManager classManager = new ClassManager();
+    private final ClassManager classManager = new ClassManager(this);
 
     public BlueProgramInterpreter() {}
 
@@ -39,6 +40,11 @@ public class BlueProgramInterpreter {
     public BlueClass getClass(String type) {
         loadInterpreterForClass(type);
         return classManager.getClass(type);
+    }
+
+    public BlueClassObject getClassObject(String type) {
+        loadInterpreterForClass(type);
+        return classManager.createClassObject(type);
     }
 
     public ClassManager.BuiltinCreator getBuiltinCreator() {

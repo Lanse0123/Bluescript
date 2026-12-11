@@ -1,7 +1,10 @@
 package lanse.bluescript.types.primitives;
 
+import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluescript.BluescriptClass;
 import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueClassObject;
+import lanse.bluescript.types.BlueClassObjectClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.gametypes.textures.TextureKeyClass;
 import lanse.bluescript.types.primitives.bool.Bool;
@@ -25,6 +28,7 @@ import java.util.Map;
 
 public class ClassManager {
     private final Map<String, BlueClass> classes = new HashMap<>();
+    private final BlueClassObjectClass classObjectClass;
     private final BoolClass boolClass = new BoolClass();
     private final BlueStringClass stringClass = new BlueStringClass();
     private final F32Class f32Class = new F32Class();
@@ -44,8 +48,10 @@ public class ClassManager {
             "double", "f64"
     );
 
-    public ClassManager() {
+    public ClassManager(BlueProgramInterpreter programInterpreter) {
+        classObjectClass = new BlueClassObjectClass(programInterpreter);
         registerClasses(
+                classObjectClass,
                 boolClass, stringClass,
                 f32Class, f64Class,
                 i32Class, i64Class,
@@ -54,7 +60,7 @@ public class ClassManager {
                 bigIntClass, bigDubClass,
                 blueListClass, blueMapClass,
                 new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
-                new TextureKeyClass()
+                new TextureKeyClass(new BuiltinClassGetter(this))
         );
     }
 
@@ -67,6 +73,10 @@ public class ClassManager {
     //Don't call from outside BlueProgramInterpreter, since we need to make sure the class is loaded
     public BlueObject createObject(String objectClass, List<BlueObject> args) throws lanse.bluescript.editor.UnlocatedBlueScriptException {
         return classes.get(objectClass).newInstance(args, null);
+    }
+
+    public BlueClassObject createClassObject(String objectClass) {
+        return classObjectClass.createClassObject(getClass(objectClass));
     }
 
     public BlueClass getClass(String type) {
@@ -87,6 +97,18 @@ public class ClassManager {
 
     public void addClass(String name, BluescriptClass bluescriptClass) {
        classes.put(name, bluescriptClass);
+    }
+
+    public static class BuiltinClassGetter {
+        private final ClassManager classManager;
+
+        private BuiltinClassGetter(ClassManager classManager) {
+            this.classManager = classManager;
+        }
+
+        public BlueStringClass getStringClass() {
+            return classManager.stringClass;
+        }
     }
 
     public static class BuiltinCreator {

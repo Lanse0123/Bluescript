@@ -58,7 +58,7 @@ public class BluescriptClass extends BlueClass {
                 }
                 else {
                     //TODO: util function for getting readable type name
-                    throw new RuntimeException("Mismatched types: expected " + fieldType + " but got " + value.getClass().getSimpleName());
+                    throw new RuntimeException("Mismatched types: expected " + fieldType + " but got " + value.getObject().getClazz().getName());
                 }
             }
         }

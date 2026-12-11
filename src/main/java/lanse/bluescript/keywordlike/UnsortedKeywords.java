@@ -10,7 +10,8 @@ public class UnsortedKeywords {
 
     public static final Set<String> UNSORTED = Set.of(
             "return", "break", "continue", "reverse", "class", "abstract", "hypothetical", "extends", "isa",
-            "run", "switch", "case", "default", "stop", "new", "const", "final", "function"
+            "run", "switch", "case", "default", "stop", "new", "const", "final", "function", "try", "attempt",
+            "catch", "capture"
     );
 
     public static final Set<String> LOOPS = Set.of(

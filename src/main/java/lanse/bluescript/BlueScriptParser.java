@@ -657,6 +657,26 @@ public class BlueScriptParser {
                     throw error("Expected ';' or '{' after run(" + threadName + ")");
                 }
 
+                //TODO - fix how this needs an extra }
+                case "try", "attempt" -> {
+                    take();
+                    Node body = block(line);
+                    return node(TRY, "", line, body);
+                }
+
+                case "catch", "capture" -> {
+                    String errorName;
+                    Node body;
+                    try {
+                        errorName = name();
+                        body = block(line);
+                        return node(CATCH, errorName, line, body);
+                    } catch (Exception ignored){
+                        body = block(line);
+                    }
+                    return node(CATCH, "", line, body);
+                }
+
                 case "function" -> {
                     take();
                     String name = name();

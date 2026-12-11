@@ -41,7 +41,9 @@ public enum BytescriptTypes {
     DEFAULT,
     IMPORT,
     PACKAGE,
-    SPAWN;
+    SPAWN,
+    TRY,
+    CATCH;
 
     //TODO - all bytescript things like the capitalized ones should be centralized here
     // They dont need colors bc they never render (for now)

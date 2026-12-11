@@ -294,6 +294,34 @@ public class BlueScriptInterpreter {
                 return Flow.RETURN;
             }
 
+            case TRY -> {
+                try {
+                    VariableCollection childVariables = arguments.childScope();
+                    for (BlueScriptParser.Node child : node.children()) {
+                        Flow flow = execute(child, childVariables);
+
+                        if (flow != Flow.NORMAL) {
+                            return flow;
+                        }
+                    }
+                } catch (Exception e){
+                    e.printStackTrace();
+                    //TODO - if CATCH is the next node after block, run it's node
+                }
+            }
+
+            case CATCH -> {
+                //TODO - if name is present, set the exception message to it (or something)
+                VariableCollection childVariables = arguments.childScope();
+                for (BlueScriptParser.Node child : node.children()) {
+                    Flow flow = execute(child, childVariables);
+
+                    if (flow != Flow.NORMAL) {
+                        return flow;
+                    }
+                }
+            }
+
             default -> throw error("Unsupported statement: " + node.type(), node);
         }
 

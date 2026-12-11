@@ -1,6 +1,7 @@
 package lanse.bluescript.editor;
 
 import lanse.bluescript.BlueScriptParser;
+import lanse.bluescript.BlueScriptTokenizer;
 import lanse.bluescript.Main;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 
@@ -77,7 +78,7 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
 
             List<BlueScriptParser.Token> tokenList;
             try {
-                tokenList = BlueScriptParser.tokenize(source);
+                tokenList = BlueScriptTokenizer.tokenize(source);
             } catch (RuntimeException e) {
                 return;
             }

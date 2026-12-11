@@ -14,7 +14,7 @@ public class UnsortedKeywords {
     );
 
     public static final Set<String> LOOPS = Set.of(
-        "loop", "until", "while", "for", "times"
+        "loop", "until", "while", "for", "times", "infinite"
     );
 
     public static final Set<String> SCOPE = Set.of(

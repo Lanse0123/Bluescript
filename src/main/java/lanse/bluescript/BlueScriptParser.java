@@ -576,6 +576,11 @@ public class BlueScriptParser {
                     expect("times");
                     expect(")");
                     Node body = statement();
+
+                    if (count.type() == NAME && count.value().equals("infinite")) {
+                        return node(WHILE, "", line, node(LITERAL, "true", line), body);
+                    }
+
                     return node(LOOP, "", line, count, body);
                 }
 

@@ -1,6 +1,6 @@
 var count = 1;
 
-while (true){
+loop (infinite times){
     sleep(1000);
     print(count++);
 }

@@ -1,7 +1,5 @@
 package lanse.bluescript;
 
-import lanse.bluescript.types.primitives.lagtester.LagTester;
-
 public class JavaSpeedTestComparison {
 
     /** Roughly 0.00594s to run **/

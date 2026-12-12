@@ -140,116 +140,6 @@ public class BlueScriptParser {
         return compile(thisPackage, source);
     }
 
-    //Recursion fun
-    private static void printNodes(List<Node> statements, boolean shouldPrintStatements, int indent) {
-        if (!shouldPrintStatements) return;
-        for (Node node : statements){
-            System.out.println(" ".repeat(indent) + "[" + node.line + ":" + node.value + ":" + node.type + "]");
-            printNodes(node.children, true, indent + 2);
-        }
-    }
-
-    private Token peek() {
-        return tokens.get(pos);
-    }
-
-    private Token peek(int offset) {
-        return tokens.get(Math.min(pos + offset, tokens.size() - 1));
-    }
-
-    private boolean check(String text) {
-        return peek().type() != TokenType.STRING && peek().text().equals(text);
-    }
-
-    private boolean match(String... values) {
-        for (String value : values) {
-            if (check(value)) {
-                pos++;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean match(Collection<String> values) {
-        for (String value : values) {
-            if (check(value)) {
-                pos++;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private Token take() {
-        return tokens.get(pos++);
-    }
-
-    private void expect(String text) {
-        if (!check(text)) {
-            throw error("Expected '" + text + "', found '" + peek().text() + "'");
-        }
-
-        take();
-    }
-
-    private boolean atEnd() {
-        return check("<STOP>");
-    }
-
-    private BlueScriptException error(String message) {
-        return new BlueScriptException(message, peek().line(), peek().column());
-    }
-
-    private boolean identifier(Token token) {
-        return token.type() == TokenType.IDENTIFIER && !token.text().isEmpty() && Character.isJavaIdentifierStart(token.text().charAt(0));
-    }
-
-    private String name() {
-        if (!identifier(peek())) {
-            throw error("Expected identifier");
-        }
-        return take().text();
-    }
-
-    private Node node(BytescriptTypes type, String value, int line, Node... children) {
-        return new Node(type, value, line, List.of(children));
-    }
-
-    private Node node(BytescriptTypes type, String value, int line, List<Node> children) {
-        return new Node(type, value, line, List.copyOf(children));
-    }
-
-    public static boolean isType(String s) {
-        return TYPES.contains(s);
-    }
-
-    public static boolean isClass(String s) {
-        return CLASSES.contains(s);
-    }
-
-    private String type() {
-        String name = name();
-        StringBuilder s = new StringBuilder(simpleNameResolution.getOrDefault(name, name));
-
-        if (match("<")) {
-            s.append("<").append(type());
-            while (match(",")) {
-                s.append(",").append(type());
-            }
-            expect(">");
-            s.append(">");
-        }
-
-        while (match("[")) {
-            expect("]");
-            s.append("[]");
-        }
-
-        return s.toString();
-    }
-
-
     private Node statement() {
         int line = peek().line();
 
@@ -816,5 +706,114 @@ public class BlueScriptParser {
         expect(";");
 
         return node(DECLARE, constant + " " + access + " " + solitary, line, declarations);
+    }
+
+    //Recursion fun
+    private static void printNodes(List<Node> statements, boolean shouldPrintStatements, int indent) {
+        if (!shouldPrintStatements) return;
+        for (Node node : statements){
+            System.out.println(" ".repeat(indent) + "[" + node.line + ":" + node.value + ":" + node.type + "]");
+            printNodes(node.children, true, indent + 2);
+        }
+    }
+
+    private Token peek() {
+        return tokens.get(pos);
+    }
+
+    private Token peek(int offset) {
+        return tokens.get(Math.min(pos + offset, tokens.size() - 1));
+    }
+
+    private boolean check(String text) {
+        return peek().type() != TokenType.STRING && peek().text().equals(text);
+    }
+
+    private boolean match(String... values) {
+        for (String value : values) {
+            if (check(value)) {
+                pos++;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean match(Collection<String> values) {
+        for (String value : values) {
+            if (check(value)) {
+                pos++;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Token take() {
+        return tokens.get(pos++);
+    }
+
+    private void expect(String text) {
+        if (!check(text)) {
+            throw error("Expected '" + text + "', found '" + peek().text() + "'");
+        }
+
+        take();
+    }
+
+    private boolean atEnd() {
+        return check("<STOP>");
+    }
+
+    private BlueScriptException error(String message) {
+        return new BlueScriptException(message, peek().line(), peek().column());
+    }
+
+    private boolean identifier(Token token) {
+        return token.type() == TokenType.IDENTIFIER && !token.text().isEmpty() && Character.isJavaIdentifierStart(token.text().charAt(0));
+    }
+
+    private String name() {
+        if (!identifier(peek())) {
+            throw error("Expected identifier");
+        }
+        return take().text();
+    }
+
+    private Node node(BytescriptTypes type, String value, int line, Node... children) {
+        return new Node(type, value, line, List.of(children));
+    }
+
+    private Node node(BytescriptTypes type, String value, int line, List<Node> children) {
+        return new Node(type, value, line, List.copyOf(children));
+    }
+
+    public static boolean isType(String s) {
+        return TYPES.contains(s);
+    }
+
+    public static boolean isClass(String s) {
+        return CLASSES.contains(s);
+    }
+
+    private String type() {
+        String name = name();
+        StringBuilder s = new StringBuilder(simpleNameResolution.getOrDefault(name, name));
+
+        if (match("<")) {
+            s.append("<").append(type());
+            while (match(",")) {
+                s.append(",").append(type());
+            }
+            expect(">");
+            s.append(">");
+        }
+
+        while (match("[")) {
+            expect("]");
+            s.append("[]");
+        }
+
+        return s.toString();
     }
 }

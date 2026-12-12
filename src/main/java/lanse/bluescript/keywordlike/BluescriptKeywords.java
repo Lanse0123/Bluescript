@@ -2,7 +2,6 @@ package lanse.bluescript.keywordlike;
 
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
-import org.intellij.lang.annotations.Flow;
 
 import java.awt.*;
 import java.util.EnumSet;

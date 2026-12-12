@@ -1,7 +1,7 @@
 package lanse.bluescript.keywordlike;
 
-import lanse.bluescript.Signal;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.Signal;
 import lanse.bluescript.types.primitives.ClassManager;
 
 import java.util.Locale;

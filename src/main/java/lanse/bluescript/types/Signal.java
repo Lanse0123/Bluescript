@@ -1,4 +1,4 @@
-package lanse.bluescript;
+package lanse.bluescript.types;
 
 /** Written by Lanse
  * <br><br>

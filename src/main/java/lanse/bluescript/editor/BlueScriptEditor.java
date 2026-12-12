@@ -204,7 +204,10 @@ public class BlueScriptEditor {
         editor.setSelectedTextColor(Color.WHITE);
         editor.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
         editor.setBorder(new EmptyBorder(10, 10, 10, 10));
-        editor.setDocument(new SyntaxHighlightedDocument());
+
+        SyntaxHighlightedDocument document = new SyntaxHighlightedDocument();
+        editor.setDocument(document);
+        document.setOnAutoCloseParenthesis(() -> editor.setCaretPosition(editor.getCaretPosition() - 1));
 
         UndoManager undoManager = new UndoManager();
         editor.getDocument().addUndoableEditListener(undoManager);
@@ -222,10 +225,8 @@ public class BlueScriptEditor {
         editor.getActionMap().put("redo", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { if (undoManager.canRedo()) undoManager.redo(); }
         });
-
         editor.addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseMoved(MouseEvent e) {
+            @Override public void mouseMoved(MouseEvent e) {
                 //viewToModel2D is nice because it takes a position of the mouse and converts it to a text character offset
                 int offset = editor.viewToModel2D(e.getPoint());
                 String token = getTokenAt(offset);
@@ -235,12 +236,10 @@ public class BlueScriptEditor {
             }
         });
         editor.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
+            @Override public void mouseClicked(MouseEvent e) {
                 if (!e.isControlDown() || !SwingUtilities.isLeftMouseButton(e)) {
                     return;
                 }
-
                 int offset = editor.viewToModel2D(e.getPoint());
                 String token = getTokenAt(offset);
                 if (token != null) {
@@ -349,10 +348,6 @@ public class BlueScriptEditor {
 
         status.add(statusLabel, BorderLayout.WEST);
 
-        //TODO - i need more than just a carrot listener, I also want to know where the mouse is at all times, so if I
-        // highlight a token, I can see what it is / documentation for it. I also want to be able to ctrl click a token
-        // and if it is another class or inside another class, it should save the current file and bring me to the
-        // class that has what I ctrl clicked.
         editor.addCaretListener(e -> {
             int caret = e.getDot();
 

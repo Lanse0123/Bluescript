@@ -5,6 +5,7 @@ import lanse.bluescript.BlueScriptTokenizer;
 import lanse.bluescript.Main;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 
+import javax.swing.*;
 import javax.swing.event.UndoableEditEvent;
 import javax.swing.text.*;
 import javax.swing.undo.CompoundEdit;
@@ -17,6 +18,7 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     private int transactionDepth;
     private CompoundEdit transaction;
     private boolean highlighting;
+    private Runnable onAutoCloseParenthesis;
 
     @Override
     protected void fireUndoableEditUpdate(UndoableEditEvent e) {
@@ -46,6 +48,15 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
         beginTransaction();
         try {
             super.insertString(offset, text, attrs);
+
+            if (text.equals("(")) {
+                super.insertString(offset + 1, ")", attrs);
+
+                if (onAutoCloseParenthesis != null) {
+                    SwingUtilities.invokeLater(onAutoCloseParenthesis);
+                }
+            }
+
             highlightAffectedLines(offset, text.length());
         } finally {
             endTransaction();
@@ -56,6 +67,14 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     public void remove(int offset, int length) throws BadLocationException {
         beginTransaction();
         try {
+            if (length == 1 && offset + 1 < getLength()) {
+                String deleted = getText(offset, 1);
+                String next = getText(offset + 1, 1);
+                if (deleted.equals("(") && next.equals(")")) {
+                    length++;
+                }
+            }
+
             super.remove(offset, length);
             highlightAffectedLines(offset, 0);
         } finally {
@@ -121,5 +140,9 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
         } finally {
             highlighting = false;
         }
+    }
+
+    public void setOnAutoCloseParenthesis(Runnable callback) {
+        this.onAutoCloseParenthesis = callback;
     }
 }

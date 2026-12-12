@@ -14,6 +14,8 @@ import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.list.BlueListClass;
 import lanse.bluescript.types.primitives.map.BlueMap;
 import lanse.bluescript.types.primitives.map.BlueMapClass;
+import lanse.bluescript.types.primitives.map.BlueMapPool;
+import lanse.bluescript.types.primitives.map.BlueMapPoolClass;
 import lanse.bluescript.types.primitives.numbers.*;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.primitives.string.BlueStringClass;
@@ -39,6 +41,7 @@ public class ClassManager {
     private final BigDubClass bigDubClass = new BigDubClass();
     private final BlueListClass blueListClass = new BlueListClass();
     private final BlueMapClass blueMapClass = new BlueMapClass();
+    private final BlueMapPoolClass blueMapPoolClass = new BlueMapPoolClass();
     private final BlueThreadClass blueThreadClass = new BlueThreadClass();
 
     private final Map<String, String> typeAliases = Map.of(
@@ -58,7 +61,7 @@ public class ClassManager {
                 new U32Class(), new U64Class(),
                 new SignalClass(),
                 bigIntClass, bigDubClass,
-                blueListClass, blueMapClass,
+                blueListClass, blueMapClass, blueMapPoolClass,
                 new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
                 new TextureKeyClass(new BuiltinClassGetter(this))
         );
@@ -158,6 +161,10 @@ public class ClassManager {
 
         public BlueMap builtinMap(Map<BlueObject, BlueObject> values) {
             return classManager.blueMapClass.newMap(values);
+        }
+
+        public BlueMapPool builtinMapPool(Map<BlueObject, BlueList> values) {
+            return classManager.blueMapPoolClass.newPool(values);
         }
     }
 }

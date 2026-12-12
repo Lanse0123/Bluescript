@@ -418,15 +418,28 @@ public class BlueScriptInterpreter {
 
             case MAP -> {
                 Map<BlueObject, BlueObject> values = new LinkedHashMap<>();
+                Map<BlueObject, BlueList> poolValues = new LinkedHashMap<>();
 
                 for (BlueScriptParser.Node entry : node.children()) {
                     BlueObject key = evaluate(entry.children().get(0), arguments);
                     BlueObject value = evaluate(entry.children().get(1), arguments);
 
+                    if (poolValues != null && value instanceof BlueList list) {
+                        poolValues.put(key, list);
+                    }
+                    else {
+                        poolValues = null;
+                    }
+
                     values.put(key, value);
                 }
 
-                yield programInterpreter.getBuiltinCreator().builtinMap(values);
+                if (poolValues != null) {
+                    yield programInterpreter.getBuiltinCreator().builtinMapPool(poolValues);
+                }
+                else {
+                    yield programInterpreter.getBuiltinCreator().builtinMap(values);
+                }
             }
 
             case INDEX -> {

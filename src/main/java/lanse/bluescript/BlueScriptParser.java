@@ -4,6 +4,11 @@ import lanse.bluescript.editor.BlueScriptException;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.keywordlike.UnsortedKeywords;
+import lanse.bluescript.types.primitives.lagtester.JavaLagTester;
+import lanse.bluescript.types.primitives.lagtester.LagTester;
+import lanse.bluescript.types.primitives.lagtester.LagTesterClass;
+import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 import java.nio.file.Path;
 import java.util.*;
@@ -116,12 +121,18 @@ public class BlueScriptParser {
     }
 
     public static Node compile(String thisPackage, String source) {
+        JavaLagTester lagTester = new JavaLagTester();
+        lagTester.start("tokenization");
         BlueScriptParser parser = new BlueScriptParser(thisPackage, source);
+        lagTester.stop();
+
+        lagTester.start("convert to nodes");
         List<Node> statements = new ArrayList<>();
 
         while (!parser.atEnd()) {
             statements.add(parser.statement());
         }
+        lagTester.stop();
 
         printNodes(statements, parser.shouldPrintNodes, 0);
 

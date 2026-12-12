@@ -4,12 +4,13 @@ import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.UnsortedKeywords;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 public class BlueScriptTokenizer {
 
@@ -61,7 +62,7 @@ public class BlueScriptTokenizer {
     }
 
     public static List<BlueScriptParser.Token> tokenize(String source) {
-        List<BlueScriptParser.Token> out = new ArrayList<>();
+        List<BlueScriptParser.Token> out = new ArrayList<>(source.length() / 4);
 
         tokenizeInto(source, out::add);
 
@@ -150,7 +151,7 @@ public class BlueScriptTokenizer {
                         i++;
                         col++;
                     }
-                    if (digits == i || source.substring(digits, i).replace("_", "").isEmpty()) {
+                    if (digits == i || source.charAt(i - 1) == '_') {
                         throw new RuntimeException("Invalid exponent at line " + line);
                     }
                 }
@@ -327,7 +328,12 @@ public class BlueScriptTokenizer {
 
         // Preserve the STOP token for the parser.
         filteredTokens.add(rawTokens.take());
-        parser.simpleNameResolution = pathsToFullFill.stream().collect(Collectors.toUnmodifiableMap(path -> path.substring(path.lastIndexOf('.') + 1), path -> path));
+
+        Map<String, String> resolutions = new HashMap<>();
+        for (String path : pathsToFullFill) {
+            resolutions.put(path.substring(path.lastIndexOf('.') + 1), path);
+        }
+        parser.simpleNameResolution = Map.copyOf(resolutions);
 
         if (printTokens) {
             for (BlueScriptParser.Token token : filteredTokens) {

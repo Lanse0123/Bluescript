@@ -192,7 +192,7 @@ public class BlueScriptParser {
                     expect(")");
                     Node body = statement();
 
-                    if (count.type() == NAME && count.value().equals("infinite")) {
+                    if (count.type() == NAME && (count.value().equals("infinite") || count.value.equals("∞"))) {
                         return node(WHILE, "", line, node(LITERAL, "true", line), body);
                     }
 

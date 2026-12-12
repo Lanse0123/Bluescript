@@ -115,7 +115,7 @@ public class BlueScriptTokenizer {
             }
 
             // Identifiers and keywords
-            if (Character.isJavaIdentifierStart(c)) {
+            if (Character.isJavaIdentifierStart(c) || c == '∞') {
                 do {
                     i++;
                     col++;

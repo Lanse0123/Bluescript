@@ -56,7 +56,7 @@ public abstract class BlueClass {
         return value.getClazz() == this;
     }
 
-    protected Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getConstructors() {
+    public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getConstructors() {
         return constructors;
     }
 }

@@ -17,7 +17,6 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
     private int transactionDepth;
     private CompoundEdit transaction;
     private boolean highlighting;
-    private Runnable onAutoCloseParenthesis;
 
     @Override
     protected void fireUndoableEditUpdate(UndoableEditEvent e) {
@@ -42,19 +41,21 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
         }
     }
 
+    public void runTransaction(Runnable action) {
+        beginTransaction();
+
+        try {
+            action.run();
+        } finally {
+            endTransaction();
+        }
+    }
+
     @Override
     public void insertString(int offset, String text, AttributeSet attrs) throws BadLocationException {
         beginTransaction();
         try {
             super.insertString(offset, text, attrs);
-
-            if (text.equals("(")) {
-                super.insertString(offset + 1, ")", attrs);
-
-                if (onAutoCloseParenthesis != null) {
-                    SwingUtilities.invokeLater(onAutoCloseParenthesis);
-                }
-            }
 
             highlightAffectedLines(offset, text.length());
         } finally {
@@ -138,9 +139,5 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
         } finally {
             highlighting = false;
         }
-    }
-
-    public void setOnAutoCloseParenthesis(Runnable callback) {
-        this.onAutoCloseParenthesis = callback;
     }
 }

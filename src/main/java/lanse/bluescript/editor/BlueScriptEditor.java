@@ -207,9 +207,9 @@ public class BlueScriptEditor {
 
         SyntaxHighlightedDocument document = new SyntaxHighlightedDocument();
         editor.setDocument(document);
-        document.setOnAutoCloseParenthesis(() -> editor.setCaretPosition(editor.getCaretPosition() - 1));
 
         UndoManager undoManager = new UndoManager();
+        new BlueScriptEditorActions(editor, document);
         editor.getDocument().addUndoableEditListener(undoManager);
 
         editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), "save");

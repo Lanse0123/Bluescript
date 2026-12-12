@@ -1,6 +1,7 @@
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.AnyFunction;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BluescriptFunction;
 import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 public class BlueBridgeConverter {
@@ -11,21 +12,34 @@ public class BlueBridgeConverter {
 
         System.out.println("privileged class " + className + " {\n");
 
-        for (AnyFunction constructor : blueStringClass.getConstructors().values()){
-            System.out.println("    privileged " + className + "();"); //TODO - needs arguments?
+        for (BluescriptFunction.FunctionKey constructor : blueStringClass.getConstructors().keySet()){
+            System.out.println("    privileged " + constructor.name() + "(" + args(constructor) + ")" + retType(constructor) + ";");
             System.out.println();
         }
 
-        for (AnyFunction method : blueStringClass.getMethods().values()){
-            System.out.println("    privileged function " + method.toString() + "();"); //TODO - needs arguements?
+        for (BluescriptFunction.FunctionKey method : blueStringClass.getMethods().keySet()){
+            System.out.println("    privileged function " + method.name() + "(" + args(method) + ")" + retType(method) + ";");
             System.out.println();
         }
 
-        for (AnyFunction staticMethod : blueStringClass.getStaticMethods().values()){
-            System.out.println("    privileged solitary function " + staticMethod.toString() + "();"); //TODO - needs arguements
+        for (BluescriptFunction.FunctionKey staticMethod : blueStringClass.getStaticMethods().keySet()){
+            System.out.println("    privileged solitary function " + staticMethod.name() + "(" + args(staticMethod) + ")" + retType(staticMethod) + ";");
             System.out.println();
         }
 
         System.out.println("}");
+    }
+
+    private static String args(BluescriptFunction.FunctionKey function) {
+        return String.join(", ", (Iterable<String>) function.types().stream().map(BlueClass::getName)::iterator);
+    }
+
+    private static String retType(BluescriptFunction.FunctionKey function) {
+        if (function.returnType() == null) {
+            return "";
+        }
+        else {
+            return " returns " + function.returnType().getName();
+        }
     }
 }

@@ -58,13 +58,13 @@ public class BluescriptKeywords<T extends Enum<T>> {
         CONDITION(new Color(134, 140, 243)),
         LOOP(new Color(106, 154, 243)),
         MACRO(new Color(33, 135, 216)),
-        SCOPE(new Color(89, 90, 198)),
-        TYPE_OR_KEYWORD(new Color(113, 119, 247)),
-        CLASS(new Color(96, 185, 248)),
+        SCOPE(new Color(89, 198, 193)),
+        TYPE_OR_KEYWORD(new Color(116, 163, 255)),
+        CLASS(new Color(148, 212, 255)),
         RANDOM(new Color(133, 80, 241)),
         FUNCTION(new Color(81, 145, 245)),
-        SEMICOLON(new Color(81, 145, 245)),
-        PRIVILEGED(new Color(81, 145, 245)),
+        SEMICOLON(new Color(111, 162, 241)),
+        PRIVILEGED(new Color(255, 133, 240)),
         OTHER(Color.WHITE);
         public final SimpleAttributeSet style;
         TokenType(Color color) {

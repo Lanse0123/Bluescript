@@ -101,6 +101,10 @@ public class ClassManager {
         return new BuiltinCreator(this);
     }
 
+    public BuiltinClassGetter builtinClassGetter() {
+        return new BuiltinClassGetter(this);
+    }
+
     public void addClass(String name, BluescriptClass bluescriptClass) {
        classes.put(name, bluescriptClass);
     }
@@ -114,6 +118,10 @@ public class ClassManager {
 
         public BlueStringClass getStringClass() {
             return classManager.stringClass;
+        }
+
+        public BlueThreadClass getThreadClass() {
+            return classManager.blueThreadClass;
         }
     }
 

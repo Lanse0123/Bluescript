@@ -10,9 +10,9 @@ public abstract class BlueClass {
     private final String className;
     private final BlueClass parent;
 
-    private final Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods;
-    private final Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> staticMethods;
-    private final Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> constructors;
+    private final Map<BluescriptFunction.FunctionKey, AnyFunction> methods;
+    private final Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods;
+    private final Map<BluescriptFunction.FunctionKey, AnyFunction> constructors;
 
     public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods) {
         this.className = className;
@@ -38,11 +38,11 @@ public abstract class BlueClass {
 
     public abstract BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException;
 
-    public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getMethods() {
+    public Map<BluescriptFunction.FunctionKey, AnyFunction> getMethods() {
         return methods;
     }
 
-    public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getStaticMethods() {
+    public Map<BluescriptFunction.FunctionKey, AnyFunction> getStaticMethods() {
         return staticMethods;
     }
 

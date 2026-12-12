@@ -4,6 +4,7 @@ import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
+import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.numbers.U32Class;
 
 import java.util.List;
@@ -35,7 +36,10 @@ public class BlueStringClass extends BlueClass {
 //                new BluescriptFunction.FunctionKey(false, "reverse", List.of(), new BlueStringClass()),
 //                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).getCharAt()
 //        );
-
+        getMethods().put(
+                new BluescriptFunction.FunctionKey(false, "isEmpty", List.of(), new BoolClass()),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).reverse()
+        );
     }
 
     public BlueString string(String text) {

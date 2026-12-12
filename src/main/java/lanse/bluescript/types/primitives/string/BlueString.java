@@ -2,6 +2,8 @@ package lanse.bluescript.types.primitives.string;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.bool.Bool;
+import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.numbers.U32;
 
 public class BlueString extends BlueObject {
@@ -43,6 +45,10 @@ public class BlueString extends BlueObject {
 
     public char getCharAt(int index){
         return text.charAt(index);
+    }
+
+    public Bool isEmpty(){
+        return new Bool(new BoolClass(), text.isEmpty());
     }
 
     @Override

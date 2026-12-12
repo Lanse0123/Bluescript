@@ -9,7 +9,7 @@ import java.util.Map;
 
 public class BigIntClass extends NumericClass {
     public BigIntClass() {
-        super("biginteger", Map.of());
+        super("bigint", Map.of());
     }
 
     public BigInt builtin(BigInteger value) {

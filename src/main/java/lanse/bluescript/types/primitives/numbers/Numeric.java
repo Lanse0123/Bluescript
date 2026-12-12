@@ -5,6 +5,9 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.ClassManager;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+
 public abstract class Numeric extends BlueObject {
     public Numeric(BlueClass clazz) {
         super(clazz);
@@ -13,18 +16,45 @@ public abstract class Numeric extends BlueObject {
     public abstract Numeric add(int amount);
 
     public static BlueObject parseGenericNumber(String text, ClassManager.BuiltinCreator builtinCreator) {
-        if (text.contains(".") || text.contains("e") || text.contains("E")) {
-            if (text.endsWith("F")) {
-                return builtinCreator.builtinF32(Float.parseFloat(text));
-            } else {
-                return builtinCreator.builtinF64(Double.parseDouble(text));
+        boolean isDecimal = text.contains(".") || text.contains("e") || text.contains("E");
+
+        if (isDecimal) {
+            boolean isFloat = text.endsWith("F");
+            String number = isFloat ? text.substring(0, text.length() - 1) : text;
+
+            if (isFloat) {
+                float value = Float.parseFloat(number);
+                if (!Float.isFinite(value) || !Float.toString(value).equals(number)) {
+                    return builtinCreator.builtinBigDub(new BigDecimal(number));
+                }
+
+                return builtinCreator.builtinF32(value);
             }
+
+            double value = Double.parseDouble(number);
+            if (!Double.isFinite(value) || !Double.toString(value).equals(number)) {
+                return builtinCreator.builtinBigDub(new BigDecimal(number));
+            }
+
+            return builtinCreator.builtinF64(value);
         }
 
         if (text.endsWith("L")) {
-            return builtinCreator.builtinI64(Long.parseLong(text));
+            String number = text.substring(0, text.length() - 1);
+
+            try {
+                return builtinCreator.builtinI64(Long.parseLong(number));
+            } catch (NumberFormatException e) {
+                return builtinCreator.builtinBigInteger(new BigInteger(number));
+            }
         }
-        return builtinCreator.builtinI32(Integer.parseInt(text));
+
+        //TODO - try catch is slow
+        try {
+            return builtinCreator.builtinI32(Integer.parseInt(text));
+        } catch (NumberFormatException e) {
+            return builtinCreator.builtinBigInteger(new BigInteger(text));
+        }
     }
 
     public abstract Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator);

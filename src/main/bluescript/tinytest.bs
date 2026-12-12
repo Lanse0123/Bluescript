@@ -12,8 +12,8 @@ print_tokens;
 //hashmap letters = [1: 'a', 2: 'b'];
 //letters[3] = 'c';
 //print(letters['c']);
-hashpool idk = [1: [valueA, valueB], 2: [valueC]];
-print(idk);
+//hashpool idk = [1: [valueA, valueB], 2: [valueC]];
+//print(idk);
 //idk[2] = [valueA, valueB];
 //print(idk[2]);
 

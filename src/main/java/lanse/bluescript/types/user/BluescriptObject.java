@@ -1,4 +1,4 @@
-package lanse.bluescript;
+package lanse.bluescript.types.user;
 
 import lanse.bluescript.types.BlueObject;
 

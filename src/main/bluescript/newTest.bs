@@ -4,4 +4,5 @@ print("hello world");
 customClass x = new customClass("name", 42);
 customClass.sayHi("Lanse");
 print(x);
-new parentClass();
+
+print(new Idk.B("sure"));

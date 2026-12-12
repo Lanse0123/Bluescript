@@ -4,6 +4,7 @@ public enum BytescriptTypes {
     PROGRAM,
     BLOCK,
     CLASS,
+    ENUM,
     DECLARE,
     NUMBER,
     IF,
@@ -43,7 +44,8 @@ public enum BytescriptTypes {
     PACKAGE,
     SPAWN,
     TRY,
-    CATCH;
+    CATCH,
+    VARIANT;
 
     //TODO - all bytescript things like the capitalized ones should be centralized here
     // They dont need colors bc they never render (for now)

@@ -167,6 +167,13 @@ public class BlueScriptParser {
                     return node(CLASS, className, line, block(line));
                 }
 
+                case "enum" -> {
+                    take();
+                    String enumName = name();
+                    expect("{");
+                    return node(ENUM, enumName, line, block(line));
+                }
+
                 case "if", "perchance" -> {
                     take();
                     expect("(");
@@ -365,6 +372,20 @@ public class BlueScriptParser {
                     return node(RETURN, "", line, value);
                 }
 
+                case "variant" -> {
+                    take();
+
+                    String variantName = name();
+
+                    List<Node> containedClasses = new ArrayList<>();
+                    if (match("(")) {
+                        containedClasses = parameters(line);
+                    }
+
+                    expect(";");
+                    return node(VARIANT, variantName, line, containedClasses);
+                }
+
                 case "import" -> {
                     take();
                     String importPath = name();
@@ -508,6 +529,13 @@ public class BlueScriptParser {
 
         if (match("new")) {
             String className = name();
+            if (match(".")) {
+                String enumVariant = name();
+                expect("(");
+                List<Node> args = arguments();
+                Node enumVariantNode = node(MEMBER, enumVariant, line, args);
+                return postfix(node(NEW, className, line, enumVariantNode));
+            }
             expect("(");
             List<Node> args = arguments();
             return postfix(node(NEW, className, line, args));

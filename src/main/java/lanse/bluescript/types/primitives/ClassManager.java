@@ -1,7 +1,11 @@
 package lanse.bluescript.types.primitives;
 
 import lanse.bluescript.BlueProgramInterpreter;
-import lanse.bluescript.BluescriptClass;
+import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import lanse.bluescript.types.user.BlueEnumClass;
+import lanse.bluescript.types.user.BlueEnumObject;
+import lanse.bluescript.types.user.BluescriptClass;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueClassObject;
 import lanse.bluescript.types.BlueClassObjectClass;
@@ -29,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 public class ClassManager {
+    private final Map<String, BlueEnumClass> enums = new HashMap<>();
     private final Map<String, BlueClass> classes = new HashMap<>();
     private final BlueClassObjectClass classObjectClass;
     private final BoolClass boolClass = new BoolClass();
@@ -74,8 +79,18 @@ public class ClassManager {
     }
 
     //Don't call from outside BlueProgramInterpreter, since we need to make sure the class is loaded
-    public BlueObject createObject(String objectClass, List<BlueObject> args) throws lanse.bluescript.editor.UnlocatedBlueScriptException {
+    public BlueObject createObject(String objectClass, List<BlueObject> args) throws UnlocatedBlueScriptException {
+        if (!classes.containsKey(objectClass)) {
+            throw BlueScriptInterpreter.error("Unknown class " + objectClass);
+        }
         return classes.get(objectClass).newInstance(args, null);
+    }
+
+    public BlueEnumObject createEnumObject(String enumClass, String variant, List<BlueObject> args) throws UnlocatedBlueScriptException {
+        if (!enums.containsKey(enumClass)) {
+            throw BlueScriptInterpreter.error("Unknown class " + enumClass);
+        }
+        return enums.get(enumClass).createEnum(variant, args);
     }
 
     public BlueClassObject createClassObject(String objectClass) {
@@ -107,6 +122,11 @@ public class ClassManager {
 
     public void addClass(String name, BluescriptClass bluescriptClass) {
        classes.put(name, bluescriptClass);
+    }
+
+    public void addEnum(String name, BlueEnumClass enumClass) {
+        enums.put(name, enumClass);
+        classes.put(name, enumClass);
     }
 
     public static class BuiltinClassGetter {

@@ -11,7 +11,7 @@ public class UnsortedKeywords {
     public static final Set<String> UNSORTED = Set.of(
             "return", "break", "continue", "reverse", "class", "abstract", "hypothetical", "extends", "isa",
             "run", "switch", "case", "default", "stop", "new", "function", "try", "attempt", "catch", "capture",
-            "returns"
+            "returns", "enum", "variant"
     );
 
     public static final Set<String> CONST_KEYWORDS = Set.of("const", "final");

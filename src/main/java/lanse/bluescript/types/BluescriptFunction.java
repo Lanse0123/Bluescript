@@ -5,9 +5,7 @@ import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class BluescriptFunction {
     public record FunctionKey(boolean isStatic, String name, List<BlueClass> types, BlueClass returnType) {
@@ -40,4 +38,20 @@ public class BluescriptFunction {
     }
 
     public record FunctionDefinition(List<BlueScriptInterpreter.ParameterData> parameters, BlueScriptParser.Node body) implements AnyFunction {}
+
+    public static class FunctionMap {
+        private final Map<FunctionKey, FunctionDefinition> map;
+
+        public FunctionMap() {
+            this.map = new HashMap<>();
+        }
+
+        public void put(FunctionKey functionKey, FunctionDefinition functionDefinition) {
+            map.put(functionKey, functionDefinition);
+        }
+
+        public Map<FunctionKey, FunctionDefinition> map() {
+            return map;
+        }
+    }
 }

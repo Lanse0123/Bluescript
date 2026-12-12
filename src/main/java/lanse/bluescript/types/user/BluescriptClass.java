@@ -1,5 +1,7 @@
-package lanse.bluescript;
+package lanse.bluescript.types.user;
 
+import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.VariableCollection;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
@@ -17,8 +19,8 @@ public class BluescriptClass extends BlueClass {
     private final String className;
     private final Map<String, BlueClass> fieldNamesToTypes;
 
-    public BluescriptClass(String className, EnumSet<ClassModifiers> modifiers, Map<String, BlueClass> fieldNamesToTypes, Map<BluescriptFunction.FunctionKey, BluescriptFunction.FunctionDefinition> methods) {
-        super(className, methods);
+    public BluescriptClass(String className, EnumSet<ClassModifiers> modifiers, Map<String, BlueClass> fieldNamesToTypes, BluescriptFunction.FunctionMap methods) {
+        super(className, methods.map());
         this.modifiers = modifiers;
         this.className = className;
         this.fieldNamesToTypes = fieldNamesToTypes;

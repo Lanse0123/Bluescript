@@ -20,6 +20,7 @@ import lanse.bluescript.types.primitives.numbers.Numeric;
 import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.primitives.threads.GenericThread;
+import lanse.bluescript.types.user.BlueEnumClass;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigInteger;
@@ -79,7 +80,7 @@ public class BlueScriptInterpreter {
                     }
                 }
             }
-            case BLOCK, CLASS -> {
+            case BLOCK, CLASS, ENUM -> {
                 VariableCollection childVariables = arguments.childScope();
                 for (BlueScriptParser.Node child : node.children()) {
                     Flow flow = execute(child, childVariables);
@@ -324,6 +325,8 @@ public class BlueScriptInterpreter {
                 }
             }
 
+            case VARIANT -> {}
+
             default -> throw error("Unsupported statement: " + node.type(), node);
         }
 
@@ -561,6 +564,22 @@ public class BlueScriptInterpreter {
 
             case NEW -> {
                 String className = node.value();
+
+                if (programInterpreter.getClass(className) instanceof BlueEnumClass enumClass) {
+                    BlueScriptParser.Node variant = node.children().getFirst();
+
+                    if (variant.type() != BytescriptTypes.MEMBER) {
+                        throw error("Cannot create an enum without a variant", variant);
+                    }
+
+                    List<BlueObject> args = variant.children().stream().map(arg -> evaluate(arg, arguments)).toList();
+
+                    try {
+                        yield programInterpreter.createEnumObject(className, variant.value(), args);
+                    } catch (UnlocatedBlueScriptException e) {
+                        throw locateError(e, node);
+                    }
+                }
 
                 List<BlueObject> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
 

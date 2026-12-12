@@ -10,3 +10,8 @@ class customClass {
 
 hypothetical class parentClass {
 }
+
+enum Idk {
+    variant A(int num);
+    variant B(string cl);
+}

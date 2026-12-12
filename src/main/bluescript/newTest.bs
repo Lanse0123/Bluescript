@@ -6,5 +6,5 @@ customClass x = new customClass("name", 42);
 customClass.sayHi("Lanse");
 print(x);
 
-color test = new color.rgb(0B, 0B, 0B);
+color test = new color.rgb(0B, 127B, 128B);
 print(test);

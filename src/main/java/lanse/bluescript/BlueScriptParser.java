@@ -284,22 +284,21 @@ public class BlueScriptParser {
                 //TODO - fix how this needs an extra }
                 case "try", "attempt" -> {
                     take();
+                    expect("{");
                     Node body = block(line);
                     return node(TRY, "", line, body);
                 }
 
                 case "catch", "capture" -> {
                     take();
-                    String errorName;
+                    String errorName = "";
                     Node body;
-                    try {
+                    if (identifier(peek())) {
                         errorName = name();
-                        body = block(line);
-                        return node(CATCH, errorName, line, body);
-                    } catch (Exception ignored){
-                        body = block(line);
                     }
-                    return node(CATCH, "", line, body);
+                    expect("{");
+                    body = block(line);
+                    return node(CATCH, errorName, line, body);
                 }
 
                 case "function" -> {

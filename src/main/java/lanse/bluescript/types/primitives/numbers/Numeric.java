@@ -1,5 +1,7 @@
 package lanse.bluescript.types.primitives.numbers;
 
+import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
@@ -15,7 +17,7 @@ public abstract class Numeric extends BlueObject {
 
     public abstract Numeric add(int amount);
 
-    public static BlueObject parseGenericNumber(String text, ClassManager.BuiltinCreator builtinCreator) {
+    public static BlueObject parseGenericNumber(String text, ClassManager.BuiltinCreator builtinCreator) throws UnlocatedBlueScriptException {
         boolean isDecimal = text.contains(".") || text.contains("e") || text.contains("E");
 
         if (isDecimal) {
@@ -52,7 +54,11 @@ public abstract class Numeric extends BlueObject {
         if (text.endsWith("B")) {
             String number = text.substring(0, text.length() - 1);
 
-            return builtinCreator.builtinU8(Byte.parseByte(number));
+            try {
+                return builtinCreator.builtinU8(Byte.parseByte(number));
+            } catch (NumberFormatException e) {
+                throw BlueScriptInterpreter.error("Invalid byte literal format: " + e.getMessage());
+            }
         }
 
         //TODO - try catch is slow

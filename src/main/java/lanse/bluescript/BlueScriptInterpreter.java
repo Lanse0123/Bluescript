@@ -381,7 +381,11 @@ public class BlueScriptInterpreter {
             case NUMBER -> {
                 String text = node.value();
 
-                yield Numeric.parseGenericNumber(text, programInterpreter.getBuiltinCreator());
+                try {
+                    yield Numeric.parseGenericNumber(text, programInterpreter.getBuiltinCreator());
+                } catch (UnlocatedBlueScriptException e) {
+                    throw locateError(e, node);
+                }
             }
 
             case STRING -> programInterpreter.getBuiltinCreator().builtinString(node.value());

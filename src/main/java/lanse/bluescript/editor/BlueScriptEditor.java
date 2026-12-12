@@ -722,11 +722,13 @@ public class BlueScriptEditor {
         // Preserve the application's original output streams.
         terminal.originalOut = System.out;
         terminal.originalErr = System.err;
+        terminal.originalIn = System.in;
 
         PrintStream terminalStream = new PrintStream(new AirportTerminal.TerminalOutputStream(terminal), true, StandardCharsets.UTF_8);
         if (AirportTerminal.shouldReplaceTerminalOrUseJavaTerminal) {
             System.setOut(terminalStream);
             System.setErr(terminalStream);
+            System.setIn(terminal.inputStream);
         }
 
         new SwingWorker<Void, Void>() {

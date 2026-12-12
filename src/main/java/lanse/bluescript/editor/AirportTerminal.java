@@ -2,15 +2,20 @@ package lanse.bluescript.editor;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.PlainDocument;
 import java.awt.*;
-import java.io.ByteArrayOutputStream;
-import java.io.OutputStream;
-import java.io.PrintStream;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 import static lanse.bluescript.editor.EditorUtils.*;
 
 public class AirportTerminal {
+
+    //TODO - it isnt perfect, if you enter extra stuff into the terminal, it will use that in future runs. This can be fixed...
 
     public static boolean shouldReplaceTerminalOrUseJavaTerminal = true;
 
@@ -20,18 +25,25 @@ public class AirportTerminal {
 
     protected PrintStream originalOut;
     protected PrintStream originalErr;
+    protected InputStream originalIn;
 
     protected boolean terminalVisible;
     protected boolean programRunning;
 
+    protected final PipedInputStream inputStream;
+    private final PipedOutputStream inputWriter;
+
     public AirportTerminal() {
         terminalOutput = new JTextArea();
-        terminalOutput.setEditable(false);
+        terminalOutput.setEditable(true);
         terminalOutput.setBackground(new Color(30, 30, 30));
         terminalOutput.setForeground(new Color(210, 210, 210));
         terminalOutput.setCaretColor(Color.WHITE);
         terminalOutput.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
         terminalOutput.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        terminalOutput.setDocument(new TerminalDocument());
+        terminalOutput.setCaretPosition(0);
 
         JScrollPane scroll = new JScrollPane(terminalOutput);
         scroll.setBorder(null);
@@ -56,12 +68,35 @@ public class AirportTerminal {
 
         terminalPanel.add(header, BorderLayout.NORTH);
         terminalPanel.add(scroll, BorderLayout.CENTER);
+
+        try {
+            inputStream = new PipedInputStream(65536);
+            inputWriter = new PipedOutputStream(inputStream);
+        } catch (IOException e) {
+            throw new RuntimeException("Could not initialize terminal input.", e);
+        }
+
+        terminalOutput.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "submit");
+        terminalOutput.getActionMap().put("submit", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    ((TerminalDocument) terminalOutput.getDocument()).commitInput();
+                } catch (BadLocationException ex) {
+                    ex.printStackTrace();
+                }
+            }
+        });
     }
 
     protected void printToTerminal(String text) {
         SwingUtilities.invokeLater(() -> {
-            terminalOutput.append(text);
-            terminalOutput.setCaretPosition(terminalOutput.getDocument().getLength());
+            try {
+                ((TerminalDocument) terminalOutput.getDocument()).appendOutput(text);
+                terminalOutput.setCaretPosition(terminalOutput.getDocument().getLength());
+            } catch (BadLocationException e) {
+                e.printStackTrace();
+            }
         });
     }
 
@@ -129,6 +164,53 @@ public class AirportTerminal {
             buffer.reset();
 
             terminal.printToTerminal(text + (text.endsWith("\n") ? "" : "\n"));
+        }
+    }
+
+    private class TerminalDocument extends PlainDocument {
+        private int inputStart;
+
+        @Override
+        public void insertString(int offset, String text, AttributeSet attrs) throws BadLocationException {
+            if (offset < inputStart) {
+                offset = getLength();
+            }
+
+            super.insertString(offset, text, attrs);
+        }
+
+        @Override
+        public void remove(int offset, int length) throws BadLocationException {
+            if (offset < inputStart) {
+                return;
+            }
+
+            if (offset + length > getLength()) {
+                length = getLength() - offset;
+            }
+
+            super.remove(offset, length);
+        }
+
+        public void commitInput() throws BadLocationException {
+            String input = getText(inputStart, getLength() - inputStart);
+
+            super.insertString(getLength(), "\n", null);
+
+            inputStart = getLength();
+
+            try {
+                byte[] bytes = (input + "\n").getBytes(StandardCharsets.UTF_8);
+                inputWriter.write(bytes);
+                inputWriter.flush();
+            } catch (IOException e) {
+                printToTerminal("Could not send input: " + e.getMessage() + "\n");
+            }
+        }
+
+        public void appendOutput(String text) throws BadLocationException {
+            super.insertString(getLength(), text, null);
+            inputStart = getLength();
         }
     }
 }

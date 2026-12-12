@@ -153,6 +153,48 @@ public class BlueScriptInterpreter {
                 }
             }
 
+            case SWITCH -> {
+                BlueScriptParser.Node switchValueNode = node.children().getFirst();
+                BlueObject switchValue = evaluate(switchValueNode, arguments);
+
+                BlueScriptParser.Node defaultCase = null;
+                BlueScriptParser.Node matchingCase = null;
+
+                // Find the matching case but ignore the first child because he is the oldest and put all our focus into our other children
+                for (BlueScriptParser.Node caseNode : node.children().subList(1, node.children().size())) {
+                    BlueScriptParser.Node caseValue = caseNode.children().getFirst();
+
+                    if (caseValue.type().equals(BytescriptTypes.DEFAULT)) {
+                        defaultCase = caseNode;
+                        continue;
+                    }
+
+                    BlueObject caseObject = evaluate(caseValue, arguments);
+                    if (switchValue.equals(caseObject)) {
+                        matchingCase = caseNode;
+                        break;
+                    }
+                }
+
+                if (matchingCase == null) {
+                    matchingCase = defaultCase;
+                }
+
+                if (matchingCase != null) {
+                    Flow flow = execute(matchingCase.children().get(1), arguments.childScope());
+
+                    if (flow == Flow.RETURN) {
+                        return Flow.RETURN;
+                    }
+                    if (flow == Flow.BREAK) {
+                        return Flow.NORMAL;
+                    }
+                    if (flow == Flow.CONTINUE) {
+                        return Flow.CONTINUE;
+                    }
+                }
+            }
+
             case LOOP -> {
                 BlueScriptParser.Node countNode = node.children().get(0);
                 BlueScriptParser.Node body = node.children().get(1);

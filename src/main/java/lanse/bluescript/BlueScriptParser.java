@@ -324,7 +324,6 @@ public class BlueScriptParser {
                             throw error("Expected case or default");
                         }
 
-                        //TODO - or expect a code block because enhanced switches?
                         if (!match("->")) {
                             expect(":");
                         }

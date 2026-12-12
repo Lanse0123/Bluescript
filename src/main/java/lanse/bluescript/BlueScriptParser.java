@@ -278,6 +278,7 @@ public class BlueScriptParser {
                 }
 
                 case "catch", "capture" -> {
+                    take();
                     String errorName;
                     Node body;
                     try {

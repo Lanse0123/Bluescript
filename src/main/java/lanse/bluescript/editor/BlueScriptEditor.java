@@ -223,6 +223,32 @@ public class BlueScriptEditor {
             @Override public void actionPerformed(ActionEvent e) { if (undoManager.canRedo()) undoManager.redo(); }
         });
 
+        editor.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                //viewToModel2D is nice because it takes a position of the mouse and converts it to a text character offset
+                int offset = editor.viewToModel2D(e.getPoint());
+                String token = getTokenAt(offset);
+                if (token != null) {
+                    onTokenHovered(token);
+                }
+            }
+        });
+        editor.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (!e.isControlDown() || !SwingUtilities.isLeftMouseButton(e)) {
+                    return;
+                }
+
+                int offset = editor.viewToModel2D(e.getPoint());
+                String token = getTokenAt(offset);
+                if (token != null) {
+                    onTokenCtrlClicked(token);
+                }
+            }
+        });
+
         JScrollPane editorScroll = new JScrollPane(editor);
         editorScroll.setBorder(null);
         editorScroll.getViewport().setBackground(BACKGROUND);
@@ -323,6 +349,10 @@ public class BlueScriptEditor {
 
         status.add(statusLabel, BorderLayout.WEST);
 
+        //TODO - i need more than just a carrot listener, I also want to know where the mouse is at all times, so if I
+        // highlight a token, I can see what it is / documentation for it. I also want to be able to ctrl click a token
+        // and if it is another class or inside another class, it should save the current file and bring me to the
+        // class that has what I ctrl clicked.
         editor.addCaretListener(e -> {
             int caret = e.getDot();
 
@@ -610,6 +640,48 @@ public class BlueScriptEditor {
             errorHighlights.clear();
         });
     }
+
+    private void onTokenHovered(String token) {
+        //TODO - Display documentation / information about this token.
+    }
+
+    private void onTokenCtrlClicked(String token) {
+        //TODO - Find the declaration of this token and navigate to it.
+    }
+
+    private String getTokenAt(int offset) {
+        try {
+            String source = editor.getDocument().getText(0, editor.getDocument().getLength());
+
+            if (offset < 0 || offset >= source.length()) {
+                return null;
+            }
+
+            int start = offset;
+            while (start > 0 && isTokenCharacter(source.charAt(start - 1))) {
+                start--;
+            }
+
+            int end = offset;
+            while (end < source.length() && isTokenCharacter(source.charAt(end))) {
+                end++;
+            }
+
+            if (start == end) {
+                return null;
+            }
+
+            return source.substring(start, end);
+
+        } catch (BadLocationException e) {
+            return null;
+        }
+    }
+
+    private boolean isTokenCharacter(char c) {
+        return Character.isLetterOrDigit(c) || c == '_';
+    }
+
 
     //TODO - below code is wrong ai slop probably
 

@@ -154,6 +154,10 @@ public class BlueScriptTokenizer {
                         throw new RuntimeException("Invalid exponent at line " + line);
                     }
                 }
+                if (i < source.length() && (source.charAt(i) == 'L' || source.charAt(i) == 'B')) {
+                    i++;
+                    col++;
+                }
 //                String number = source.substring(start, i).replace("_", "");
                 emit.accept(new BlueScriptParser.Token(source.substring(start, i), line, startCol, BlueScriptParser.TokenType.NUMERIC));
                 continue;

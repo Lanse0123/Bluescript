@@ -49,6 +49,12 @@ public abstract class Numeric extends BlueObject {
             }
         }
 
+        if (text.endsWith("B")) {
+            String number = text.substring(0, text.length() - 1);
+
+            return builtinCreator.builtinU8(Byte.parseByte(number));
+        }
+
         //TODO - try catch is slow
         try {
             return builtinCreator.builtinI32(Integer.parseInt(text));

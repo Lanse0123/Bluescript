@@ -42,6 +42,7 @@ public class ClassManager {
     private final F64Class f64Class = new F64Class();
     private final I32Class i32Class = new I32Class();
     private final I64Class i64Class = new I64Class();
+    private final U8Class u8Class = new U8Class();
     private final BigIntClass bigIntClass = new BigIntClass();
     private final BigDubClass bigDubClass = new BigDubClass();
     private final BlueListClass blueListClass = new BlueListClass();
@@ -50,6 +51,7 @@ public class ClassManager {
     private final BlueThreadClass blueThreadClass = new BlueThreadClass();
 
     private final Map<String, String> typeAliases = Map.of(
+            "byte", "u8",
             "int", "i32",
             "long", "i64",
             "float", "f32",
@@ -63,6 +65,7 @@ public class ClassManager {
                 boolClass, stringClass,
                 f32Class, f64Class,
                 i32Class, i64Class,
+                u8Class,
                 new U32Class(), new U64Class(),
                 new SignalClass(),
                 bigIntClass, bigDubClass,
@@ -169,6 +172,10 @@ public class ClassManager {
 
         public I64 builtinI64(long value) {
             return classManager.i64Class.builtin(value);
+        }
+
+        public U8 builtinU8(byte value) {
+            return classManager.u8Class.builtin(value);
         }
 
         public BigInt builtinBigInteger(BigInteger value) {

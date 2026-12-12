@@ -557,7 +557,7 @@ public class BlueScriptParser {
 
             if (token.type() == TokenType.STRING) {
                 value = node(STRING, tokenText, tokenLine);
-            } else if (tokenText.matches("[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?")) {
+            } else if (tokenText.matches("[0-9][0-9_]*([BL]|(\\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?)")) {
                 value = node(NUMBER, tokenText.replace("_", ""), tokenLine);
             } else if (BluescriptKeywords.literals.contains(tokenText)) {
                 value = node(LITERAL, tokenText, tokenLine);

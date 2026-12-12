@@ -1,8 +1,10 @@
 import customClass;
+import color;
 
 print("hello world");
 customClass x = new customClass("name", 42);
 customClass.sayHi("Lanse");
 print(x);
 
-print(new Idk.B("sure"));
+color test = new color.rgb(0B, 0B, 0B);
+print(test);

@@ -3,6 +3,8 @@ package lanse.bluescript.keywordlike;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
 
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
 import java.awt.*;
 import java.util.EnumSet;
 import java.util.Locale;
@@ -47,55 +49,79 @@ public class BluescriptKeywords<T extends Enum<T>> {
     public static BluescriptKeywords<BuiltinTrigLikeFunctions> builtinTrigLikeFunctions = new BluescriptKeywords<>(BuiltinTrigLikeFunctions.class, func -> func.name, "function");
     public static BluescriptKeywords<AssignmentMathOperator> assignmentMathOperators = new BluescriptKeywords<>(AssignmentMathOperator.class, op -> op.symbol, "operator");
 
-    public static Color keywordColor(BlueScriptParser.Token token) {
+    public enum TokenType {
+        STRING(new Color(82, 209, 198)),
+        NUMERIC(new Color(0, 222, 255)),
+        OPERATOR(Color.WHITE),
+        LITERAL(new Color(169, 129, 235)),
+        COMPILER_DIRECTIVE(new Color(110, 230, 137)),
+        CONDITION(new Color(134, 140, 243)),
+        LOOP(new Color(106, 154, 243)),
+        MACRO(new Color(33, 135, 216)),
+        SCOPE(new Color(89, 90, 198)),
+        TYPE_OR_KEYWORD(new Color(113, 119, 247)),
+        CLASS(new Color(96, 185, 248)),
+        RANDOM(new Color(133, 80, 241)),
+        FUNCTION(new Color(81, 145, 245)),
+        SEMICOLON(new Color(81, 145, 245)),
+        PRIVILEGED(new Color(81, 145, 245)),
+        OTHER(Color.WHITE);
+        public final SimpleAttributeSet style;
+        TokenType(Color color) {
+            SimpleAttributeSet style = new SimpleAttributeSet();
+            StyleConstants.setForeground(style, color);
+            this.style = style;
+        }
+    }
+    public static TokenType tokenStyle(BlueScriptParser.Token token) {
         String keyword = token.text();
-        if (booleanLogicOperators.contains(keyword) || assignmentMathOperators.contains(keyword) /* || isByteLogicOperator(keyword) */ || binaryMathOperators.contains(keyword) || numericComparisonOperators.contains(keyword) /* || isGenericComparisonOperator(keyword) */) {
-            return Color.WHITE;
-
-        } else if (literals.contains(keyword)) {
-            return new Color(169, 129, 235);
-
-        } else if (token.type() == BlueScriptParser.TokenType.STRING){
-            return new Color(82, 209, 198);
+        if (token.type() == BlueScriptParser.TokenType.STRING){
+            return TokenType.STRING;
 
         } else if (token.type() == BlueScriptParser.TokenType.NUMERIC) {
-            return new Color(0, 222, 255);
+            return TokenType.NUMERIC;
+
+        } else if (booleanLogicOperators.contains(keyword) || assignmentMathOperators.contains(keyword) /* || isByteLogicOperator(keyword) */ || binaryMathOperators.contains(keyword) || numericComparisonOperators.contains(keyword) /* || isGenericComparisonOperator(keyword) */) {
+            return TokenType.OPERATOR;
+
+        } else if (literals.contains(keyword)) {
+            return TokenType.LITERAL;
 
         } else if (compilerDirectives.contains(keyword)) {
-            return new Color(110, 230, 137);
+            return TokenType.COMPILER_DIRECTIVE;
 
         } else if (UnsortedKeywords.CONDITIONS.contains(keyword)) {
-            return new Color(134, 140, 243);
+            return TokenType.CONDITION;
 
         } else if (UnsortedKeywords.LOOPS.contains(keyword)) {
-            return new Color(106, 154, 243);
+            return TokenType.LOOP;
 
         } else if (BuiltinMacro.isBuiltinMacro(keyword)){
-            return new Color(33, 135, 216);
+            return TokenType.MACRO;
 
         } else if (UnsortedKeywords.SCOPE.contains(keyword)){
-            return new Color(89, 90, 198);
+            return TokenType.SCOPE;
 
         } else if (BlueScriptParser.isType(keyword) || UnsortedKeywords.contains(keyword)) {
-            return new Color(113, 119, 247);
+            return TokenType.TYPE_OR_KEYWORD;
 
         } else if (BlueScriptParser.isClass(keyword)){
-            return new Color(96, 185, 248);
+            return TokenType.CLASS;
 
         } else if (randoms.contains(keyword)) {
-            return new Color(133, 80, 241);
+            return TokenType.RANDOM;
 
         } else if (builtinTrigLikeFunctions.contains(keyword) /* || isOtherFunctionType(keyword) */) {
-            return new Color(81, 145, 245);
+            return TokenType.FUNCTION;
 
         } else if (keyword.equals(";")) {
-            return new Color(111, 162, 241);
+            return TokenType.SEMICOLON;
 
         } else if (UnsortedKeywords.PRIVILEGED.contains(keyword)){
-            return new Color(255, 133, 240);
+            return TokenType.PRIVILEGED;
 
         } else {
-            return Color.WHITE;
+            return TokenType.OTHER;
         }
     }
 }

@@ -9,7 +9,6 @@ import javax.swing.*;
 import javax.swing.event.UndoableEditEvent;
 import javax.swing.text.*;
 import javax.swing.undo.CompoundEdit;
-import java.awt.*;
 import java.util.List;
 
 import static lanse.bluescript.editor.EditorUtils.MUTED;
@@ -110,9 +109,9 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
             Element root = getDefaultRootElement();
 
             for (BlueScriptParser.Token token : tokenList) {
-                Color color = BluescriptKeywords.keywordColor(token);
+                BluescriptKeywords.TokenType tokenType = BluescriptKeywords.tokenStyle(token);
 
-                if (color == null) {
+                if (tokenType == null) {
                     continue;
                 }
 
@@ -132,10 +131,9 @@ public class SyntaxHighlightedDocument extends DefaultStyledDocument {
 
                 tokenLength = Math.min(tokenLength, getLength() - tokenOffset);
 
-                SimpleAttributeSet style = new SimpleAttributeSet();
-                StyleConstants.setForeground(style, color);
+                //TODO: don't create a new one each time
 
-                setCharacterAttributes(tokenOffset, tokenLength, style, true);
+                setCharacterAttributes(tokenOffset, tokenLength, tokenType.style, true);
             }
         } finally {
             highlighting = false;

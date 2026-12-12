@@ -2,6 +2,7 @@ package lanse.bluescript.types.primitives.string;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.numbers.U32;
 
 public class BlueString extends BlueObject {
     private final String text;
@@ -30,6 +31,18 @@ public class BlueString extends BlueObject {
 
     public BlueString uppercase() {
         return new BlueString(getClazz(), text.toUpperCase());
+    }
+
+    public BlueString reverse() {
+        return new BlueString(getClazz(), new StringBuilder(text).reverse().toString());
+    }
+
+    public U32 length() {
+        return new U32(getClazz(), text.length());
+    }
+
+    public char getCharAt(int index){
+        return text.charAt(index);
     }
 
     @Override

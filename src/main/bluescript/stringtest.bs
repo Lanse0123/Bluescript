@@ -5,6 +5,8 @@ string value2 = value.uppercase();
 
 print(value1);
 print(value2);
+print(value.length());
+print(value);
 
 print_nodes;
 

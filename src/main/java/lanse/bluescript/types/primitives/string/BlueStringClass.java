@@ -4,6 +4,7 @@ import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
+import lanse.bluescript.types.primitives.numbers.U32Class;
 
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,22 @@ public class BlueStringClass extends BlueClass {
                 new BluescriptFunction.FunctionKey(false, "uppercase", List.of(), this),
                 (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).uppercase()
         );
+        getMethods().put(
+                new BluescriptFunction.FunctionKey(false, "reverse", List.of(), this),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).reverse()
+        );
+        getMethods().put(
+                //TODO - is this the good way how to return a U32 class?
+                new BluescriptFunction.FunctionKey(false, "length", List.of(), new U32Class()),
+                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).length()
+        );
+        //TODO - functions with input args?
+//        getMethods().put(
+//                //TODO - Char?
+//                new BluescriptFunction.FunctionKey(false, "reverse", List.of(), new BlueStringClass()),
+//                (AnyFunction.NoArgsOneReturnPrivilegedFunction) blueString -> ((BlueString) blueString).getCharAt()
+//        );
+
     }
 
     public BlueString string(String text) {

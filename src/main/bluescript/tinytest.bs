@@ -9,13 +9,13 @@ int valueC = valueA + valueB;
 print(valueC);
 print_tokens;
 
-//hashmap letters = [1: 'a', 2: 'b'];
-//letters[3] = 'c';
-//print(letters['c']);
-//hashpool idk = [1: [valueA, valueB], 2: [valueC]];
-//print(idk);
-//idk[2] = [valueA, valueB];
-//print(idk[2]);
+hashmap letters = [1: 'a', 2: 'b'];
+letters[3] = 'c';
+print(letters[3]);
+hashpool idk = [1: [valueA, valueB], 2: [valueC]];
+print(idk);
+idk[2] = [valueA, valueB];
+print(idk[2]);
 
 list trees = [6, 7, 1, 25, 26664, 3721, 3, 4, 3.5, 5];
 print(trees);

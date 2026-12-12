@@ -19,6 +19,12 @@ public class BlueMap extends BlueObject {
         return map.get(key);
     }
 
+    public BlueObject set(BlueObject index, BlueObject value) {
+        //TODO: conversion if needed?
+        map.put(index, value);
+        return value;
+    }
+
     @Override
     public String toString() {
         return map.toString();

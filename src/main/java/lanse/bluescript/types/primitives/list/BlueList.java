@@ -2,6 +2,7 @@ package lanse.bluescript.types.primitives.list;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.numbers.I32;
 import lanse.bluescript.types.primitives.numbers.U32;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,6 +24,20 @@ public class BlueList extends BlueObject implements Iterable<BlueObject> {
 
     public BlueObject get(U32 index) {
         return list.get(index.javaSignedIntValue());
+    }
+
+    public BlueObject get(I32 index) {
+        return list.get(index.javaIntValue());
+    }
+
+    public BlueObject set(U32 index, BlueObject value) {
+        //TODO: conversion if needed?
+        return list.set(index.javaSignedIntValue(), value);
+    }
+
+    public BlueObject set(I32 index, BlueObject value) {
+        //TODO: conversion if needed?
+        return list.set(index.javaIntValue(), value);
     }
 
     public void sortWith(Comparator<BlueObject> comparator) {

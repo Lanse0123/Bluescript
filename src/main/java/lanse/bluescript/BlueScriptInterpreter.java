@@ -13,7 +13,9 @@ import lanse.bluescript.types.primitives.ClassManager;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
+import lanse.bluescript.types.primitives.map.BlueMapPool;
 import lanse.bluescript.types.primitives.numbers.BigInt;
+import lanse.bluescript.types.primitives.numbers.I32;
 import lanse.bluescript.types.primitives.numbers.Numeric;
 import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.string.BlueString;
@@ -357,9 +359,7 @@ public class BlueScriptInterpreter {
                 String operator = node.value();
 
                 if (BluescriptKeywords.assignmentMathOperators.contains(operator)) {
-                    BlueScriptParser.Node target = getAssignmentTarget(node, arguments);
-
-                    BlueObject oldValue = arguments.getVariableValue(target);
+                    BlueObject oldValue = evaluate(node.children().getFirst(), arguments);
                     BlueObject value = evaluate(node.children().get(1), arguments);
 
                     // TODO: why can we not just call with a direct operator instead of having to reconstruct the string
@@ -367,15 +367,15 @@ public class BlueScriptInterpreter {
                     String mathOperator = BluescriptKeywords.assignmentMathOperators.get(operator).operator.symbol;
                     value = BlueScriptMathEvaluator.evaluateBinary(oldValue, value, mathOperator, programInterpreter.getBuiltinCreator());
 
-                    value = arguments.update(target, value);
+                    value = assignTo(node, value, arguments);
+
                     yield value;
                 }
                 if (operator.equals("=")) {
-                    BlueScriptParser.Node target = getAssignmentTarget(node, arguments);
-
                     BlueObject value = evaluate(node.children().get(1), arguments);
 
-                    value = arguments.update(target, value);
+                    value = assignTo(node, value, arguments);
+
                     yield value;
                 }
 
@@ -448,20 +448,26 @@ public class BlueScriptInterpreter {
 
                 if (target instanceof BlueList list) {
                     //TODO: support other numbers for this
-                    if (!(index instanceof U32 number)) {
+                    if (index instanceof U32 number) {
+                        if (number.javaSignedIntValue() >= list.javaSize()) {
+                            throw error("List index out of bounds: " + number, node);
+                        }
+
+                        yield list.get(number);
+                    } else if (index instanceof I32 number) {
+                        if (number.javaIntValue() < 0 || number.javaIntValue() >= list.javaSize()) {
+                            throw error("List index out of bounds: " + number, node);
+                        }
+
+                        yield list.get(number);
+                    } else {
                         throw error("List index must be a number", node);
                     }
 
-                    //TODO: check if less than zero for signed numbers
-                    if (number.javaSignedIntValue() >= list.javaSize()) {
-                        throw error("List index out of bounds: " + number, node);
-                    }
-
-                    yield list.get(number);
-                }
-
-                if (target instanceof BlueMap map) {
+                } else if (target instanceof BlueMap map) {
                     yield map.get(index);
+                } else if (target instanceof BlueMapPool mapPool) {
+                    yield mapPool.get(index);
                 }
 
                 throw error("Cannot index " + target, node);
@@ -588,20 +594,32 @@ public class BlueScriptInterpreter {
         return resolvedFunctionParameters;
     }
 
-    private BlueScriptParser.Node getAssignmentTarget(BlueScriptParser.Node node, VariableCollection arguments) {
+    private BlueObject assignTo(BlueScriptParser.Node node, BlueObject value, VariableCollection arguments) {
         BlueScriptParser.Node target = node.children().getFirst();
 
-        if (!target.type().equals(BytescriptTypes.NAME)) {
-            throw error("Invalid assignment target", node);
+        if (target.type().equals(BytescriptTypes.NAME)) {
+            value = arguments.update(target, value);
+        }
+        else if (target.type().equals(BytescriptTypes.INDEX)) {
+            BlueObject container = evaluate(target.children().get(0), arguments);
+            BlueObject index = evaluate(target.children().get(1), arguments);
+
+            try {
+                value = switch (container) {
+                    case BlueList list when index instanceof U32 javaInt -> list.set(javaInt, value);
+                    case BlueList list when index instanceof I32 javaInt -> list.set(javaInt, value);
+                    case BlueMap map -> map.set(index, value);
+                    case BlueMapPool mapPool -> mapPool.set(index, value);
+                    default ->
+                            throw error("Cannot index into a " + container.getClazz().getName() + " with a " + index.getClazz().getName(), target);
+                };
+            }
+            catch (UnlocatedBlueScriptException e) {
+                throw locateError(e, node);
+            }
         }
 
-        String name = target.value();
-
-        if (!arguments.variableExists(name)) {
-            throw error("Unknown variable: " + name, node);
-        }
-
-        return target;
+        return value;
     }
 
     private boolean truthy(BlueObject value, BlueScriptParser.Node node) {

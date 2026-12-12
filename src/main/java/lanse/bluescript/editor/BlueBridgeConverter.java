@@ -2,27 +2,27 @@ package lanse.bluescript.editor;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.string.BlueStringClass;
+import lanse.bluescript.types.stack.BlueStackClass;
 
 public class BlueBridgeConverter {
 
     public static void main(String[] args){
-        BlueStringClass blueStringClass = new BlueStringClass();
-        String className = blueStringClass.getName();
+        BlueStackClass clazz = new BlueStackClass();
+        String className = clazz.getName();
 
         System.out.println("privileged class " + className + " {\n");
 
-        for (BluescriptFunction.FunctionKey constructor : blueStringClass.getConstructors().keySet()){
+        for (BluescriptFunction.FunctionKey constructor : clazz.getConstructors().keySet()){
             System.out.println("    privileged " + constructor.name() + "(" + args(constructor) + ")" + retType(constructor) + ";");
             System.out.println();
         }
 
-        for (BluescriptFunction.FunctionKey method : blueStringClass.getMethods().keySet()){
+        for (BluescriptFunction.FunctionKey method : clazz.getMethods().keySet()){
             System.out.println("    privileged function " + method.name() + "(" + args(method) + ")" + retType(method) + ";");
             System.out.println();
         }
 
-        for (BluescriptFunction.FunctionKey staticMethod : blueStringClass.getStaticMethods().keySet()){
+        for (BluescriptFunction.FunctionKey staticMethod : clazz.getStaticMethods().keySet()){
             System.out.println("    privileged solitary function " + staticMethod.name() + "(" + args(staticMethod) + ")" + retType(staticMethod) + ";");
             System.out.println();
         }

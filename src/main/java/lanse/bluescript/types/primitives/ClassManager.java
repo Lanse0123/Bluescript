@@ -3,6 +3,7 @@ package lanse.bluescript.types.primitives;
 import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import lanse.bluescript.types.stack.BlueStackClass;
 import lanse.bluescript.types.user.BlueEnumClass;
 import lanse.bluescript.types.user.BlueEnumObject;
 import lanse.bluescript.types.user.BluescriptClass;
@@ -71,7 +72,8 @@ public class ClassManager {
                 bigIntClass, bigDubClass,
                 blueListClass, blueMapClass, blueMapPoolClass,
                 new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
-                new TextureKeyClass(new BuiltinClassGetter(this))
+                new TextureKeyClass(new BuiltinClassGetter(this)),
+                new BlueStackClass()
         );
     }
 

@@ -97,9 +97,11 @@ public class BlueScriptParser {
         }
     }
 
+    private final String thisPackage;
     private final List<Token> tokens;
     public Map<String, String> simpleNameResolution;
     public Set<String> resolvedNames;
+    private final Set<String> localNameResolution = new HashSet<>();
 
     private int pos = 0;
 
@@ -119,6 +121,7 @@ public class BlueScriptParser {
 
     private BlueScriptParser(String thisPackage, String source) {
         tokens = BlueScriptTokenizer.tokenize(this, thisPackage, source);
+        this.thisPackage = thisPackage;
     }
 
     public static Node compile(String thisPackage, String source) {
@@ -168,6 +171,7 @@ public class BlueScriptParser {
                     take();
                     expect("class");
                     String className = name();
+                    localNameResolution.add(className);
                     expect("{");
                     return node(CLASS, "abstract " + className, line, block(line));
                 }
@@ -175,6 +179,7 @@ public class BlueScriptParser {
                 case "class" -> {
                     take();
                     String className = name();
+                    localNameResolution.add(className);
                     expect("{");
                     return node(CLASS, className, line, block(line));
                 }
@@ -182,6 +187,7 @@ public class BlueScriptParser {
                 case "enum" -> {
                     take();
                     String enumName = name();
+                    localNameResolution.add(enumName);
                     expect("{");
                     return node(ENUM, enumName, line, block(line));
                 }
@@ -431,7 +437,7 @@ public class BlueScriptParser {
         }
 
         String next = peek().text();
-        if (resolvedNames.contains(next)){
+        if (resolvedNames.contains(next) || localNameResolution.contains(next)){
             Node classNode = doAmbiguousMagicClazzHellOfDoom(next, line, constant, solitary, access);
             if (classNode != null){
                 return classNode;
@@ -539,7 +545,7 @@ public class BlueScriptParser {
         }
 
         if (match("new")) {
-            String className = name();
+            String className = type();
             if (match(".")) {
                 String enumVariant = name();
                 expect("(");
@@ -837,7 +843,15 @@ public class BlueScriptParser {
 
     private String type() {
         String name = name();
-        StringBuilder s = new StringBuilder(simpleNameResolution.getOrDefault(name, name));
+        StringBuilder s = new StringBuilder();
+        if (localNameResolution.contains(name)) {
+            s.append(thisPackage);
+            s.append('.');
+            s.append(name);
+        }
+        else {
+            s.append(simpleNameResolution.getOrDefault(name, name));
+        }
 
         if (match("<")) {
             s.append("<").append(type());

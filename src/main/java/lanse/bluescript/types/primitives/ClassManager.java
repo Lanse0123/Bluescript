@@ -126,16 +126,16 @@ public class ClassManager {
     }
 
     public void addClass(String name, BluescriptClass bluescriptClass) {
-       classes.put(name, bluescriptClass);
-       String[] parts = name.split("\\.");
-       if (parts.length >= 2 && parts[parts.length-1].equals(parts[parts.length-2])) {
-           addClass(name.substring(0, name.lastIndexOf(".")), bluescriptClass);
-       }
+        classes.putIfAbsent(name, bluescriptClass);
+        String[] parts = name.split("\\.");
+        if (parts.length >= 2 && parts[parts.length-1].equals(parts[parts.length-2])) {
+            addClass(name.substring(0, name.lastIndexOf(".")), bluescriptClass);
+        }
     }
 
     public void addEnum(String name, BlueEnumClass enumClass) {
-        enums.put(name, enumClass);
-        classes.put(name, enumClass);
+        enums.putIfAbsent(name, enumClass);
+        classes.putIfAbsent(name, enumClass);
         String[] parts = name.split("\\.");
         if (parts.length >= 2 && parts[parts.length-1].equals(parts[parts.length-2])) {
             addEnum(name.substring(0, name.lastIndexOf(".")), enumClass);

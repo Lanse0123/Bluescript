@@ -122,18 +122,18 @@ public class BlueScriptParser {
     }
 
     public static Node compile(String thisPackage, String source) {
-        JavaLagTester lagTester = new JavaLagTester();
-        lagTester.start("tokenization");
+//        JavaLagTester lagTester = new JavaLagTester();
+//        lagTester.start("tokenization");
         BlueScriptParser parser = new BlueScriptParser(thisPackage, source);
-        lagTester.stop();
-
-        lagTester.start("convert to nodes");
+//        lagTester.stop();
+//
+//        lagTester.start("convert to nodes");
         List<Node> statements = new ArrayList<>();
 
         while (!parser.atEnd()) {
             statements.add(parser.statement());
         }
-        lagTester.stop();
+//        lagTester.stop();
 
         printNodes(statements, parser.shouldPrintNodes, 0);
 

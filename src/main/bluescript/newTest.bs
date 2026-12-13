@@ -1,4 +1,4 @@
-import customClass.customClass;
+import customClass;
 import customClass.Idk;
 import color.color;
 

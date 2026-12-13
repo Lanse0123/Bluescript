@@ -2,12 +2,12 @@ package lanse.bluescript.editor;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.string.BlueStringClass;
+import lanse.bluescript.types.gametypes.textures.TextureKeyClass;
 
 public class BlueBridgeConverter {
 
     public static void main(String[] args){
-        BlueStringClass clazz = new BlueStringClass();
+        TextureKeyClass clazz = new TextureKeyClass();
         String className = clazz.getName();
 
         System.out.println("privileged class " + className + " {\n");

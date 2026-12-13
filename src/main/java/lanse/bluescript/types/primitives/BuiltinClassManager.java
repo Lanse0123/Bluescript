@@ -47,7 +47,7 @@ public final class BuiltinClassManager {
         registerClasses(boolClass, stringClass, f32Class, f64Class, i32Class, i64Class, u8Class,
                 new U32Class(), new U64Class(), new SignalClass(), bigIntClass, bigDubClass, blueListClass,
                 blueMapClass, blueMapPoolClass, new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
-                new TextureKeyClass(new ClassManager.BuiltinClassGetter()), new BlueStackClass()
+                new TextureKeyClass(), new BlueStackClass()
         );
     }
 

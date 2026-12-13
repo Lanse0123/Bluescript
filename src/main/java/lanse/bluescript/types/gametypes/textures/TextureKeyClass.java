@@ -2,11 +2,8 @@ package lanse.bluescript.types.gametypes.textures;
 
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
-import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.ClassManager;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -23,11 +20,8 @@ import java.util.logging.Logger;
  * This class stores most textures in a map that can be efficiently searched. If a texture is missing, it automatically
  * sets it to the missing texture. **/
 public class TextureKeyClass extends BlueClass {
-    public TextureKeyClass(ClassManager.BuiltinClassGetter classGetter) {
-        super("TextureKey", Map.of(), Map.of(
-                new BluescriptFunction.FunctionKey("getCopyOfTexture", List.of(classGetter.getStringClass())),
-                (AnyFunction.StaticOneArgOneReturn) TextureKeyClass::getCopyOfTexture
-        ));
+    public TextureKeyClass() {
+        super("TextureKey", TextureKey.class);
     }
 
     @Override

@@ -1,5 +1,3 @@
-print_tokens;
-
 signal x = 1;
 signal y = 2;
 

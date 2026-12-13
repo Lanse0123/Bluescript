@@ -1,6 +1,10 @@
 
-package lanse.bluescript.types;
+package lanse.bluescript.types.bridge;
 
+import lanse.bluescript.types.AnyFunction;
+import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.BluescriptFunction;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 import java.io.BufferedReader;

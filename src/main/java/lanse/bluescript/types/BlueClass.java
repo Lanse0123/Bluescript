@@ -1,6 +1,7 @@
 package lanse.bluescript.types;
 
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import lanse.bluescript.types.bridge.GenericBlueClassBridge;
 
 import java.util.HashMap;
 import java.util.List;

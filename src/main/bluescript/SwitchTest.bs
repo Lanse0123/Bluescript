@@ -1,7 +1,7 @@
 switch (maybe) {
     case true: print("true");
     case false -> print("false");
-    default -> {{{{print("what'');}}}}
+    default -> {{{{{{print("what'');}}}}}}
 }
 
 print_nodes;

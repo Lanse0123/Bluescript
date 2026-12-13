@@ -1,8 +1,8 @@
 import customClass;
-import customClass.Idk;
 import color.color;
 
-//class customClass {}
+//This has right of way in naming conflicts
+class customClass {} 
 
 print("hello world");
 customClass x = new customClass("name", 42);
@@ -12,4 +12,8 @@ print(x);
 color test = new color.rgb(0B, 127B, 127B);
 print(test);
 
-var e = new Idk.B("test");
+print('hi');
+print("hi");
+print(""hi'''');
+print("''"'hi''''');
+print(''''''''''''hi'''''''''''');

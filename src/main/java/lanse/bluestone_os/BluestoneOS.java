@@ -38,6 +38,8 @@ public class BluestoneOS {
         });
     }
 
+    //Yes I know its annoying this doesn't actually stop the Java, but it's not supposed to. If you are running this from
+    //Bonk Universe, then when you shut down, it brings you back to game.
     public static void shutdown() {
         Settings.saveSettings();
         BlueDesktop.saveDesktop();

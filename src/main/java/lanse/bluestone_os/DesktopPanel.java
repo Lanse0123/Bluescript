@@ -1,9 +1,6 @@
 package lanse.bluestone_os;
 
-import lanse.bluestone_os.components.BottomBar;
-import lanse.bluestone_os.components.DesktopComponent;
-import lanse.bluestone_os.components.InteractableComponent;
-import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.components.*;
 import lanse.bluestone_os.utils.FPSCounter;
 
 import javax.swing.*;
@@ -40,6 +37,14 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         setFocusable(true);
         requestFocus();
         requestFocusInWindow();
+    }
+
+    public void addComponent(InteractableComponent component){
+        components.add(component);
+    }
+
+    public void removeComponent(InteractableComponent component){
+        components.remove(component);
     }
 
     @Override
@@ -83,7 +88,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         boolean leftOrRightClick = e.getButton() == MouseEvent.BUTTON1;
 
         if (bottomBar.overlapsPoint(y, getHeight())){
-            bottomBar.onClick(x, y);
+            bottomBar.onClick(x, y, this);
             return;
         }
 
@@ -104,13 +109,30 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         clickCount = 0;
         List<InteractableComponent> componentWindowList = new ArrayList<>();
         List<InteractableComponent> componentAppList = new ArrayList<>();
+        List<InteractableComponent> componentPopupList = new ArrayList<>();
 
         for (InteractableComponent component : components){
             if (component instanceof WindowComponent){
                 componentWindowList.add(component);
-            } else {
+            } else if (component instanceof DesktopComponent) {
                 componentAppList.add(component);
+            } else if (component instanceof PopupComponent){
+                componentPopupList.add(component);
             }
+        }
+
+        for (InteractableComponent component : componentPopupList){
+            if (component.overlapsPoint(x, y)){
+                clickCount++;
+                component.onClick(leftOrRightClick, clickCount);
+                mostRecentlyInteractedComponent = null;
+                components.remove(component);
+                return;
+            }
+        }
+
+        for (InteractableComponent component : componentPopupList){
+            components.remove(component);
         }
 
         for (InteractableComponent component : componentWindowList){
@@ -159,7 +181,11 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     @Override
     public void mouseMoved(MouseEvent e) {
-
+        for (InteractableComponent component : components) {
+            if (component instanceof PopupComponent popup) {
+                popup.onMouseMove(e.getX(), e.getY());
+            }
+        }
     }
 
     @Override

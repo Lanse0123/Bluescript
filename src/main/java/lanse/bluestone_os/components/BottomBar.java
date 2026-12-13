@@ -1,6 +1,10 @@
 
 package lanse.bluestone_os.components;
 
+import lanse.bluestone_os.DesktopPanel;
+
+import java.util.List;
+import javax.swing.*;
 import java.awt.*;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -63,13 +67,12 @@ public class BottomBar {
         g.dispose();
     }
 
-    public void onClick(int x, int y) {
+    public void onClick(int x, int y, DesktopPanel parent) {
         int barY = lastScreenHeight - HEIGHT;
 
         // Check if the menu button was clicked
         if (x >= 6 && x <= 6 + MENU_BUTTON_WIDTH && y >= barY && y <= lastScreenHeight) {
-            //TODO - open built in popup thing (NOT A NEW JFRAME) that gives you options like quit
-            System.out.println("BluestoneOS menu clicked!");
+            parent.addComponent(new MainMenuPopupComponent(300, 300, x, y, parent));
         }
     }
 

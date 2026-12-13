@@ -6,6 +6,8 @@ import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.ClassManager;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.numbers.*;
+import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -33,6 +35,12 @@ public class BlueScriptMathEvaluator {
 
             if (operator.equals("!=")) {
                 return builtinCreator.builtinBool(!Objects.equals(left, right));
+            }
+
+            if (operator.equals("+")){
+                if (left instanceof BlueString || right instanceof BlueString){
+                    return new BlueString(new BlueStringClass(), left + String.valueOf(right));
+                }
             }
 
             throw error("Expected numbers for " + operator);

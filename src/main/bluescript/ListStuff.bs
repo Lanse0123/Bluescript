@@ -1,0 +1,7 @@
+list object = [1, 2, 3, 4, 5];
+
+print("hello" + object[3]);
+
+object[4] = 9;
+
+print(object);

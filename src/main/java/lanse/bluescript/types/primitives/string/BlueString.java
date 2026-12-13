@@ -6,6 +6,9 @@ import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.numbers.U32;
 
+import javax.annotation.processing.Generated;
+
+@Generated("Functions called from BlueScript Standard Library")
 public class BlueString extends BlueObject {
     private final String text;
 

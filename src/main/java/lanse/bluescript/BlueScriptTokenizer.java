@@ -3,10 +3,7 @@ package lanse.bluescript;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.UnsortedKeywords;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicReference;
@@ -334,6 +331,7 @@ public class BlueScriptTokenizer {
             resolutions.put(path.substring(path.lastIndexOf('.') + 1), path);
         }
         parser.simpleNameResolution = Map.copyOf(resolutions);
+        parser.resolvedNames = new HashSet<>(resolutions.values());
 
         if (printTokens) {
             for (BlueScriptParser.Token token : filteredTokens) {

@@ -18,22 +18,30 @@ public abstract class BlueClass {
         this.className = className;
         this.parent = null;
 
-        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.staticMethods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        String simpleClassName = getSimpleName();
+
+        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.staticMethods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> staticMethods) {
         this.className = className;
         this.parent = null;
 
-        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.staticMethods = staticMethods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(className)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        String simpleClassName = getSimpleName();
+
+        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.staticMethods = staticMethods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public String getName() {
         return className;
+    }
+
+    public String getSimpleName() {
+        return className.substring(className.lastIndexOf('.') + 1);
     }
 
     public abstract BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException;

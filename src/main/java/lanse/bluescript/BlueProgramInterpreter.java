@@ -96,7 +96,7 @@ public class BlueProgramInterpreter {
         for (Path packagePath : packageRoots) {
             if (Files.exists(withPackageRoot(program, packagePath))) {
                 BlueScriptParser.Node root = BlueScriptParser.compileFile(program, withPackageRoot(program, packagePath));
-                handleScriptLoad(root);
+                handleScriptLoad(root, program);
                 packagesBeingLoaded.remove(program);
                 return new BlueScriptInterpreter(this, root);
             }
@@ -105,25 +105,25 @@ public class BlueProgramInterpreter {
         return null;
     }
 
-    private void handleScriptLoad(BlueScriptParser.Node root) {
+    private void handleScriptLoad(BlueScriptParser.Node root, String program) {
         for (BlueScriptParser.Node node : root.dfs()) {
             if (node.type() == BytescriptTypes.CLASS) {
-                handleClassLoad(node);
+                handleClassLoad(node, program);
             }
             if (node.type() == BytescriptTypes.ENUM) {
-                handleEnumLoad(node);
+                handleEnumLoad(node, program);
             }
         }
     }
 
-    private void handleClassLoad(BlueScriptParser.Node node) {
+    private void handleClassLoad(BlueScriptParser.Node node, String program) {
         EnumSet<BluescriptClass.ClassModifiers> modifiers = EnumSet.noneOf(BluescriptClass.ClassModifiers.class);
         String[] description = node.value().split(" ");
         for (int i = 0; i < description.length - 1; i++) {
             modifiers.add(BluescriptClass.ClassModifiers.valueOf(description[i].toUpperCase(Locale.ROOT)));
         }
 
-        String name = description[description.length - 1];
+        String name = program + "." + description[description.length - 1];
         List<BlueScriptParser.Node> methodDeclarations = new ArrayList<>();
         for (BlueScriptParser.Node child : node.children().getFirst().children()) {
             if (child.type() == BytescriptTypes.FUNCTION) {
@@ -134,7 +134,7 @@ public class BlueProgramInterpreter {
         classManager.addClass(name, new BluescriptClass(name, modifiers, Map.of(), methods));
     }
 
-    private void handleEnumLoad(BlueScriptParser.Node node) {
+    private void handleEnumLoad(BlueScriptParser.Node node, String program) {
         //TODO: what modifiers can we even put on an enum?
         EnumSet<BluescriptClass.ClassModifiers> modifiers = EnumSet.noneOf(BluescriptClass.ClassModifiers.class);
         String[] description = node.value().split(" ");
@@ -142,7 +142,7 @@ public class BlueProgramInterpreter {
             modifiers.add(BluescriptClass.ClassModifiers.valueOf(description[i].toUpperCase(Locale.ROOT)));
         }
 
-        String name = description[description.length - 1];
+        String name = program + "." + description[description.length - 1];
         List<BlueScriptParser.Node> methodDeclarations = new ArrayList<>();
         Map<String, List<BlueScriptInterpreter.ParameterData>> variantMap = new HashMap<>();
         for (BlueScriptParser.Node child : node.children().getFirst().children()) {

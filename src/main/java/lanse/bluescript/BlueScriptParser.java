@@ -99,6 +99,7 @@ public class BlueScriptParser {
 
     private final List<Token> tokens;
     public Map<String, String> simpleNameResolution;
+    public Set<String> resolvedNames;
 
     private int pos = 0;
 
@@ -430,7 +431,7 @@ public class BlueScriptParser {
         }
 
         String next = peek().text();
-        if (simpleNameResolution.containsKey(next)){
+        if (resolvedNames.contains(next)){
             Node classNode = doAmbiguousMagicClazzHellOfDoom(next, line, constant, solitary, access);
             if (classNode != null){
                 return classNode;

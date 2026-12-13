@@ -4,9 +4,7 @@ import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.numbers.U32Class;
-import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.util.List;
 import java.util.Map;

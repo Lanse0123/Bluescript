@@ -2,12 +2,12 @@ package lanse.bluescript.editor;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.stack.BlueStackClass;
+import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 public class BlueBridgeConverter {
 
     public static void main(String[] args){
-        BlueStackClass clazz = new BlueStackClass();
+        BlueStringClass clazz = new BlueStringClass();
         String className = clazz.getName();
 
         System.out.println("privileged class " + className + " {\n");

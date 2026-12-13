@@ -2,6 +2,7 @@ package lanse.bluescript.types;
 
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -10,9 +11,20 @@ public abstract class BlueClass {
     private final String className;
     private final BlueClass parent;
 
-    private final Map<BluescriptFunction.FunctionKey, AnyFunction> methods;
-    private final Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods;
-    private final Map<BluescriptFunction.FunctionKey, AnyFunction> constructors;
+    protected Map<BluescriptFunction.FunctionKey, AnyFunction> methods;
+    protected Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods;
+    protected Map<BluescriptFunction.FunctionKey, AnyFunction> constructors;
+
+    public BlueClass(String className, Class<? extends BlueObject> objectClass){
+        this.className = className;
+        this.parent = null;
+
+        this.methods = new HashMap<>();
+        this.staticMethods = new HashMap<>();
+        this.constructors = new HashMap<>();
+
+        GenericBlueClassBridge.linkStandardLibraryBlueScriptFileStuff(className, this, objectClass);
+    }
 
     public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods) {
         this.className = className;

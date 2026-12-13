@@ -4,11 +4,6 @@ import lanse.bluescript.editor.BlueScriptException;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.keywordlike.UnsortedKeywords;
-import lanse.bluescript.types.primitives.lagtester.JavaLagTester;
-import lanse.bluescript.types.primitives.lagtester.LagTester;
-import lanse.bluescript.types.primitives.lagtester.LagTesterClass;
-import lanse.bluescript.types.primitives.string.BlueString;
-import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 import java.nio.file.Path;
 import java.util.*;

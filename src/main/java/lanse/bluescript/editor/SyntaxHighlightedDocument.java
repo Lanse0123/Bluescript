@@ -5,7 +5,6 @@ import lanse.bluescript.BlueScriptTokenizer;
 import lanse.bluescript.Main;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 
-import javax.swing.*;
 import javax.swing.event.UndoableEditEvent;
 import javax.swing.text.*;
 import javax.swing.undo.CompoundEdit;

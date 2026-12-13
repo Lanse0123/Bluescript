@@ -174,7 +174,7 @@ public class BlueScriptEditor {
         center.setOpaque(false);
 
         //TODO - shouldn't be text
-        JButton run = createButton("▶ Run");
+        JButton run = createButton("▶");
         run.setBackground(new Color(45, 125, 65));
         run.setForeground(Color.WHITE);
         run.setFont(run.getFont().deriveFont(Font.BOLD));
@@ -184,7 +184,7 @@ public class BlueScriptEditor {
         center.add(run);
 
         //TODO - also shouldn't be text
-        JButton stop = createButton("■ STOP");
+        JButton stop = createButton("■");
         stop.setBackground(new Color(189, 42, 42));
         stop.setForeground(Color.WHITE);
         stop.setFont(stop.getFont().deriveFont(Font.BOLD));

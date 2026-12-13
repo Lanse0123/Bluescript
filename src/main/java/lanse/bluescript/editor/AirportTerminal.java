@@ -17,7 +17,7 @@ public class AirportTerminal {
 
     //TODO - it isnt perfect, if you enter extra stuff into the terminal, it will use that in future runs. This can be fixed...
 
-    public static boolean shouldReplaceTerminalOrUseJavaTerminal = true;
+    public static boolean shouldReplaceTerminalOrUseJavaTerminal = false;
 
     protected JTextArea terminalOutput;
     protected JPanel terminalPanel;

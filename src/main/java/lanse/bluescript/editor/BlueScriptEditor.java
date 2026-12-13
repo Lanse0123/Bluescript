@@ -173,7 +173,7 @@ public class BlueScriptEditor {
         JPanel center = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         center.setOpaque(false);
 
-        //TODO - shouldnt be text
+        //TODO - shouldn't be text
         JButton run = createButton("▶ Run");
         run.setBackground(new Color(45, 125, 65));
         run.setForeground(Color.WHITE);
@@ -182,6 +182,16 @@ public class BlueScriptEditor {
         run.addActionListener(_ -> runCurrentFile());
 
         center.add(run);
+
+        //TODO - also shouldn't be text
+        JButton stop = createButton("■ STOP");
+        stop.setBackground(new Color(189, 42, 42));
+        stop.setForeground(Color.WHITE);
+        stop.setFont(stop.getFont().deriveFont(Font.BOLD));
+
+        stop.addActionListener(_ -> stopCurrentFile());
+
+        center.add(stop);
 
         fileLabel = new JLabel("No file open");
         fileLabel.setForeground(TEXT);
@@ -779,5 +789,10 @@ public class BlueScriptEditor {
         }
 
         return null;
+    }
+
+    public void stopCurrentFile(){
+        //TODO - stop current file
+        terminal.programRunning = false;
     }
 }

@@ -9,10 +9,10 @@ import java.util.List;
  * Note from Lanse: WTF??? Also since when was Java like COBOL with dash case?
  * Note 2 from Lanse: I am sorry to anyone reading this...
  * Note 3 from Lanse: This used to be hell, but now it is normal scary reflection. **/
-public interface AnyFunction {
+public sealed interface AnyFunction permits AnyFunction.Privileged, BluescriptFunction.FunctionDefinition {
 
     @FunctionalInterface
-    interface Privileged extends AnyFunction {
+    non-sealed interface Privileged extends AnyFunction {
         BlueObject execute(BlueObject hostObject, BlueObject... args);
     }
 
@@ -46,13 +46,5 @@ public interface AnyFunction {
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException("Failed to execute privileged function: " + method.getName(), e);
         }
-    }
-
-    static BlueObject executePrivileged(AnyFunction function, BlueObject hostObject, List<BlueObject> args) {
-        if (!(function instanceof AnyFunction.Privileged privileged)) {
-            throw new IllegalArgumentException("Expected a privileged function!");
-        }
-
-        return privileged.execute(hostObject, args.toArray(new BlueObject[0]));
     }
 }

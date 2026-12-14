@@ -54,9 +54,16 @@ public class GenericBlueClassBridge {
                 String argumentTypesString = matcher.group(3);
                 String returnTypeName = matcher.group(4);
 
+                //TODO: get actual java classes so we can just call .getMethod() below
                 List<BlueClass> argumentTypes = resolveArgumentTypes(argumentTypesString);
 
-                Method javaMethod = Arrays.stream(blueObjectClazz.getMethods()).filter(method -> method.getName().equals(functionName)).filter(method -> method.getParameterCount() == argumentTypes.size()).findFirst().orElseThrow(() -> new NoSuchMethodException(functionName));
+                Method javaMethod;
+                if (isStatic) {
+                    javaMethod = Arrays.stream(blueClazz.getClass().getMethods()).filter(method -> method.getName().equals(functionName)).filter(method -> method.getParameterCount() == argumentTypes.size()).findFirst().orElseThrow(() -> new NoSuchMethodException(functionName));
+                }
+                else {
+                    javaMethod = Arrays.stream(blueObjectClazz.getMethods()).filter(method -> method.getName().equals(functionName)).filter(method -> method.getParameterCount() == argumentTypes.size()).findFirst().orElseThrow(() -> new NoSuchMethodException(functionName));
+                }
 
                 BluescriptFunction.FunctionKey key = new BluescriptFunction.FunctionKey(isStatic, functionName, argumentTypes, resolveReturnType(returnTypeName));
 

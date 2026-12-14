@@ -45,11 +45,14 @@ public final class BuiltinClassManager {
     private static final BlueThreadClass blueThreadClass = new BlueThreadClass();
 
     static {
+        //Level 0 classes: no dependencies
         registerClasses(boolClass, stringClass, f32Class, f64Class, i32Class, i64Class, u8Class,
                 new U32Class(), new U64Class(), new SignalClass(), bigIntClass, bigDubClass, blueListClass,
-                blueMapClass, blueMapPoolClass, new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
-                new TextureKeyClass(), new BlueStackClass(), new WindowClass()
+                blueMapClass, blueMapPoolClass, new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass)
         );
+        //Level 1 classes: can only depend on level 0 classes
+        registerClasses(new TextureKeyClass(), new BlueStackClass(), new WindowClass());
+        //TODO: how to have self-referential privileged classes?
     }
 
     private static void registerClasses(BlueClass... blueClasses) {

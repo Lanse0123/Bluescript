@@ -29,7 +29,7 @@ public class BluescriptClass extends BlueClass {
             throw BlueScriptInterpreter.error("Not allowed to instantiate abstract class " + getName());
         }
         BluescriptFunction.FunctionDefinition constructorDefinition = (BluescriptFunction.FunctionDefinition) BlueScriptInterpreter.getFunctionDefinition(arguments, getSimpleName(), getConstructors());
-        Map<String, VariableCollection.VariableData> resolvedFunctionParameters = BlueScriptInterpreter.createResolvedFunctionParameters(arguments, constructorDefinition);
+        Map<String, VariableCollection.VariableData> resolvedFunctionParameters = constructorDefinition.createResolvedFunctionParameters(arguments);
         return newInstance(resolvedFunctionParameters);
     }
 

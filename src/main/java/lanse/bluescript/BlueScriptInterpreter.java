@@ -34,7 +34,7 @@ public class BlueScriptInterpreter {
     }
 
     public record ParameterData(String name, BlueClass expectedType, boolean isFinal) {
-        private VariableCollection.VariableData resolve(BlueObject value) throws UnlocatedBlueScriptException {
+        public VariableCollection.VariableData resolve(BlueObject value) throws UnlocatedBlueScriptException {
             return new VariableCollection.VariableData(expectedType, value, isFinal);
         }
     }
@@ -580,16 +580,16 @@ public class BlueScriptInterpreter {
                             throw error("Unknown function, got a " + function.type(), node);
                         }
 
-                        if (definition instanceof BluescriptFunction.FunctionDefinition functionDefinition) {
-                            Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, functionDefinition);
-                            execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
-                            BlueObject returnValue = lastReturnValue;
-                            lastReturnValue = null;
-                            yield returnValue;
-                        }
+                        yield switch (definition) {
+                            case AnyFunction.Privileged privileged ->
+                                    privileged.execute(hostObject, functionArguments.toArray(BlueObject[]::new));
 
-                        lastReturnValue = null;
-                        yield AnyFunction.executePrivileged(definition, hostObject, functionArguments);
+                            case BluescriptFunction.FunctionDefinition functionDefinition -> {
+                                Map<String, VariableCollection.VariableData> resolvedFunctionParameters = functionDefinition.createResolvedFunctionParameters(functionArguments);
+                                execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
+                                yield getAndClearReturnValue();
+                            }
+                        };
 
                     } catch (UnlocatedBlueScriptException e) {
                         throw locateError(e, node);
@@ -629,6 +629,12 @@ public class BlueScriptInterpreter {
         };
     }
 
+    private BlueObject getAndClearReturnValue() {
+        BlueObject returnValue = lastReturnValue;
+        lastReturnValue = null;
+        return returnValue;
+    }
+
     @NotNull
     public static AnyFunction getFunctionDefinition(List<BlueObject> functionArguments, String funValue, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> potentialFunctions) throws UnlocatedBlueScriptException {
         List<BlueClass> argumentTypes = functionArguments.stream().map(BlueObject::getClazz).toList();
@@ -637,15 +643,6 @@ public class BlueScriptInterpreter {
             throw error("Unable to find function " + funValue + " for arguments " + functionArguments + " (types=" + argumentTypes + ")");
         }
         return definition;
-    }
-
-    @NotNull
-    public static Map<String, VariableCollection.VariableData> createResolvedFunctionParameters(List<BlueObject> functionArguments, BluescriptFunction.FunctionDefinition definition) throws UnlocatedBlueScriptException {
-        Map<String, VariableCollection.VariableData> resolvedFunctionParameters = new HashMap<>(functionArguments.size());
-        for (int i = 0; i < functionArguments.size(); i++) {
-            resolvedFunctionParameters.put(definition.parameters().get(i).name, definition.parameters().get(i).resolve(functionArguments.get(i)));
-        }
-        return resolvedFunctionParameters;
     }
 
     private BlueObject assignTo(BlueScriptParser.Node node, BlueObject value, VariableCollection arguments) {

@@ -3,7 +3,9 @@ package lanse.bluescript.types;
 import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
+import lanse.bluescript.VariableCollection;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -37,7 +39,16 @@ public class BluescriptFunction {
         }
     }
 
-    public record FunctionDefinition(List<BlueScriptInterpreter.ParameterData> parameters, BlueScriptParser.Node body) implements AnyFunction {}
+    public record FunctionDefinition(List<BlueScriptInterpreter.ParameterData> parameters, BlueScriptParser.Node body) implements AnyFunction {
+        @NotNull
+        public Map<String, VariableCollection.VariableData> createResolvedFunctionParameters(List<BlueObject> functionArguments) throws UnlocatedBlueScriptException {
+            Map<String, VariableCollection.VariableData> resolvedFunctionParameters = new HashMap<>(functionArguments.size());
+            for (int i = 0; i < functionArguments.size(); i++) {
+                resolvedFunctionParameters.put(parameters().get(i).name(), parameters().get(i).resolve(functionArguments.get(i)));
+            }
+            return resolvedFunctionParameters;
+        }
+    }
 
     public static class FunctionMap {
         private final Map<FunctionKey, FunctionDefinition> map;

@@ -1,13 +1,15 @@
 package lanse.bluestone_os.components;
 
+import lanse.bluestone_os.DesktopPanel;
+
 import java.awt.*;
 
 public class WindowComponent extends InteractableComponent {
 
     protected boolean isFullScreen = false;
 
-    public WindowComponent(int width, int height, int centerX, int centerY, String name) {
-        super(width, height, centerX, centerY, name);
+    public WindowComponent(int width, int height, int centerX, int centerY, String name, DesktopPanel parent) {
+        super(width, height, centerX, centerY, name, parent);
     }
 
     @Override

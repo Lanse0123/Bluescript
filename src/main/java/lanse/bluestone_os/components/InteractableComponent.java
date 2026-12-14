@@ -1,5 +1,7 @@
 package lanse.bluestone_os.components;
 
+import lanse.bluestone_os.DesktopPanel;
+
 import java.awt.*;
 
 public abstract class InteractableComponent {
@@ -16,13 +18,15 @@ public abstract class InteractableComponent {
     protected int dragOffsetX;
     protected int dragOffsetY;
     protected boolean isDraggable = true;
+    protected final DesktopPanel parent;
 
-    public InteractableComponent(int width, int height, int x, int y, String name){
+    public InteractableComponent(int width, int height, int x, int y, String name, DesktopPanel parent){
         this.name = name;
         this.width = width;
         this.height = height;
         this.x = x;
         this.y = y;
+        this.parent = parent;
     }
 
     public abstract void onClick(boolean leftOrRightClick, int count);
@@ -40,6 +44,10 @@ public abstract class InteractableComponent {
 
     public void stopDragging() {
         isDragging = false;
+
+        if (this instanceof DesktopComponent){
+            //TODO - if it overlaps with the trash component, move it to the trash
+        }
     }
 
     public void onDrag(int mouseX, int mouseY) {

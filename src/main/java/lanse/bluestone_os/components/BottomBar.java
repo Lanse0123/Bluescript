@@ -3,8 +3,6 @@ package lanse.bluestone_os.components;
 
 import lanse.bluestone_os.DesktopPanel;
 
-import java.util.List;
-import javax.swing.*;
 import java.awt.*;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -72,7 +70,9 @@ public class BottomBar {
 
         // Check if the menu button was clicked
         if (x >= 6 && x <= 6 + MENU_BUTTON_WIDTH && y >= barY && y <= lastScreenHeight) {
-            parent.addComponent(new MainMenuPopupComponent(300, 300, x, y, parent));
+            if (parent.doesntHaveMainMenuPopupAlready()) {
+                parent.addComponent(new MainMenuPopupComponent(300, 300, x, y, parent));
+            }
         }
     }
 

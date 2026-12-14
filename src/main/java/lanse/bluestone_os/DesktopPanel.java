@@ -229,4 +229,14 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     public void mouseWheelMoved(MouseWheelEvent e) {
 
     }
+
+    public boolean doesntHaveMainMenuPopupAlready() {
+        for (InteractableComponent component : components){
+            if (component instanceof MainMenuPopupComponent){
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

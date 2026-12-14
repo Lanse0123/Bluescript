@@ -1,6 +1,8 @@
 
 package lanse.bluestone_os.components;
 
+import lanse.bluestone_os.DesktopPanel;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -21,8 +23,8 @@ public abstract class PopupComponent extends InteractableComponent {
     private int cachedFrameWidth = -1;
     private int cachedFrameHeight = -1;
 
-    public PopupComponent(int width, int height, int centerX, int centerY, String name, JPanel parent, List<PopupOption> optionList) {
-        super(width, height, centerX, centerY, name);
+    public PopupComponent(int width, int height, int centerX, int centerY, String name, DesktopPanel parent, List<PopupOption> optionList) {
+        super(width, height, centerX, centerY, name, parent);
         this.optionList = optionList;
         this.isDraggable = false;
 

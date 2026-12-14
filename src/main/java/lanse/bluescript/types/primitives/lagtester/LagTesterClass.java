@@ -11,15 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 public class LagTesterClass extends BlueClass {
-    //    public LagTesterClass() {
-//        super("lagtest", Map.of(
-//                new BluescriptFunction.FunctionKey("finish", List.of()),
-//                (AnyFunction.NoArgsPrivilegedFunction) lagTester -> ((LagTester) lagTester).stop()
-//        ));
-//    }
     public LagTesterClass() {
         super("lagtest", Map.of(
-                new BluescriptFunction.FunctionKey("finish", List.of()), (AnyFunction.Instance0) lagTester -> {
+                new BluescriptFunction.FunctionKey("finish", List.of()), (AnyFunction.Privileged) (lagTester, _) -> {
                     ((LagTester) lagTester).stop();
                     return null;
                 }

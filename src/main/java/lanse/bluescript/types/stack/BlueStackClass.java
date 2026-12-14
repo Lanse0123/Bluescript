@@ -16,10 +16,11 @@ public class BlueStackClass extends BlueClass{
         getMethods().put(
                 //TODO - is this the good way how to return a U32 class?
                 new BluescriptFunction.FunctionKey(false, "size", List.of(), new U32Class()),
-                (AnyFunction.Instance0) blueStack -> ((BlueStack) blueStack).size()
+                (AnyFunction.Privileged) (blueStack, _) -> ((BlueStack) blueStack).size()
         );
         getMethods().put(new BluescriptFunction.FunctionKey(false, "clear", List.of(), null),
-                (AnyFunction.Instance0) blueStack -> {((BlueStack) blueStack).clear();
+                (AnyFunction.Privileged) (blueStack, _) -> {
+                    ((BlueStack) blueStack).clear();
                     return null;
                 }
         );

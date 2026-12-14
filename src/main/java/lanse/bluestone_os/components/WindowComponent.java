@@ -16,11 +16,6 @@ public class WindowComponent extends InteractableComponent {
     }
 
     @Override
-    public void onDrag(int mouseX, int mouseY) {
-
-    }
-
-    @Override
     public void draw(Graphics2D g2d, int screenWidth, int screenHeight) {
         if (!isFullScreen){
             //TODO - draw window top

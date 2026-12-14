@@ -24,6 +24,7 @@ public abstract class PopupComponent extends InteractableComponent {
     public PopupComponent(int width, int height, int centerX, int centerY, String name, JPanel parent, List<PopupOption> optionList) {
         super(width, height, centerX, centerY, name);
         this.optionList = optionList;
+        this.isDraggable = false;
 
         this.height = optionList.size() * OPTION_HEIGHT + PADDING * 2;
         x = Math.clamp(x, 0, Math.max(0, parent.getWidth() - width));
@@ -125,6 +126,4 @@ public abstract class PopupComponent extends InteractableComponent {
         g2d.drawLine(width - inset, height - inset - corner, width - inset, height - inset);
         g2d.dispose();
     }
-
-    @Override public void onDrag(int mouseX, int mouseY) {}
 }

@@ -19,6 +19,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     private InteractableComponent mostRecentlyInteractedComponent = null;
     public int clickCount = 0;
     private final BottomBar bottomBar = new BottomBar();
+    private InteractableComponent draggingComponent = null;
 
     public DesktopPanel() {
         backgroundImage = BlueDesktop.getDesktopBackgroundImage();
@@ -160,12 +161,37 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     @Override
     public void mousePressed(MouseEvent e) {
+        if (e.getButton() != MouseEvent.BUTTON1) {
+            return;
+        }
 
+        int x = e.getX();
+        int y = e.getY();
+
+        if (bottomBar.overlapsPoint(y, getHeight())) {
+            return;
+        }
+
+        for (int i = components.size() - 1; i >= 0; i--) {
+            InteractableComponent component = components.get(i);
+
+            if (!component.isDraggable()) continue;
+
+            if (component.overlapsPoint(x, y)) {
+                draggingComponent = component;
+                //TODO - this code DOES RUN
+                draggingComponent.startDragging(x, y);
+                return;
+            }
+        }
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
-
+        if (draggingComponent != null) {
+            draggingComponent.stopDragging();
+            draggingComponent = null;
+        }
     }
 
     @Override
@@ -180,7 +206,14 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     @Override
     public void mouseDragged(MouseEvent e) {
+        if (draggingComponent == null) {
+            return;
+        }
 
+        draggingComponent.onDrag(e.getX(), e.getY());
+        draggingComponent.x = Math.clamp(draggingComponent.x, 0, Math.max(0, getWidth() - draggingComponent.width));
+        draggingComponent.y = Math.clamp(draggingComponent.y, 0, Math.max(0, getHeight() - draggingComponent.height));
+        repaint();
     }
 
     @Override

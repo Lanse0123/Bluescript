@@ -55,11 +55,6 @@ public class DesktopComponent extends InteractableComponent {
     }
 
     @Override
-    public void onDrag(int mouseX, int mouseY) {
-        //TODO - drag it to mouse position
-    }
-
-    @Override
     public void draw(Graphics2D g2d, int screenWidth, int screenHeight) {
 
         if (isHighlighted) {

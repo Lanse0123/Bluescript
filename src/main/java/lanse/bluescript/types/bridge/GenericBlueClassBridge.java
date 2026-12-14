@@ -11,6 +11,7 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -22,7 +23,7 @@ public class GenericBlueClassBridge {
     private static final String BASE_LIB_PATH = "/bluelib/";
 
     private static final Pattern FUNCTION_PATTERN = Pattern.compile(
-            "privileged\\s+(solitary\\s+)?function\\s+(\\w+)\\s*\\(\\s*\\)\\s*(?:returns\\s+(\\w+)\\s*)?;"
+            "privileged\\s+(solitary\\s+)?function\\s+(\\w+)\\s*\\(\\s*([^)]*?)\\s*\\)\\s*(?:returns\\s+(\\w+)\\s*)?;"
     );
 
     public static void linkStandardLibraryBlueScriptFileStuff(String fileName, BlueClass blueClazz, Class<? extends BlueObject> blueObjectClazz) {
@@ -50,39 +51,16 @@ public class GenericBlueClassBridge {
             while (matcher.find()) {
                 boolean isStatic = matcher.group(1) != null;
                 String functionName = matcher.group(2);
-                String returnTypeName = matcher.group(3);
+                String argumentTypesString = matcher.group(3);
+                String returnTypeName = matcher.group(4);
 
-                Method javaMethod = blueObjectClazz.getMethod(functionName);
+                List<BlueClass> argumentTypes = resolveArgumentTypes(argumentTypesString);
 
-                BluescriptFunction.FunctionKey key = new BluescriptFunction.FunctionKey(isStatic, functionName, List.of(), resolveReturnType(returnTypeName));
+                Method javaMethod = Arrays.stream(blueObjectClazz.getMethods()).filter(method -> method.getName().equals(functionName)).filter(method -> method.getParameterCount() == argumentTypes.size()).findFirst().orElseThrow(() -> new NoSuchMethodException(functionName));
 
-                AnyFunction implementation;
+                BluescriptFunction.FunctionKey key = new BluescriptFunction.FunctionKey(isStatic, functionName, argumentTypes, resolveReturnType(returnTypeName));
 
-                if (returnTypeName == null) {
-                    implementation = (AnyFunction.NoArgsPrivilegedFunction) object -> {
-                        try {
-                            javaMethod.invoke(object);
-                        } catch (Exception e) {
-                            throw new RuntimeException("Failed to execute privileged function: " + functionName, e);
-                        }
-                    };
-                } else if (isStatic) {
-                    implementation = (AnyFunction.StaticOneArgOneReturn) object -> {
-                        try {
-                            return (BlueObject) javaMethod.invoke(null, object);
-                        } catch (Exception e) {
-                            throw new RuntimeException("Failed to execute privileged function: " + functionName, e);
-                        }
-                    };
-                } else {
-                    implementation = (AnyFunction.NoArgsOneReturnPrivilegedFunction) object -> {
-                        try {
-                            return (BlueObject) javaMethod.invoke(object);
-                        } catch (Exception e) {
-                            throw new RuntimeException("Failed to execute privileged function: " + functionName, e);
-                        }
-                    };
-                }
+                AnyFunction implementation = AnyFunction.createImplementation(javaMethod, isStatic, argumentTypes.size());
 
                 if (isStatic) {
                     blueClazz.getStaticMethods().put(key, implementation);
@@ -94,6 +72,14 @@ public class GenericBlueClassBridge {
         } catch (Exception e) {
             Logger.getGlobal().log(Level.INFO, "Failed to load standard library class: " + fileName, e);
         }
+    }
+
+    private static List<BlueClass> resolveArgumentTypes(String argumentTypes) {
+        if (argumentTypes == null || argumentTypes.isBlank()) {
+            return List.of();
+        }
+
+        return Arrays.stream(argumentTypes.split(",")).map(String::trim).map(BuiltinClassManager::getClass).toList();
     }
 
     private static BlueClass resolveReturnType(String typeName) {

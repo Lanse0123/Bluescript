@@ -580,28 +580,17 @@ public class BlueScriptInterpreter {
                             throw error("Unknown function, got a " + function.type(), node);
                         }
 
-                        yield switch (definition) {
-                            case AnyFunction.NoArgsOneReturnPrivilegedFunction noArgsOneReturnPrivilegedFunction -> {
-                                lastReturnValue = null;
-                                yield noArgsOneReturnPrivilegedFunction.execute(hostObject);
-                            }
-                            case AnyFunction.StaticOneArgOneReturn staticOneArgOneReturn -> {
-                                lastReturnValue = null;
-                                yield staticOneArgOneReturn.execute(hostObject);
-                            }
-                            case AnyFunction.NoArgsPrivilegedFunction noArgsPrivilegedFunction -> {
-                                noArgsPrivilegedFunction.execute(hostObject);
-                                yield lastReturnValue = null;
-                            }
-                            case BluescriptFunction.FunctionDefinition functionDefinition -> {
-                                Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, functionDefinition);
-                                //Specifically not _arguments_ because we don't want to pass our arguments and local variables into the next function
-                                execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
-                                BlueObject returnValue = lastReturnValue;
-                                lastReturnValue = null;
-                                yield returnValue;
-                            }
-                        };
+                        if (definition instanceof BluescriptFunction.FunctionDefinition functionDefinition) {
+                            Map<String, VariableCollection.VariableData> resolvedFunctionParameters = createResolvedFunctionParameters(functionArguments, functionDefinition);
+                            execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
+                            BlueObject returnValue = lastReturnValue;
+                            lastReturnValue = null;
+                            yield returnValue;
+                        }
+
+                        lastReturnValue = null;
+                        yield AnyFunction.executePrivileged(definition, hostObject, functionArguments);
+
                     } catch (UnlocatedBlueScriptException e) {
                         throw locateError(e, node);
                     }

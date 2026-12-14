@@ -5,11 +5,10 @@ import lanse.bluescript.types.BlueObject;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 public class BigDubClass extends NumericClass {
     public BigDubClass() {
-        super("bigdub", Map.of());
+        super("bigdub", BigDub.class);
     }
 
     public BigDub builtin(BigDecimal value) {

@@ -4,11 +4,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
-import java.util.Map;
 
 public class I32Class extends NumericClass {
     public I32Class() {
-        super("i32", Map.of());
+        super("i32", I32.class);
     }
 
     @Override

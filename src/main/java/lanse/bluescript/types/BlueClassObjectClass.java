@@ -6,13 +6,12 @@ import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.util.List;
-import java.util.Map;
 
 public class BlueClassObjectClass extends BlueClass {
     private final BlueProgramInterpreter programInterpreter;
 
     public BlueClassObjectClass(BlueProgramInterpreter programInterpreter) {
-        super("class", Map.of());
+        super("class", BlueClassObject.class);
         this.programInterpreter = programInterpreter;
     }
 

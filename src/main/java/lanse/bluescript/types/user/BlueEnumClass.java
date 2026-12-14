@@ -13,7 +13,7 @@ public class BlueEnumClass extends BlueClass {
     private final Map<String, List<BlueScriptInterpreter.ParameterData>> variants;
 
     public BlueEnumClass(String className, Map<String, List<BlueScriptInterpreter.ParameterData>> variants, BluescriptFunction.FunctionMap methods) {
-        super(className, methods.map());
+        super(className, BlueEnumObject.class, methods.map());
         this.variants = variants;
     }
 

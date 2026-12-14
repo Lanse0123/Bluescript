@@ -1,29 +1,14 @@
 package lanse.bluescript.types.stack;
 
-import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.numbers.U32Class;
 
 import java.util.List;
-import java.util.Map;
 
 public class BlueStackClass extends BlueClass{
 
     public BlueStackClass() {
-        super("Stack", Map.of());
-        getMethods().put(
-                //TODO - is this the good way how to return a U32 class?
-                new BluescriptFunction.FunctionKey(false, "size", List.of(), new U32Class()),
-                (AnyFunction.Privileged) (blueStack, _) -> ((BlueStack) blueStack).size()
-        );
-        getMethods().put(new BluescriptFunction.FunctionKey(false, "clear", List.of(), null),
-                (AnyFunction.Privileged) (blueStack, _) -> {
-                    ((BlueStack) blueStack).clear();
-                    return null;
-                }
-        );
+        super("Stack", BlueStack.class);
     }
 
     @Override

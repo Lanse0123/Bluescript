@@ -8,11 +8,10 @@ import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.primitives.string.BlueStringClass;
 
 import java.util.List;
-import java.util.Map;
 
 public class BlueThreadClass extends BlueClass {
     public BlueThreadClass() {
-        super("thread", Map.of());
+        super("thread", BlueThread.class);
     }
 
     @Override

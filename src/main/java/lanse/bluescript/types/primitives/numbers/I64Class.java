@@ -4,11 +4,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
-import java.util.Map;
 
 public class I64Class extends NumericClass {
     public I64Class() {
-        super("i64", Map.of());
+        super("i64", I64.class);
     }
 
     @Override

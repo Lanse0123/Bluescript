@@ -5,11 +5,10 @@ import lanse.bluescript.types.BlueObject;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Map;
 
 public class BigIntClass extends NumericClass {
     public BigIntClass() {
-        super("bigint", Map.of());
+        super("bigint", BigInt.class);
     }
 
     public BigInt builtin(BigInteger value) {

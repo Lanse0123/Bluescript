@@ -8,7 +8,7 @@ import java.util.Map;
 
 public class BlueMapClass extends BlueClass {
     public BlueMapClass() {
-        super("hashmap", Map.of());
+        super("hashmap", BlueMap.class);
     }
 
     public BlueMap newMap(Map<BlueObject, BlueObject> map) {

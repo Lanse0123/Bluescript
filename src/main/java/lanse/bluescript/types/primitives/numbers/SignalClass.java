@@ -4,11 +4,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
-import java.util.Map;
 
 public class SignalClass extends NumericClass {
     public SignalClass() {
-        super("signal", Map.of());
+        super("signal", Signal.class);
     }
 
     @Override

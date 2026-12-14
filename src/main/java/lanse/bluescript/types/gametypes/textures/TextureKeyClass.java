@@ -4,6 +4,7 @@ import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.string.BlueString;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -58,7 +59,7 @@ public class TextureKeyClass extends BlueClass {
         }
     }
 
-    public static BlueObject getCopyOfTexture(BlueObject path) {
+    public static BlueObject getCopyOfTexture(BlueString path) {
         BufferedImage src = getTexture(path.toString());
         BufferedImage copy = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
         copy.getGraphics().drawImage(src, 0, 0, null);

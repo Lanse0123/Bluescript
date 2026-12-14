@@ -10,13 +10,12 @@ import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class BlueThreadPoolClass extends BlueClass {
     private final BlueThreadClass blueThreadClass;
 
     public BlueThreadPoolClass(BlueThreadClass blueThreadClass) {
-        super("threadpool", Map.of());
+        super("threadpool", BlueThreadPool.class);
         this.blueThreadClass = blueThreadClass;
     }
 

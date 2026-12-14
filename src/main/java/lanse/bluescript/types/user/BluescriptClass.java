@@ -19,7 +19,7 @@ public class BluescriptClass extends BlueClass {
     private final Map<String, BlueClass> fieldNamesToTypes;
 
     public BluescriptClass(String className, EnumSet<ClassModifiers> modifiers, Map<String, BlueClass> fieldNamesToTypes, BluescriptFunction.FunctionMap methods) {
-        super(className, methods.map());
+        super(className, BluescriptObject.class, methods.map());
         this.modifiers = modifiers;
         this.fieldNamesToTypes = fieldNamesToTypes;
     }

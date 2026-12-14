@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class BlueMapPoolClass extends BlueClass {
     public BlueMapPoolClass() {
-        super("hashpool", Map.of());
+        super("hashpool", BlueMapPool.class);
     }
 
     public BlueMapPool newPool(Map<BlueObject, BlueList> map) {

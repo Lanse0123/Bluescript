@@ -4,11 +4,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
-import java.util.Map;
 
 public class BoolClass extends BlueClass {
     public BoolClass() {
-        super("boolean", Map.of());
+        super("boolean", Bool.class);
     }
 
     public Bool builtin(boolean value) {

@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 public abstract class BlueClass {
     private final String className;
     private final BlueClass parent;
+    private final Class<? extends BlueObject> objectClass;
 
     protected Map<BluescriptFunction.FunctionKey, AnyFunction> methods;
     protected Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods;
@@ -19,6 +20,7 @@ public abstract class BlueClass {
     public BlueClass(String className, Class<? extends BlueObject> objectClass){
         this.className = className;
         this.parent = null;
+        this.objectClass = objectClass;
 
         this.methods = new HashMap<>();
         this.staticMethods = new HashMap<>();
@@ -27,26 +29,16 @@ public abstract class BlueClass {
         GenericBlueClassBridge.linkStandardLibraryBlueScriptFileStuff(className, this, objectClass);
     }
 
-    public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods) {
+    public BlueClass(String className, Class<? extends BlueObject> objectClass, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods) {
         this.className = className;
         this.parent = null;
+        this.objectClass = objectClass;
 
         String simpleClassName = getSimpleName();
 
         this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         this.staticMethods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-    }
-
-    public BlueClass(String className, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> staticMethods) {
-        this.className = className;
-        this.parent = null;
-
-        String simpleClassName = getSimpleName();
-
-        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.staticMethods = staticMethods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     public String getName() {
@@ -79,5 +71,9 @@ public abstract class BlueClass {
 
     public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getConstructors() {
         return constructors;
+    }
+
+    public Class<? extends BlueObject> objectClass() {
+        return objectClass;
     }
 }

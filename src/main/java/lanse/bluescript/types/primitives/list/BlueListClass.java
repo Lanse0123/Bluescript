@@ -4,11 +4,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
-import java.util.Map;
 
 public class BlueListClass extends BlueClass {
     public BlueListClass() {
-        super("list", Map.of());
+        super("list", BlueList.class);
     }
 
     @Override

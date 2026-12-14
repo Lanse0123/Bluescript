@@ -4,11 +4,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.List;
-import java.util.Map;
 
 public class U8Class extends NumericClass {
     public U8Class() {
-        super("u8", Map.of());
+        super("u8", U8.class);
     }
 
     public U8 builtin(byte value) {

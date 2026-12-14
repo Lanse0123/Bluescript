@@ -148,9 +148,10 @@ public class BlueDesktop {
             }
         }
 
-        int backgroundNumber = (int) (Math.random() * 5) + 1;
+//        int backgroundNumber = (int) (Math.random() * 5) + 1;
 
-        return TextureKey.getCopyOfTexture("images/backgrounds/" + backgroundNumber + ".png");
+//        return TextureKey.getCopyOfTexture("images/backgrounds/" + backgroundNumber + ".png");
+        return TextureKey.getCopyOfTexture("images/backgrounds/BluestoneBackground.png");
     }
 
     public static void setDesktopPath(Path newPath){

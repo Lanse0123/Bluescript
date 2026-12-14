@@ -239,4 +239,8 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
         return true;
     }
+
+    public List<InteractableComponent> getComps() {
+        return components;
+    }
 }

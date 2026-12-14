@@ -6,7 +6,7 @@ import java.awt.*;
 
 public abstract class InteractableComponent {
 
-    protected String name;
+    public String name;
     //TODO - internal name?
     public int width;
     public int height;

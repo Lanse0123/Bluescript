@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
  * This is like an app or folder on a desktop that can be opened or dragged or stuff**/
 public class DesktopComponent extends InteractableComponent {
 
-    protected boolean isFolder;
+    public boolean isFolder;
     public boolean isHighlighted = false;
     protected BufferedImage icon;
     protected Runnable action;

@@ -42,7 +42,7 @@ public class BluestoneOS {
     //Bonk Universe, then when you shut down, it brings you back to game.
     public static void shutdown() {
         Settings.saveSettings();
-        BlueDesktop.saveDesktop();
+        BlueDesktop.saveDesktop(desktop);
 
         if (frame != null) {
             frame.dispose();
@@ -52,6 +52,10 @@ public class BluestoneOS {
 
     public static JFrame getFrame() {
         return frame;
+    }
+
+    public static DesktopPanel getDesktopPanel(){
+        return desktop;
     }
 
     public static void refreshDesktop() {

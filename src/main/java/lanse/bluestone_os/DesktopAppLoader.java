@@ -5,6 +5,8 @@ import lanse.bluestone_os.components.DesktopComponent;
 public class DesktopAppLoader {
 
     public static void loadApps(DesktopPanel parent){
+        if (BlueDesktop.loadDesktopApps(parent)) return;
+
         //TODO - open trash
         parent.addComponent(new DesktopComponent("Trash", false, 50, 10, null, parent));
 

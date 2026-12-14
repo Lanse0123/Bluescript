@@ -34,6 +34,9 @@ public class DesktopAppLoader {
         //TODO - Copy Snipping tool
         parent.addComponent(new DesktopComponent("Picture Tool", false, 50, 570, null, parent));
 
+        //TODO - make games in blueScript
+        parent.addComponent(new DesktopComponent("Classic Games", true, 50, 630, null, parent));
+
         //TODO - load user apps
 
         //TODO - load all positions the apps were moved to by the user

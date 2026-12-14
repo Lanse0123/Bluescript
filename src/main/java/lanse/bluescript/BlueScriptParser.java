@@ -111,7 +111,7 @@ public class BlueScriptParser {
 
     //TODO - this shouldnt even exist, it should be auto generated from the standard library
     private static final Set<String> CLASSES = Set.of(
-            "TextureKey", "Stack"
+            "TextureKey", "Stack", "Window"
     );
 
     private BlueScriptParser(String thisPackage, String source) {

@@ -1,6 +1,8 @@
 
 package lanse.bluescript.editor;
 
+import lanse.bluescript.types.gametypes.gui.Window;
+
 import javax.swing.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -12,7 +14,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(JFrame.class);
+        convert(Window.class);
     }
 
     public static void convert(Class<?> clazz) {

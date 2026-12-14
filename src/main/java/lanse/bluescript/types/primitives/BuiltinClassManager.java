@@ -2,6 +2,7 @@
 package lanse.bluescript.types.primitives;
 
 import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.gametypes.gui.WindowClass;
 import lanse.bluescript.types.gametypes.textures.TextureKeyClass;
 import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.lagtester.LagTesterClass;
@@ -47,7 +48,7 @@ public final class BuiltinClassManager {
         registerClasses(boolClass, stringClass, f32Class, f64Class, i32Class, i64Class, u8Class,
                 new U32Class(), new U64Class(), new SignalClass(), bigIntClass, bigDubClass, blueListClass,
                 blueMapClass, blueMapPoolClass, new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass),
-                new TextureKeyClass(), new BlueStackClass()
+                new TextureKeyClass(), new BlueStackClass(), new WindowClass()
         );
     }
 

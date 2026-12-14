@@ -1,0 +1,5 @@
+privileged class Window {
+
+    privileged function setMinimumSize(i32, i32);
+
+}

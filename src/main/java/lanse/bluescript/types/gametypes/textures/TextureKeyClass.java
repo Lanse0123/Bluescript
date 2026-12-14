@@ -1,6 +1,7 @@
 package lanse.bluescript.types.gametypes.textures;
 
 import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
@@ -59,6 +60,7 @@ public class TextureKeyClass extends BlueClass {
         }
     }
 
+    @BluescriptMethod
     public static BlueObject getCopyOfTexture(BlueString path) {
         BufferedImage src = getTexture(path.toString());
         BufferedImage copy = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);

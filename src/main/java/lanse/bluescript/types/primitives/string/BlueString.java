@@ -1,14 +1,12 @@
 package lanse.bluescript.types.primitives.string;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.bool.BoolClass;
 import lanse.bluescript.types.primitives.numbers.U32;
 
-import javax.annotation.processing.Generated;
-
-@Generated("Functions called from BlueScript Standard Library")
 public class BlueString extends BlueObject {
     private final String text;
 
@@ -26,30 +24,37 @@ public class BlueString extends BlueObject {
         return new BlueString(getClazz(), text + other);
     }
 
+    @BluescriptMethod
     public BlueString concat(BlueString other) {
         return new BlueString(getClazz(), text + other.text);
     }
 
+    @BluescriptMethod
     public BlueString lowercase() {
         return new BlueString(getClazz(), text.toLowerCase());
     }
 
+    @BluescriptMethod
     public BlueString uppercase() {
         return new BlueString(getClazz(), text.toUpperCase());
     }
 
+    @BluescriptMethod
     public BlueString reverse() {
         return new BlueString(getClazz(), new StringBuilder(text).reverse().toString());
     }
 
+    @BluescriptMethod
     public U32 length() {
         return new U32(getClazz(), text.length());
     }
 
-    public char getCharAt(int index){
-        return text.charAt(index);
+    @BluescriptMethod
+    public char getCharAt(U32 index){
+        return text.charAt(index.javaSignedIntValue());
     }
 
+    @BluescriptMethod
     public Bool isEmpty(){
         return new Bool(new BoolClass(), text.isEmpty());
     }

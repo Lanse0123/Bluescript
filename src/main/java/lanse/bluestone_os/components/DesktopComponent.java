@@ -12,17 +12,22 @@ public class DesktopComponent extends InteractableComponent {
 
     protected boolean isFolder;
     public boolean isHighlighted = false;
-    protected BufferedImage icon = TextureKey.getTexture("missing.png");
+    protected BufferedImage icon;
+    protected Runnable action;
 
-    public DesktopComponent(String name, boolean isFolder, int centerX, int centerY) {
+    /** If action is null, it will try to run the default BlueScript action. **/
+    public DesktopComponent(String name, boolean isFolder, int centerX, int centerY, Runnable action) {
         super(30, 30, centerX, centerY, name);
         this.isFolder = isFolder;
 
         if (isFolder) {
-            //TODO - icon should be folder icon
+            this.icon = TextureKey.getTexture("images/assets/folder.png");
         } else {
-            //TODO - icon should be something
+            //TODO - icon should be something else
+            this.icon = TextureKey.getTexture("missing.png");
         }
+
+        this.action = action;
     }
 
     @Override
@@ -35,10 +40,16 @@ public class DesktopComponent extends InteractableComponent {
             if (isFolder) {
                 //TODO - open folder
             } else {
-                //TODO - run file
-                // If it's internal name ends in bs, have the BlueScript interpreter run that file where the base is
-                // somewhere in %appdata% for the bluestoneOS
-                // Otherwise if it is a picture, open the picture in a new WindowComponent
+                if (action != null) {
+                    action.run();
+                }
+                else {
+                    //TODO - run file
+                    // If it's internal name ends in bs, have the BlueScript interpreter run that file where the base is
+                    // somewhere in %appdata% for the bluestoneOS
+                    // Otherwise if it is a picture, open the picture in a new WindowComponent
+                    // Otherwise figure it out idk
+                }
             }
         }
     }

@@ -23,7 +23,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     public DesktopPanel() {
         backgroundImage = BlueDesktop.getDesktopBackgroundImage();
         setBackground(Color.BLACK);
-        components.add(new DesktopComponent("Hello World", false, 10, 10));
+        DesktopAppLoader.loadApps(this);
 
         //TODO - make reloadable
         new Timer(1000 / FPSCounter.FRAMES_PER_SECCOND, _ -> repaint()).start();
@@ -151,6 +151,10 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
                 mostRecentlyInteractedComponent = component;
                 return;
             }
+        }
+
+        if (!leftOrRightClick){
+            components.add(new RightClickPopupComponent(300, 300, x, y, this));
         }
     }
 

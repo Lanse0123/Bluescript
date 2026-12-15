@@ -9,7 +9,6 @@ import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
@@ -202,7 +201,7 @@ public class BlueScriptInterpreter {
                 }
 
                 //TODO: optimize for when it can be a long or smaller
-                BigInt count = BuiltinCreator.builtinBigInteger(new BigInteger(value.toString()));
+                BigInt count = new BigInt(new BigInteger(value.toString()));
 
 //                try {
 //                    count = new BigDecimal(number.toString()).longValueExact();
@@ -214,7 +213,7 @@ public class BlueScriptInterpreter {
                     throw error("Loop count cannot be negative", node);
                 }
 
-                BigInt current = BuiltinCreator.builtinBigInteger(BigInteger.ZERO);
+                BigInt current = new BigInt(BigInteger.ZERO);
                 while (current.compareTo(count) < 0) {
                     Flow flow = execute(body, arguments.childScope());
 
@@ -434,11 +433,11 @@ public class BlueScriptInterpreter {
                     }
 
                     if (operator.equals("AND") && !value.value()) {
-                        yield BuiltinCreator.builtinBool(false);
+                        yield new Bool(false);
                     }
 
                     if (operator.equals("OR") && value.value()) {
-                        yield BuiltinCreator.builtinBool(true);
+                        yield new Bool(true);
                     }
                 }
 

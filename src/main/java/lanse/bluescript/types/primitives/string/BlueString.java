@@ -3,7 +3,6 @@ package lanse.bluescript.types.primitives.string;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.numbers.I32;
 import lanse.bluescript.types.primitives.numbers.U32;
@@ -47,7 +46,7 @@ public class BlueString extends BlueObject {
 
     @BluescriptMethod
     public I32 length() {
-        return BuiltinCreator.builtinI32(text.length());
+        return new I32(text.length());
     }
 
     @BluescriptMethod
@@ -57,7 +56,7 @@ public class BlueString extends BlueObject {
 
     @BluescriptMethod
     public Bool isEmpty(){
-        return BuiltinCreator.builtinBool(text.isEmpty());
+        return new Bool(text.isEmpty());
     }
 
     @Override

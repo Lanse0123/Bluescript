@@ -4,7 +4,6 @@ import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.numbers.BigDub;
@@ -47,8 +46,8 @@ public class Sort extends BuiltinMacro {
             switch (a) {
                 case Numeric x when b instanceof Numeric y -> {
                     if (x instanceof BigDub || y instanceof BigDub) {
-                        BigDub left = x instanceof BigDub d ? d : BuiltinCreator.builtinBigDub(new BigDecimal(x.toString()));
-                        BigDub right = y instanceof BigDub d ? d : BuiltinCreator.builtinBigDub(new BigDecimal(y.toString()));
+                        BigDub left = x instanceof BigDub d ? d : new BigDub(new BigDecimal(x.toString()));
+                        BigDub right = y instanceof BigDub d ? d : new BigDub(new BigDecimal(y.toString()));
                         return left.compareTo(right);
                     }
 

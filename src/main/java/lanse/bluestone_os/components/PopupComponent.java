@@ -3,7 +3,6 @@ package lanse.bluestone_os.components;
 
 import lanse.bluestone_os.DesktopPanel;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.List;

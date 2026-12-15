@@ -5,7 +5,6 @@ import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -65,7 +64,7 @@ public abstract class Numeric extends BlueObject {
         try {
             return new I32(Integer.parseInt(text));
         } catch (NumberFormatException e) {
-            return BuiltinCreator.builtinBigInteger(new BigInteger(text));
+            return new BigInt(new BigInteger(text));
         }
     }
 

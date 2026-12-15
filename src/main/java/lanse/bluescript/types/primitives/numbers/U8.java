@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class U8 extends Numeric {
     private byte value;
@@ -27,7 +26,7 @@ public class U8 extends Numeric {
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
+        return new F64(function.applyLong.applyAsDouble(value));
     }
 
     @Override

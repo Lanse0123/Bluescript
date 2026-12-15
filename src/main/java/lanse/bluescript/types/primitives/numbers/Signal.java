@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class Signal extends Numeric {
     public static final int MAX_VALUE = 32;
@@ -25,7 +24,7 @@ public class Signal extends Numeric {
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
+        return new F64(function.applyLong.applyAsDouble(value));
     }
 
     @Override

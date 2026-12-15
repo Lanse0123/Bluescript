@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 
 import java.math.BigInteger;
 
@@ -53,7 +52,7 @@ public class BigInt extends Numeric {
     }
 
     public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return BuiltinCreator.builtinBigDub(function.applyBigInteger.apply(value));
+        return new BigDub(function.applyBigInteger.apply(value));
     }
 
     @Override

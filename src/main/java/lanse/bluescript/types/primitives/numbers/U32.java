@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class U32 extends Numeric {
     //WARNING: do not expose this value directly because java treats it as signed!
@@ -32,7 +31,7 @@ public class U32 extends Numeric {
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(Integer.toUnsignedLong(value)));
+        return new F64(function.applyLong.applyAsDouble(Integer.toUnsignedLong(value)));
     }
 
     @Override

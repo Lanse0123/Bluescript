@@ -1,0 +1,41 @@
+int count = 0;
+
+while (probably) {
+    perchance (maybe) {
+        count++;
+    } otherwise {
+        count = count * 2;
+    }
+}
+
+count *= 2;
+print(count);
+
+int random = randomint;
+print(random);
+
+print_tokens;
+print_nodes;
+
+//Loops didnt exist yet
+perchance (maybe){
+    print("hi");
+}
+if (maybe){
+    print("hi");
+}
+if (maybe){
+    print("hi");
+}
+if (maybe){
+    print("hi");
+}
+if (maybe){
+    print("hi");
+}
+if (maybe){
+    print("hi");
+}
+if (maybe){
+    print("hi");
+}

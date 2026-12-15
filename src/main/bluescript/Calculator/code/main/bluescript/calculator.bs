@@ -1,0 +1,4 @@
+Window window = new Window();
+window.setSize(300, 300);
+
+sleep(1000);

@@ -1,12 +1,12 @@
-"ProjectName" = "Your project name goes here.",
+"ProjectName" = "Calculator",
 
-"MainFile" = "Your main BlueScript file goes here.",
+"MainFile" = "calculator.bs",
 
 "IconFile" = "Your path to a png file goes here.",
 
-"Author" = "Your name goes here.",
+"Author" = "Lanse and James",
 
-"Description" = "Project Description goes here.",
+"Description" = "THIS IS A CALCULATOR.",
 
 "Obfuscate" = false
 

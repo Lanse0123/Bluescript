@@ -1,0 +1,11 @@
+thread value = " ";
+
+run(value){
+    print("hi");
+}
+
+run(value){
+    print("bye");
+}
+
+print_nodes;

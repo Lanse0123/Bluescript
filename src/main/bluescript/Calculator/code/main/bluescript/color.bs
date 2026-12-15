@@ -1,0 +1,4 @@
+enum color {
+    variant rgb(byte r, byte g, byte b);
+    variant rgba(byte r, byte g, byte b, byte a);
+}

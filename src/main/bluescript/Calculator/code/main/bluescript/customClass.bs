@@ -1,0 +1,18 @@
+class customClass {
+    private string name;
+    public function customClass(string name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+    private solitary function sayHi(string name) {
+        print("Hello " + name + "!");
+    }
+}
+
+hypothetical class parentClass {
+}
+
+enum Idk {
+    variant A(int num);
+    variant B(string cl);
+}

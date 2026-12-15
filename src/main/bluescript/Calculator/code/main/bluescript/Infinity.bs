@@ -1,0 +1,15 @@
+var count = 0;
+
+loop (infinite times){
+    perchance (maybe){
+        print(count+++++);
+    } otherwise {
+    	print(count++);
+    }
+}
+
+//Or use infinity symbol
+loop (∞ times){
+    sleep(1000);
+    print(count++);
+}

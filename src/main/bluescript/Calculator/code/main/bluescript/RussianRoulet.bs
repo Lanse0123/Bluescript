@@ -1,0 +1,15 @@
+perchance (maybe) {
+//    error("you died.");
+} otherwise {
+    print("you lived.");
+}
+
+try {
+    print("hi");
+    error("errorrrrrrrrrrr");
+} catch e {
+    print("caught");
+}
+
+print_tokens;
+print_nodes;

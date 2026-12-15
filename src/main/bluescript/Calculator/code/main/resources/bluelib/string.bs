@@ -1,0 +1,13 @@
+privileged class string {
+
+    privileged function lowercase() returns string;
+
+    privileged function uppercase() returns string;
+
+    privileged function isEmpty() returns boolean;
+
+    privileged function length() returns u32;
+
+    privileged function reverse() returns string;
+
+}

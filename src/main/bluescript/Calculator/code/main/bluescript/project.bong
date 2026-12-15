@@ -1,0 +1,12 @@
+"ProjectName" = "Calculator",
+
+"MainFile" = "calculator.bs",
+
+"IconFile" = "Your path to a png file goes here.",
+
+"Author" = "Lanse and James",
+
+"Description" = "THIS IS A CALCULATOR.",
+
+"Obfuscate" = false
+

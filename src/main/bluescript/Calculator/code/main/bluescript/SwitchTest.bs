@@ -1,0 +1,15 @@
+switch (maybe) {
+    case true: print("true");
+    case false -> print("false");
+    default -> {{{{{{print("what'');}}}}}}
+}
+
+class SwitchTestClass {
+    int field = 25;
+    
+    solitary function printField() {
+        print(field);
+    }
+}
+
+print_nodes;

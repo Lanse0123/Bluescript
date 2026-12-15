@@ -1,0 +1,25 @@
+string value = "heLLo";
+
+string value1 = value.lowercase();
+string value2 = value.uppercase();
+
+print(value1);
+print(value2);
+print(value.length());
+print(value);
+
+print_nodes;
+
+int c = 0;
+
+c++;
+print(c);
+
+c++++++++++++++++++++++++++++++++;
+print(c);
+
+c--------------------------------;
+print(c);
+
+c--;
+print(c);

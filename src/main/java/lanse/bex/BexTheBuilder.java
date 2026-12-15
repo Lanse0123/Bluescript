@@ -43,14 +43,25 @@ public final class BexTheBuilder {
         codeDirectory = codeDirectory.toAbsolutePath().normalize();
         bongFile = bongFile.toAbsolutePath().normalize();
 
-        if (outputFile.startsWith(codeDirectory)) {
-            throw new IOException("Output file cannot be inside the code directory!");
-        }
+        //YES IT CAN! DONT LET YOUR DREAMS BE DREAMS, JUST DO IT!
+//        if (outputFile.startsWith(codeDirectory)) {
+//            throw new IOException("Output file cannot be inside the code directory!");
+//        }
 
         Path mainPath = codeDirectory.resolve(mainFile).normalize();
 
         if (!mainPath.startsWith(codeDirectory) || !Files.isRegularFile(mainPath)) {
-            throw new IOException("Main file does not exist: " + mainFile);
+            Path found = null;
+
+            try (Stream<Path> paths = Files.walk(codeDirectory)) {
+                found = paths.filter(Files::isRegularFile).filter(path -> path.endsWith(mainFile)).findFirst().orElse(null);
+            }
+
+            if (found == null) {
+                throw new IOException("Main file does not exist: " + mainFile);
+            }
+
+            mainPath = found;
         }
 
         Files.createDirectories(outputFile.getParent());

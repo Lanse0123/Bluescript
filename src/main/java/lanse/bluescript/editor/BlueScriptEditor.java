@@ -686,6 +686,7 @@ public class BlueScriptEditor {
             BexTheBuilder.build();
         } catch (Exception e){
             System.err.println("Failed to build project: " + e);
+            e.printStackTrace();
         }
     }
 
@@ -799,10 +800,26 @@ public class BlueScriptEditor {
 
     public Path getCodeDirectoryPath() {
         try (Stream<Path> paths = Files.walk(projectPath)) {
-            return paths.filter(Files::isDirectory).filter(path -> path.getFileName().toString().startsWith("src")).findFirst().orElse(null);
-        } catch (IOException e) {
-            throw new RuntimeException("It appears that I have FAILED to locate code directory!", e);
+            Path result = paths.filter(Files::isDirectory).filter(path -> path.getFileName() != null && path.getFileName().toString().startsWith("src")).findFirst().orElse(null);
+            if (result != null) {
+                return result;
+            }
+        } catch (IOException ignored) {}
+
+        // Walk DIRECTLY upward through parent directories looking for src
+        Path current = projectPath;
+
+        while (current != null) {
+            Path src = current.resolve("src");
+
+            if (Files.isDirectory(src)) {
+                return src;
+            }
+
+            current = current.getParent();
         }
+
+        throw new RuntimeException("It appears that I have FAILED to locate the code directory!");
     }
 
     public Path getBongFilePath() {

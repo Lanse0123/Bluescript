@@ -1,0 +1,17 @@
+signal x = 1;
+signal y = 2;
+
+x++;
+y = y + 1;
+
+if (x < y) {
+    print("Hello from BlueScript!");
+}
+
+print(x + y);
+
+TextureKey textureKey = new TextureKey();
+TextureKey.getCopyOfTexture("idk.png");
+print(textureKey);
+
+print_nodes;

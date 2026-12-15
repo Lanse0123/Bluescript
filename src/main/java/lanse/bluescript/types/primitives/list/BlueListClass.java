@@ -12,6 +12,6 @@ public class BlueListClass extends BlueClass {
 
     @Override
     public BlueList newInstance(List<BlueObject> arguments, BlueClass subclass) {
-        return new BlueList(this, arguments);
+        return new BlueList(arguments);
     }
 }

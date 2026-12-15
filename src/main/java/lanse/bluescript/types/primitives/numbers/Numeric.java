@@ -5,7 +5,7 @@ import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -27,27 +27,27 @@ public abstract class Numeric extends BlueObject {
             if (isFloat) {
                 float value = Float.parseFloat(number);
                 if (!Float.isFinite(value) || !Float.toString(value).equals(number)) {
-                    return ClassManager.BuiltinCreator.builtinBigDub(new BigDecimal(number));
+                    return new BigDub(new BigDecimal(number));
                 }
 
-                return ClassManager.BuiltinCreator.builtinF32(value);
+                return new F32(value);
             }
 
             double value = Double.parseDouble(number);
             if (!Double.isFinite(value) || !Double.toString(value).equals(number)) {
-                return ClassManager.BuiltinCreator.builtinBigDub(new BigDecimal(number));
+                return new BigDub(new BigDecimal(number));
             }
 
-            return ClassManager.BuiltinCreator.builtinF64(value);
+            return new F64(value);
         }
 
         if (text.endsWith("L")) {
             String number = text.substring(0, text.length() - 1);
 
             try {
-                return ClassManager.BuiltinCreator.builtinI64(Long.parseLong(number));
+                return new I64(Long.parseLong(number));
             } catch (NumberFormatException e) {
-                return ClassManager.BuiltinCreator.builtinBigInteger(new BigInteger(number));
+                return new BigInt(new BigInteger(number));
             }
         }
 
@@ -55,7 +55,7 @@ public abstract class Numeric extends BlueObject {
             String number = text.substring(0, text.length() - 1);
 
             try {
-                return ClassManager.BuiltinCreator.builtinU8(Byte.parseByte(number));
+                return new U8(Byte.parseByte(number));
             } catch (NumberFormatException e) {
                 throw BlueScriptInterpreter.error("Invalid byte literal format: " + e.getMessage());
             }
@@ -63,9 +63,9 @@ public abstract class Numeric extends BlueObject {
 
         //TODO - try catch is slow
         try {
-            return ClassManager.BuiltinCreator.builtinI32(Integer.parseInt(text));
+            return new I32(Integer.parseInt(text));
         } catch (NumberFormatException e) {
-            return ClassManager.BuiltinCreator.builtinBigInteger(new BigInteger(text));
+            return BuiltinCreator.builtinBigInteger(new BigInteger(text));
         }
     }
 

@@ -4,7 +4,8 @@ import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.numbers.BigDub;
+import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.math.BigDecimal;
 import java.util.Scanner;
@@ -19,9 +20,9 @@ public class Input extends BuiltinMacro {
 
         String input = scanner.nextLine();
         try {
-            return ClassManager.BuiltinCreator.builtinBigDub(new BigDecimal(input));
+            return new BigDub(new BigDecimal(input));
         } catch (NumberFormatException e) {
-            return ClassManager.BuiltinCreator.builtinString(input);
+            return new BlueString(input);
         }
     }
 }

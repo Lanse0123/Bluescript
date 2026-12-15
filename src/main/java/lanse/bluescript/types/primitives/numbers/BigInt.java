@@ -1,21 +1,21 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 
 import java.math.BigInteger;
 
 public class BigInt extends Numeric {
     private BigInteger value;
 
-    public BigInt(BlueClass clazz, BigInteger value) {
-        super(clazz);
+    public BigInt(BigInteger value) {
+        super(BuiltinClassManager.getBigIntClass());
         this.value = value;
     }
 
-    public BigInt(BlueClass clazz, BigInt other) {
-        super(clazz);
+    public BigInt(BigInt other) {
+        super(BuiltinClassManager.getBigIntClass());
         this.value = other.value;
     }
 
@@ -33,7 +33,7 @@ public class BigInt extends Numeric {
     }
 
     public BigInt add(int rhs) {
-        return new BigInt(getClazz(), value.add(BigInteger.valueOf(rhs)));
+        return new BigInt(value.add(BigInteger.valueOf(rhs)));
     }
 
     @Override
@@ -53,12 +53,12 @@ public class BigInt extends Numeric {
     }
 
     public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return ClassManager.BuiltinCreator.builtinBigDub(function.applyBigInteger.apply(value));
+        return BuiltinCreator.builtinBigDub(function.applyBigInteger.apply(value));
     }
 
     @Override
     public Numeric abs() {
-        return new BigInt(getClazz(), value.abs());
+        return new BigInt(value.abs());
     }
 
     @Override

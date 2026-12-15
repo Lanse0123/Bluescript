@@ -27,6 +27,6 @@ public class BlueThreadClass extends BlueClass {
         if (!(arguments.getFirst() instanceof BlueString name)) {
             throw BlueScriptInterpreter.error("Cannot create a thread with an argument of type " + arguments.getFirst().getClazz().getName());
         }
-        return new BlueThread(this, name);
+        return new BlueThread(name);
     }
 }

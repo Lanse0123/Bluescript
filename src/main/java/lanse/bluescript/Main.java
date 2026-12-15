@@ -4,7 +4,6 @@ import lanse.Storage;
 import lanse.bluescript.builtinmacros.BuiltinMacro;
 import lanse.bluescript.editor.BlueScriptEditor;
 import lanse.bluescript.security.c.h.e.c.k.SecurityCheck;
-import lanse.bluestone_os.BluestoneOS;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -26,7 +25,8 @@ public class Main {
 
         interpreter.addPackageRoots(List.of(Path.of("src/main/bluescript")));
 
-        BluestoneOS.start();
+        blueScriptEditor.openEditor(null, Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);
+//        BluestoneOS.start();
     }
 
     private static void doGlobalInitializations() {

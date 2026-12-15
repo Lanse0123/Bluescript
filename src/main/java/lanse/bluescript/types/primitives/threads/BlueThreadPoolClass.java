@@ -35,13 +35,13 @@ public class BlueThreadPoolClass extends BlueClass {
                 }
                 validatedWorkers.add(worker);
             }
-            return new BlueThreadPool(this, name, validatedWorkers);
+            return new BlueThreadPool(name, validatedWorkers);
         } else if (arguments.get(1) instanceof I32 number) {
             List<BlueThread> workerThreads = new ArrayList<>(number.javaIntValue());
             for (int i = 0; i < number.javaIntValue(); i++) {
                 workerThreads.add(blueThreadClass.newInstance(List.of(name.concat("-" + i)), null));
             }
-            return new BlueThreadPool(this, name, workerThreads);
+            return new BlueThreadPool(name, workerThreads);
 
         } else {
             throw BlueScriptInterpreter.error("Cannot create a threadpool with an argument of type " + arguments.getFirst().getClazz().getName() + " for the workers");

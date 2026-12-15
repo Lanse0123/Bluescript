@@ -19,7 +19,7 @@ public class U32Class extends NumericClass {
         if (!(argument instanceof U32 number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to an u32.");
         }
-        return new U32(this, number);
+        return new U32(number);
     }
 
     @Override

@@ -11,7 +11,7 @@ public class BlueStringClass extends BlueClass {
     }
 
     public BlueString string(String text) {
-        return new BlueString(this, text);
+        return new BlueString(text);
     }
 
     @Override
@@ -23,6 +23,6 @@ public class BlueStringClass extends BlueClass {
         if (!(argument instanceof BlueString string)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to a string.");
         }
-        return new BlueString(this, string);
+        return new BlueString(string);
     }
 }

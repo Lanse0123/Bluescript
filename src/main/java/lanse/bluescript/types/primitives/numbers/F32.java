@@ -1,30 +1,30 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class F32 extends Numeric {
     private float value;
 
-    public F32(BlueClass clazz, F32 other) {
-        super(clazz);
+    public F32(F32 other) {
+        super(BuiltinClassManager.getF32Class());
         this.value = other.value;
     }
 
-    public F32(BlueClass clazz, float value) {
-        super(clazz);
+    public F32(float value) {
+        super(BuiltinClassManager.getF32Class());
         this.value = value;
     }
 
     @Override
     public Numeric add(int amount) {
-        return new F32(getClazz(), value + amount);
+        return new F32(value + amount);
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return ClassManager.BuiltinCreator.builtinF64(function.applyDouble.apply(value));
+        return BuiltinCreator.builtinF64(function.applyDouble.apply(value));
     }
 
     @Override
@@ -34,7 +34,7 @@ public class F32 extends Numeric {
 
     @Override
     public Numeric abs() {
-        return new F32(getClazz(), Math.abs(value));
+        return new F32(Math.abs(value));
     }
 
     @Override

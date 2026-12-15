@@ -1,11 +1,11 @@
 package lanse.bluescript.types.gametypes.textures;
 
-import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 public class TextureKey extends BlueObject {
-    public TextureKey(BlueClass clazz) {
-        super(clazz);
+    public TextureKey() {
+        super(BuiltinClassManager.getTextureKeyClass());
     }
 
     @Override

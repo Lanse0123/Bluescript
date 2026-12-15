@@ -12,7 +12,7 @@ public class BigDubClass extends NumericClass {
     }
 
     public BigDub builtin(BigDecimal value) {
-        return new BigDub(this, value);
+        return new BigDub(value);
     }
 
     @Override
@@ -24,7 +24,7 @@ public class BigDubClass extends NumericClass {
         if (!(argument instanceof BigDub number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to a bigdub.");
         }
-        return new BigDub(this, number);
+        return new BigDub(number);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package lanse.bluescript.types.primitives.list;
 
-import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.numbers.I32;
 import lanse.bluescript.types.primitives.numbers.U32;
 import org.jetbrains.annotations.NotNull;
@@ -13,8 +13,8 @@ import java.util.List;
 public class BlueList extends BlueObject implements Iterable<BlueObject> {
     private List<BlueObject> list;
 
-    public BlueList(BlueClass clazz, List<BlueObject> list) {
-        super(clazz);
+    public BlueList(List<BlueObject> list) {
+        super(BuiltinClassManager.getBlueListClass());
         this.list = list;
     }
 

@@ -1,12 +1,14 @@
 package lanse.bluescript.types;
 
+import lanse.bluescript.types.primitives.ClassManager;
+
 import java.util.Map;
 
 public class BlueClassObject extends BlueObject {
     private final BlueClass value;
 
-    public BlueClassObject(BlueClass clazz, BlueClass value) {
-        super(clazz);
+    public BlueClassObject(ClassManager classManager, BlueClass value) {
+        super(classManager.getClassObjectClass());
         this.value = value;
     }
 

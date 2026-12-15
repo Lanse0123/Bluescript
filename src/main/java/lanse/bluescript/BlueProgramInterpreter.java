@@ -37,11 +37,6 @@ public class BlueProgramInterpreter {
         interpreter.run();
     }
 
-    public BlueObject createObject(String objectClass, List<BlueObject> args) throws UnlocatedBlueScriptException {
-        loadInterpreterForClass(objectClass);
-        return classManager.createObject(objectClass, args);
-    }
-
     public BlueEnumObject createEnumObject(String enumClass, String variant, List<BlueObject> args) throws UnlocatedBlueScriptException {
         loadInterpreterForClass(enumClass);
         return classManager.createEnumObject(enumClass, variant, args);
@@ -54,6 +49,11 @@ public class BlueProgramInterpreter {
 
     public BlueClassObject getClassObject(String type) {
         loadInterpreterForClass(type);
+        return classManager.createClassObject(type);
+    }
+
+    public BlueClassObject getClassObject(BlueClass type) {
+        loadInterpreterForClass(type.getName());
         return classManager.createClassObject(type);
     }
 

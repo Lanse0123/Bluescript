@@ -1,6 +1,6 @@
 package lanse.bluescript.types.primitives.threads;
 
-import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.util.List;
@@ -8,8 +8,8 @@ import java.util.List;
 public class BlueThreadPool extends GenericThread {
     private final List<BlueThread> workerThreads;
 
-    public BlueThreadPool(BlueClass clazz, BlueString name, List<BlueThread> workerThreads) {
-        super(clazz, name);
+    public BlueThreadPool(BlueString name, List<BlueThread> workerThreads) {
+        super(BuiltinClassManager.getThreadPoolClass(), name);
         this.workerThreads = workerThreads;
     }
 

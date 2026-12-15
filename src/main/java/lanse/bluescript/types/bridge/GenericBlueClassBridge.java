@@ -10,7 +10,7 @@ import lanse.bluescript.types.primitives.BuiltinClassManager;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.Method;
+import java.lang.reflect.Executable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Level;
@@ -54,16 +54,22 @@ public class GenericBlueClassBridge {
                 String argumentTypesString = matcher.group(3);
                 String returnTypeName = matcher.group(4);
 
-                //TODO: get actual java classes so we can just call .getMethod() below
-                List<BlueClass> argumentTypes = resolveArgumentTypes(argumentTypesString);
-                List<? extends Class<? extends BlueObject>> javaArgumentTypes = argumentTypes.stream().map(BlueClass::objectClass).toList();
+                boolean isConstructor = functionName.equals(blueClazz.getSimpleName());
 
-                Method javaMethod;
+                List<BlueClass> argumentTypes = resolveArgumentTypes(argumentTypesString);
+                Class<?>[] javaArgumentArray = argumentTypes.stream().map(BlueClass::objectClass).toArray(Class[]::new);
+
+                Executable javaMethod;
                 if (isStatic) {
-                    javaMethod = blueClazz.getClass().getMethod(functionName, javaArgumentTypes.toArray(Class[]::new));
+                    javaMethod = blueClazz.getClass().getMethod(functionName, javaArgumentArray);
                 }
                 else {
-                    javaMethod = blueObjectClazz.getMethod(functionName, javaArgumentTypes.toArray(Class[]::new));
+                    if (isConstructor) {
+                        javaMethod = blueObjectClazz.getConstructor(javaArgumentArray);
+                    }
+                    else {
+                        javaMethod = blueObjectClazz.getMethod(functionName, javaArgumentArray);
+                    }
                 }
 
                 BluescriptFunction.FunctionKey key = new BluescriptFunction.FunctionKey(isStatic, functionName, argumentTypes, resolveReturnType(returnTypeName));
@@ -72,6 +78,8 @@ public class GenericBlueClassBridge {
 
                 if (isStatic) {
                     blueClazz.getStaticMethods().put(key, implementation);
+                } else if (isConstructor) {
+                    blueClazz.getConstructors().put(key, implementation);
                 } else {
                     blueClazz.getMethods().put(key, implementation);
                 }

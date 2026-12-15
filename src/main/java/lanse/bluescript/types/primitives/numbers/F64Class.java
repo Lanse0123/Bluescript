@@ -21,6 +21,6 @@ public class F64Class extends NumericClass {
     }
 
     public F64 builtin(double value) {
-        return new F64(this, value);
+        return new F64(value);
     }
 }

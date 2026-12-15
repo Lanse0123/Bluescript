@@ -1,17 +1,18 @@
 package lanse.bluescript.types.primitives.bool;
 
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 public class Bool extends BlueObject {
     private final boolean value;
 
-    public Bool(BoolClass clazz, boolean value) {
-        super(clazz);
+    public Bool(boolean value) {
+        super(BuiltinClassManager.getBoolClass());
         this.value = value;
     }
 
-    public Bool(BoolClass clazz, Bool other) {
-        super(clazz);
+    public Bool(Bool other) {
+        super(BuiltinClassManager.getBoolClass());
         this.value = other.value;
     }
 

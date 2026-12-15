@@ -11,7 +11,7 @@ public class U8Class extends NumericClass {
     }
 
     public U8 builtin(byte value) {
-        return new U8(this, value);
+        return new U8(value);
     }
 
     @Override
@@ -23,7 +23,7 @@ public class U8Class extends NumericClass {
         if (!(argument instanceof U8 number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to an u8.");
         }
-        return new U8(this, number);
+        return new U8(number);
     }
 
     @Override

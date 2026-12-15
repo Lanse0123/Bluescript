@@ -31,7 +31,7 @@ public class TextureKeyClass extends BlueClass {
         if (!arguments.isEmpty()) {
             throw BlueScriptInterpreter.error("TextureKey takes no parameters, but got " + arguments.size());
         }
-        return new TextureKey(this);
+        return new TextureKey();
     }
 
     private static final Map<String, BufferedImage> TEXTURE_KEY = new HashMap<>();

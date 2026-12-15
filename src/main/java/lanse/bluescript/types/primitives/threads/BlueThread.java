@@ -1,11 +1,11 @@
 package lanse.bluescript.types.primitives.threads;
 
-import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.string.BlueString;
 
 public class BlueThread extends GenericThread {
-    public BlueThread(BlueClass clazz, BlueString name) {
-        super(clazz, name);
+    public BlueThread(BlueString name) {
+        super(BuiltinClassManager.getThreadClass(), name);
     }
 
     @Override

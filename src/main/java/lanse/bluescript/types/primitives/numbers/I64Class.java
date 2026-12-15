@@ -19,11 +19,11 @@ public class I64Class extends NumericClass {
         if (!(argument instanceof I64 number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to an i32.");
         }
-        return new I64(this, number);
+        return new I64(number);
     }
 
     public I64 builtin(long value) {
-        return new I64(this, value);
+        return new I64(value);
     }
 
     @Override

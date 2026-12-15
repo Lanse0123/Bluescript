@@ -2,8 +2,8 @@ package lanse.bluescript.types.primitives.map;
 
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
-import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.list.BlueList;
 
 import java.util.Map;
@@ -11,8 +11,8 @@ import java.util.Map;
 public class BlueMapPool extends BlueObject {
     private final Map<BlueObject, BlueList> map;
 
-    public BlueMapPool(BlueClass clazz, Map<BlueObject, BlueList> map) {
-        super(clazz);
+    public BlueMapPool(Map<BlueObject, BlueList> map) {
+        super(BuiltinClassManager.getBlueMapPoolClass());
         this.map = map;
     }
 

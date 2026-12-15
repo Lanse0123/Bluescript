@@ -14,7 +14,7 @@ public class BlueMapPoolClass extends BlueClass {
     }
 
     public BlueMapPool newPool(Map<BlueObject, BlueList> map) {
-        return new BlueMapPool(this, map);
+        return new BlueMapPool(map);
     }
 
     @Override

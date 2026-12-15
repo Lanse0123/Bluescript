@@ -1,7 +1,7 @@
 package lanse.bluescript.types.primitives.lagtester;
 
-import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.string.BlueString;
 
 public class LagTester extends BlueObject {
@@ -9,8 +9,8 @@ public class LagTester extends BlueObject {
     private long startTime;
     private boolean running;
 
-    public LagTester(BlueClass clazz, BlueString label) {
-        super(clazz);
+    public LagTester(BlueString label) {
+        super(BuiltinClassManager.getLagTesterClass());
         this.label = label;
         start();
     }

@@ -32,27 +32,37 @@ public final class BuiltinClassManager {
 
     private static final BoolClass boolClass = new BoolClass();
     private static final BlueStringClass stringClass = new BlueStringClass();
+    private static final SignalClass signalClass = new SignalClass();
     private static final F32Class f32Class = new F32Class();
     private static final F64Class f64Class = new F64Class();
     private static final I32Class i32Class = new I32Class();
     private static final I64Class i64Class = new I64Class();
     private static final U8Class u8Class = new U8Class();
     private static final U32Class u32Class = new U32Class();
+    private static final U64Class u64Class = new U64Class();
     private static final BigIntClass bigIntClass = new BigIntClass();
     private static final BigDubClass bigDubClass = new BigDubClass();
     private static final BlueListClass blueListClass = new BlueListClass();
     private static final BlueMapClass blueMapClass = new BlueMapClass();
     private static final BlueMapPoolClass blueMapPoolClass = new BlueMapPoolClass();
+    private static final LagTesterClass lagTesterClass = new LagTesterClass();
     private static final BlueThreadClass blueThreadClass = new BlueThreadClass();
+    private static final BlueThreadPoolClass blueThreadPoolClass = new BlueThreadPoolClass(blueThreadClass);
+    private static final TextureKeyClass textureKeyClass;
+    private static final BlueStackClass blueStackClass;
+    private static final WindowClass windowClass;
 
     static {
         //Level 0 classes: no dependencies
-        registerClasses(boolClass, stringClass, f32Class, f64Class, i32Class, i64Class, u8Class,
-                u32Class, new U64Class(), new SignalClass(), bigIntClass, bigDubClass, blueListClass,
-                blueMapClass, blueMapPoolClass, new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass)
+        registerClasses(boolClass, stringClass, signalClass, f32Class, f64Class, i32Class, i64Class, u8Class,
+                u32Class, u64Class, new SignalClass(), bigIntClass, bigDubClass, blueListClass,
+                blueMapClass, blueMapPoolClass, lagTesterClass, blueThreadClass, blueThreadPoolClass
         );
         //Level 1 classes: can only depend on level 0 classes
-        registerClasses(new TextureKeyClass(), new BlueStackClass(), new WindowClass());
+        textureKeyClass = new TextureKeyClass();
+        blueStackClass = new BlueStackClass();
+        windowClass = new WindowClass();
+        registerClasses(textureKeyClass, blueStackClass, windowClass);
         //TODO: how to have self-referential privileged classes?
     }
 
@@ -90,8 +100,16 @@ public final class BuiltinClassManager {
         return blueThreadClass;
     }
 
+    public static BlueThreadPoolClass getThreadPoolClass() {
+        return blueThreadPoolClass;
+    }
+
     public static BoolClass getBoolClass() {
         return boolClass;
+    }
+
+    public static SignalClass getSignalClass() {
+        return signalClass;
     }
 
     public static F32Class getF32Class() {
@@ -118,6 +136,10 @@ public final class BuiltinClassManager {
         return u32Class;
     }
 
+    public static U64Class getU64Class() {
+        return u64Class;
+    }
+
     public static BigIntClass getBigIntClass() {
         return bigIntClass;
     }
@@ -136,5 +158,21 @@ public final class BuiltinClassManager {
 
     public static BlueMapPoolClass getBlueMapPoolClass() {
         return blueMapPoolClass;
+    }
+
+    public static TextureKeyClass getTextureKeyClass() {
+        return textureKeyClass;
+    }
+
+    public static WindowClass getWindowClass() {
+        return windowClass;
+    }
+
+    public static LagTesterClass getLagTesterClass() {
+        return lagTesterClass;
+    }
+
+    public static BlueStackClass getBlueStackClass() {
+        return blueStackClass;
     }
 }

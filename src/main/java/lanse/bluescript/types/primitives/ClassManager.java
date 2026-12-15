@@ -8,20 +8,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueClassObject;
 import lanse.bluescript.types.BlueClassObjectClass;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.bool.Bool;
-import lanse.bluescript.types.primitives.list.BlueList;
-import lanse.bluescript.types.primitives.map.BlueMap;
-import lanse.bluescript.types.primitives.map.BlueMapPool;
-import lanse.bluescript.types.primitives.numbers.*;
-import lanse.bluescript.types.primitives.string.BlueString;
-import lanse.bluescript.types.primitives.string.BlueStringClass;
-import lanse.bluescript.types.primitives.threads.BlueThreadClass;
 import lanse.bluescript.types.user.BlueEnumClass;
 import lanse.bluescript.types.user.BlueEnumObject;
 import lanse.bluescript.types.user.BluescriptClass;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,17 +27,6 @@ public class ClassManager {
         classObjectClass = new BlueClassObjectClass(programInterpreter);
     }
 
-    // Don't call from outside BlueProgramInterpreter, since we need to make sure the class is loaded.
-    public BlueObject createObject(String objectClass, List<BlueObject> args) throws UnlocatedBlueScriptException {
-        BlueClass clazz = findClass(objectClass);
-
-        if (clazz == null) {
-            throw BlueScriptInterpreter.error("Unknown class " + objectClass);
-        }
-
-        return clazz.newInstance(args, null);
-    }
-
     public BlueEnumObject createEnumObject(String enumClass, String variant, List<BlueObject> args) throws UnlocatedBlueScriptException {
         BlueEnumClass clazz = enums.get(enumClass);
 
@@ -59,7 +38,11 @@ public class ClassManager {
     }
 
     public BlueClassObject createClassObject(String objectClass) {
-        return classObjectClass.createClassObject(getClass(objectClass));
+        return classObjectClass.createClassObject(this, getClass(objectClass));
+    }
+
+    public BlueClassObject createClassObject(BlueClass objectClass) {
+        return classObjectClass.createClassObject(this, objectClass);
     }
 
     //TODO: handle generic over var (i.e. List<var>)
@@ -109,65 +92,8 @@ public class ClassManager {
         }
     }
 
-    public static class BuiltinClassGetter {
-
-        public BlueStringClass getStringClass() {
-            return BuiltinClassManager.getStringClass();
-        }
-
-        public BlueThreadClass getThreadClass() {
-            return BuiltinClassManager.getThreadClass();
-        }
+    public BlueClassObjectClass getClassObjectClass() {
+        return classObjectClass;
     }
 
-    public static class BuiltinCreator {
-
-        public static BlueString builtinString(String text) {
-            return BuiltinClassManager.getStringClass().string(text);
-        }
-
-        public static F32 builtinF32(float value) {
-            return BuiltinClassManager.getF32Class().builtin(value);
-        }
-
-        public static F64 builtinF64(double value) {
-            return BuiltinClassManager.getF64Class().builtin(value);
-        }
-
-        public static I32 builtinI32(int value) {
-            return BuiltinClassManager.getI32Class().builtin(value);
-        }
-
-        public static I64 builtinI64(long value) {
-            return BuiltinClassManager.getI64Class().builtin(value);
-        }
-
-        public static U8 builtinU8(byte value) {
-            return BuiltinClassManager.getU8Class().builtin(value);
-        }
-
-        public static BigInt builtinBigInteger(BigInteger value) {
-            return BuiltinClassManager.getBigIntClass().builtin(value);
-        }
-
-        public static BigDub builtinBigDub(BigDecimal value) {
-            return BuiltinClassManager.getBigDubClass().builtin(value);
-        }
-
-        public static Bool builtinBool(boolean value) {
-            return BuiltinClassManager.getBoolClass().builtin(value);
-        }
-
-        public static BlueList builtinList(List<BlueObject> list) {
-            return BuiltinClassManager.getBlueListClass().newInstance(list, null);
-        }
-
-        public static BlueMap builtinMap(Map<BlueObject, BlueObject> values) {
-            return BuiltinClassManager.getBlueMapClass().newMap(values);
-        }
-
-        public static BlueMapPool builtinMapPool(Map<BlueObject, BlueList> values) {
-            return BuiltinClassManager.getBlueMapPoolClass().newPool(values);
-        }
-    }
 }

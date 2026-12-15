@@ -1,30 +1,30 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class I32 extends Numeric {
     private int value;
 
-    public I32(BlueClass clazz, I32 other) {
-        super(clazz);
+    public I32(I32 other) {
+        super(BuiltinClassManager.getI32Class());
         this.value = other.value;
     }
 
-    public I32(BlueClass clazz, int other) {
-        super(clazz);
+    public I32(int other) {
+        super(BuiltinClassManager.getI32Class());
         this.value = other;
     }
 
     @Override
     public I32 add(int amount) {
-        return new I32(getClazz(), Math.addExact(value, amount));
+        return new I32(Math.addExact(value, amount));
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return ClassManager.BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
+        return BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
     }
 
     @Override
@@ -51,11 +51,11 @@ public class I32 extends Numeric {
     @Override
     public Numeric abs() {
         try {
-            return new I32(getClazz(), Math.absExact(value));
+            return new I32(Math.absExact(value));
         }
         catch (ArithmeticException _) {
             //TODO: uhh, we should not be using getClazz here - things will go very wrong very quick
-            return new I64(getClazz(), Math.abs((long) value));
+            return new I64(Math.abs((long) value));
         }
     }
 

@@ -19,11 +19,11 @@ public class I32Class extends NumericClass {
         if (!(argument instanceof I32 number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to an i32.");
         }
-        return new I32(this, number);
+        return new I32(number);
     }
 
     public I32 builtin(int value) {
-        return new I32(this, value);
+        return new I32(value);
     }
 
     @Override

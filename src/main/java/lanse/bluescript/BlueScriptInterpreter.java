@@ -9,7 +9,7 @@ import lanse.bluescript.types.AnyFunction;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
@@ -202,7 +202,7 @@ public class BlueScriptInterpreter {
                 }
 
                 //TODO: optimize for when it can be a long or smaller
-                BigInt count = ClassManager.BuiltinCreator.builtinBigInteger(new BigInteger(value.toString()));
+                BigInt count = BuiltinCreator.builtinBigInteger(new BigInteger(value.toString()));
 
 //                try {
 //                    count = new BigDecimal(number.toString()).longValueExact();
@@ -214,7 +214,7 @@ public class BlueScriptInterpreter {
                     throw error("Loop count cannot be negative", node);
                 }
 
-                BigInt current = ClassManager.BuiltinCreator.builtinBigInteger(BigInteger.ZERO);
+                BigInt current = BuiltinCreator.builtinBigInteger(BigInteger.ZERO);
                 while (current.compareTo(count) < 0) {
                     Flow flow = execute(body, arguments.childScope());
 
@@ -384,7 +384,8 @@ public class BlueScriptInterpreter {
                 }
             }
 
-            case STRING -> ClassManager.BuiltinCreator.builtinString(node.value());
+            //TODO: string interning for optimization
+            case STRING -> new BlueString(node.value());
 
             case LITERAL -> BluescriptKeywords.literals.get(node).supplier.get();
 
@@ -433,11 +434,11 @@ public class BlueScriptInterpreter {
                     }
 
                     if (operator.equals("AND") && !value.value()) {
-                        yield ClassManager.BuiltinCreator.builtinBool(false);
+                        yield BuiltinCreator.builtinBool(false);
                     }
 
                     if (operator.equals("OR") && value.value()) {
-                        yield ClassManager.BuiltinCreator.builtinBool(true);
+                        yield BuiltinCreator.builtinBool(true);
                     }
                 }
 
@@ -458,7 +459,7 @@ public class BlueScriptInterpreter {
                     values.add(evaluate(child, arguments));
                 }
 
-                yield ClassManager.BuiltinCreator.builtinList(values);
+                yield new BlueList(values);
             }
 
             case MAP -> {
@@ -480,10 +481,10 @@ public class BlueScriptInterpreter {
                 }
 
                 if (poolValues != null) {
-                    yield ClassManager.BuiltinCreator.builtinMapPool(poolValues);
+                    yield new BlueMapPool(poolValues);
                 }
                 else {
-                    yield ClassManager.BuiltinCreator.builtinMap(values);
+                    yield new BlueMap(values);
                 }
             }
 
@@ -576,16 +577,7 @@ public class BlueScriptInterpreter {
                             throw error("Unknown function, got a " + function.type(), node);
                         }
 
-                        yield switch (definition) {
-                            case AnyFunction.Privileged privileged ->
-                                    privileged.execute(hostObject, functionArguments.toArray(BlueObject[]::new));
-
-                            case BluescriptFunction.FunctionDefinition functionDefinition -> {
-                                Map<String, VariableCollection.VariableData> resolvedFunctionParameters = functionDefinition.createResolvedFunctionParameters(functionArguments);
-                                execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
-                                yield getAndClearReturnValue();
-                            }
-                        };
+                        yield executeAnyFunction(definition, hostObject, functionArguments);
 
                     } catch (UnlocatedBlueScriptException e) {
                         throw locateError(e, node);
@@ -612,16 +604,32 @@ public class BlueScriptInterpreter {
                     }
                 }
 
-                List<BlueObject> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
-
                 try {
-                    yield programInterpreter.createObject(className, args);
+                    BlueClass clazz = programInterpreter.getClass(className);
+                    List<BlueObject> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
+
+                    AnyFunction constructor = getFunctionDefinition(args, clazz.getSimpleName(), clazz.getConstructors());
+
+                    yield executeAnyFunction(constructor, programInterpreter.getClassObject(clazz), args);
                 } catch (UnlocatedBlueScriptException e) {
                     throw locateError(e, node);
                 }
             }
 
             default -> throw error("Unsupported expression: " + node.type(), node);
+        };
+    }
+
+    private BlueObject executeAnyFunction(AnyFunction definition, BlueObject hostObject, List<BlueObject> functionArguments) throws UnlocatedBlueScriptException {
+        return switch (definition) {
+            case AnyFunction.Privileged privileged ->
+                    privileged.execute(hostObject, functionArguments.toArray(BlueObject[]::new));
+
+            case BluescriptFunction.FunctionDefinition functionDefinition -> {
+                Map<String, VariableCollection.VariableData> resolvedFunctionParameters = functionDefinition.createResolvedFunctionParameters(functionArguments);
+                execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
+                yield getAndClearReturnValue();
+            }
         };
     }
 

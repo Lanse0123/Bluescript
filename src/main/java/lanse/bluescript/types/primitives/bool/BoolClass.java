@@ -11,7 +11,7 @@ public class BoolClass extends BlueClass {
     }
 
     public Bool builtin(boolean value) {
-        return new Bool(this, value);
+        return new Bool(value);
     }
 
     @Override
@@ -23,6 +23,6 @@ public class BoolClass extends BlueClass {
         if (!(argument instanceof Bool bool)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to a boolean.");
         }
-        return new Bool(this, bool);
+        return new Bool(bool);
     }
 }

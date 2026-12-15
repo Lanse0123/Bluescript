@@ -12,7 +12,7 @@ public class BlueMapClass extends BlueClass {
     }
 
     public BlueMap newMap(Map<BlueObject, BlueObject> map) {
-        return new BlueMap(this, map);
+        return new BlueMap(map);
     }
 
     @Override

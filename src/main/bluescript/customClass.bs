@@ -1,4 +1,5 @@
 class customClass {
+    private string name;
     public function customClass(string name, int age) {
         this.name = name;
         this.age = age;

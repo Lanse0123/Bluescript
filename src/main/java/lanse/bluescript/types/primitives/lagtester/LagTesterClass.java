@@ -26,6 +26,6 @@ public class LagTesterClass extends BlueClass {
         if (!(argument instanceof BlueString string)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to a lagtester.");
         }
-        return new LagTester(this, string);
+        return new LagTester(string);
     }
 }

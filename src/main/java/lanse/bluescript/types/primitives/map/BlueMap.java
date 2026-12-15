@@ -1,7 +1,7 @@
 package lanse.bluescript.types.primitives.map;
 
-import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 import java.util.Map;
 
@@ -9,8 +9,8 @@ public class BlueMap extends BlueObject {
     //TODO: please generics save us from this
     private Map<BlueObject, BlueObject> map;
 
-    public BlueMap(BlueClass clazz, Map<BlueObject, BlueObject> map) {
-        super(clazz);
+    public BlueMap(Map<BlueObject, BlueObject> map) {
+        super(BuiltinClassManager.getBlueMapClass());
         this.map = map;
     }
 

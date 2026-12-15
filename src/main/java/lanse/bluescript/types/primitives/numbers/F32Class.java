@@ -19,11 +19,11 @@ public class F32Class extends NumericClass {
         if (!(argument instanceof F32 number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to an f32.");
         }
-        return new F32(this, number);
+        return new F32(number);
     }
 
     public F32 builtin(float value) {
-        return new F32(this, value);
+        return new F32(value);
     }
 
     @Override

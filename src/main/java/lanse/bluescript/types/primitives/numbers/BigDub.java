@@ -1,25 +1,25 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 import java.math.BigDecimal;
 
 public class BigDub extends Numeric {
     private BigDecimal value;
 
-    public BigDub(BlueClass clazz, BigDecimal value) {
-        super(clazz);
+    public BigDub(BigDecimal value) {
+        super(BuiltinClassManager.getBigDubClass());
         this.value = value;
     }
 
-    public BigDub(BlueClass clazz, BigDub other) {
-        super(clazz);
+    public BigDub(BigDub other) {
+        super(BuiltinClassManager.getBigDubClass());
         this.value = other.value;
     }
 
     public BigDub add(int rhs) {
-        return new BigDub(getClazz(), value.add(BigDecimal.valueOf(rhs)));
+        return new BigDub(value.add(BigDecimal.valueOf(rhs)));
     }
 
     @Override
@@ -44,12 +44,12 @@ public class BigDub extends Numeric {
     }
 
     public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new BigDub(getClazz(), function.applyBigDecimal.apply(value));
+        return new BigDub(function.applyBigDecimal.apply(value));
     }
 
     @Override
     public Numeric abs() {
-        return new BigDub(getClazz(), value.abs());
+        return new BigDub(value.abs());
     }
 
     @Override

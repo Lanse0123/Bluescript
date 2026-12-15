@@ -12,7 +12,7 @@ public class BigIntClass extends NumericClass {
     }
 
     public BigInt builtin(BigInteger value) {
-        return new BigInt(this, value);
+        return new BigInt(value);
     }
 
     @Override
@@ -24,7 +24,7 @@ public class BigIntClass extends NumericClass {
         if (!(argument instanceof BigInt number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to a biginteger.");
         }
-        return new BigInt(this, number);
+        return new BigInt(number);
     }
 
     @Override

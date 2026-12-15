@@ -1,8 +1,9 @@
 package lanse.bluescript.types;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.List;
 
 /** Originally Written by James, rewritten by Lanse, and then became Automatically Generated from HELL, rewritten by Lanse again.
  * <br><br>
@@ -16,24 +17,24 @@ public sealed interface AnyFunction permits AnyFunction.Privileged, BluescriptFu
         BlueObject execute(BlueObject hostObject, BlueObject... args);
     }
 
-    static AnyFunction.Privileged createImplementation(Method method, boolean isStatic, int count) {
+    static AnyFunction.Privileged createImplementation(Executable method, boolean isStatic, int count) {
         if (count < 0) {
             throw new IllegalArgumentException("Unsupported argument count: " + count);
         }
 
-        return (hostObject, args) -> {
-            if (args.length != count) {
-                throw new IllegalArgumentException("Expected " + count + " arguments, got " + args.length);
-            }
-
-            return invoke(method, isStatic, hostObject, args);
-        };
+        return (hostObject, args) -> invoke(method, isStatic, hostObject, args);
     }
 
-    static BlueObject invoke(Method method, boolean isStatic, BlueObject object, BlueObject... args) {
+    static BlueObject invoke(Executable executable, boolean isStatic, BlueObject object, BlueObject... args) {
         try {
-            Object result = method.invoke(isStatic ? null : object, (Object[]) args);
-            return (BlueObject) result;
+            switch (executable) {
+                case Constructor<?> constructor -> {
+                    return (BlueObject) constructor.newInstance((Object[]) args);
+                }
+                case Method method -> {
+                    return (BlueObject) method.invoke(isStatic ? null : object, (Object[]) args);
+                }
+            }
 
         } catch (InvocationTargetException e) {
             Throwable cause = e.getCause();
@@ -41,10 +42,10 @@ public sealed interface AnyFunction permits AnyFunction.Privileged, BluescriptFu
             if (cause instanceof RuntimeException runtime) throw runtime;
             if (cause instanceof Error error) throw error;
 
-            throw new RuntimeException("Failed to execute privileged function: " + method.getName(), cause);
+            throw new RuntimeException("Failed to execute privileged function: " + executable.getName(), cause);
 
         } catch (ReflectiveOperationException e) {
-            throw new RuntimeException("Failed to execute privileged function: " + method.getName(), e);
+            throw new RuntimeException("Failed to execute privileged function: " + executable.getName(), e);
         }
     }
 }

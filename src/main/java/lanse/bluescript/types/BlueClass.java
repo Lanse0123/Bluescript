@@ -59,6 +59,10 @@ public abstract class BlueClass {
         return staticMethods;
     }
 
+    public Map<BluescriptFunction.FunctionKey, AnyFunction> getConstructors() {
+        return constructors;
+    }
+
     public boolean hasImplicitConstructorFor(BlueClass other) {
         //TODO: yes for numeric conversions
         return false;
@@ -67,10 +71,6 @@ public abstract class BlueClass {
     public boolean isAssignableFrom(BlueObject value) {
         //TODO: support numeric conversions, subclasses and other stuff
         return value.getClazz() == this;
-    }
-
-    public Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> getConstructors() {
-        return constructors;
     }
 
     public Class<? extends BlueObject> objectClass() {

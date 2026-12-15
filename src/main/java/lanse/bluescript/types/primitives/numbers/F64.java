@@ -1,24 +1,24 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 public class F64 extends Numeric {
     private double value;
 
-    public F64(BlueClass clazz, double value) {
-        super(clazz);
+    public F64(double value) {
+        super(BuiltinClassManager.getF64Class());
         this.value = value;
     }
 
-    public F64(BlueClass clazz, F64 other) {
-        super(clazz);
+    public F64(F64 other) {
+        super(BuiltinClassManager.getF64Class());
         this.value = other.value;
     }
 
     @Override
     public Numeric add(int amount) {
-        return new F64(getClazz(), value + amount);
+        return new F64(value + amount);
     }
 
     @Override
@@ -28,12 +28,12 @@ public class F64 extends Numeric {
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new F64(getClazz(), function.applyDouble.apply(value));
+        return new F64(function.applyDouble.apply(value));
     }
 
     @Override
     public Numeric abs() {
-        return new F64(getClazz(), Math.abs(value));
+        return new F64(Math.abs(value));
     }
 
     @Override

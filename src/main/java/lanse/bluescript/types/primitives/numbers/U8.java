@@ -1,19 +1,19 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class U8 extends Numeric {
     private byte value;
 
-    public U8(BlueClass clazz, U8 other) {
-        super(clazz);
+    public U8(U8 other) {
+        super(BuiltinClassManager.getU8Class());
         this.value = other.value;
     }
 
-    public U8(BlueClass clazz, byte other) {
-        super(clazz);
+    public U8(byte other) {
+        super(BuiltinClassManager.getU8Class());
         this.value = other;
     }
 
@@ -22,12 +22,12 @@ public class U8 extends Numeric {
         if (amount > Byte.MAX_VALUE - value || amount < -value) {
             throw new ArithmeticException("Overflow error adding " + value + " and " + amount);
         }
-        return new U8(getClazz(), (byte) (value + amount));
+        return new U8((byte) (value + amount));
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return ClassManager.BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
+        return BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
     }
 
     @Override

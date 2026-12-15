@@ -3,7 +3,7 @@ package lanse.bluescript;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.numbers.*;
 import lanse.bluescript.types.primitives.string.BlueString;
@@ -23,22 +23,22 @@ public class BlueScriptMathEvaluator {
                 throw error("Expected booleans for " + operator);
             }
 
-            return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.booleanLogicOperators.get(operator).operation.apply(a.value(), b.value()));
+            return BuiltinCreator.builtinBool(BluescriptKeywords.booleanLogicOperators.get(operator).operation.apply(a.value(), b.value()));
         }
 
         //TODO: move into a ComparisonOperator class / enum
         if (!(left instanceof Numeric a) || !(right instanceof Numeric b)) {
             if (operator.equals("==")) {
-                return ClassManager.BuiltinCreator.builtinBool(Objects.equals(left, right));
+                return BuiltinCreator.builtinBool(Objects.equals(left, right));
             }
 
             if (operator.equals("!=")) {
-                return ClassManager.BuiltinCreator.builtinBool(!Objects.equals(left, right));
+                return BuiltinCreator.builtinBool(!Objects.equals(left, right));
             }
 
             if (operator.equals("+")){
                 if (left instanceof BlueString || right instanceof BlueString){
-                    return ClassManager.BuiltinCreator.builtinString(left.toString() + right.toString());
+                    return new BlueString(left.toString() + right.toString());
                 }
             }
 
@@ -76,14 +76,14 @@ public class BlueScriptMathEvaluator {
                     throw error("Bitwise operation produced a non-finite BigDecimal");
                 }
 
-                return ClassManager.BuiltinCreator.builtinBigDub(BigDecimal.valueOf(result));
+                return BuiltinCreator.builtinBigDub(BigDecimal.valueOf(result));
             }
 
             if (a instanceof BigInt || b instanceof BigInt) {
                 BigInteger x = new BigInteger(a.toString());
                 BigInteger y = new BigInteger(b.toString());
 
-                return ClassManager.BuiltinCreator.builtinBigInteger(switch (operator) {
+                return BuiltinCreator.builtinBigInteger(switch (operator) {
                     case "bor" -> x.or(y);
                     case "bxor" -> x.xor(y);
                     case "band" -> x.and(y);
@@ -109,7 +109,7 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return ClassManager.BuiltinCreator.builtinF64(Double.longBitsToDouble(bits));
+                return BuiltinCreator.builtinF64(Double.longBitsToDouble(bits));
             }
 
             if (a instanceof F32 || b instanceof F32) {
@@ -127,14 +127,14 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return ClassManager.BuiltinCreator.builtinF32(Float.intBitsToFloat(bits));
+                return BuiltinCreator.builtinF32(Float.intBitsToFloat(bits));
             }
 
             if (a instanceof I64 || b instanceof I64) {
                 long x = a.javaValue().longValue();
                 long y = b.javaValue().longValue();
 
-                return ClassManager.BuiltinCreator.builtinI64(switch (operator) {
+                return BuiltinCreator.builtinI64(switch (operator) {
                     case "bor" -> x | y;
                     case "bxor" -> x ^ y;
                     case "band" -> x & y;
@@ -148,7 +148,7 @@ public class BlueScriptMathEvaluator {
             int x = a.javaValue().intValue();
             int y = b.javaValue().intValue();
 
-            return ClassManager.BuiltinCreator.builtinI32(switch (operator) {
+            return BuiltinCreator.builtinI32(switch (operator) {
                 case "bor" -> x | y;
                 case "bxor" -> x ^ y;
                 case "band" -> x & y;
@@ -164,9 +164,9 @@ public class BlueScriptMathEvaluator {
                 BigDecimal y = new BigDecimal(b.toString());
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBigDub(BluescriptKeywords.binaryMathOperators.get(operator).applyBigDecimal.apply(x, y));
+                    return BuiltinCreator.builtinBigDub(BluescriptKeywords.binaryMathOperators.get(operator).applyBigDecimal.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyBigDecimal.apply(x, y));
+                    return BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyBigDecimal.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
@@ -176,9 +176,9 @@ public class BlueScriptMathEvaluator {
                 BigInteger y = new BigInteger(b.toString());
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBigInteger(BluescriptKeywords.binaryMathOperators.get(operator).applyBigInteger.apply(x, y));
+                    return BuiltinCreator.builtinBigInteger(BluescriptKeywords.binaryMathOperators.get(operator).applyBigInteger.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyBigInteger.apply(x, y));
+                    return BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyBigInteger.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
@@ -188,9 +188,9 @@ public class BlueScriptMathEvaluator {
                 double y = b.javaValue().doubleValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinF64(BluescriptKeywords.binaryMathOperators.get(operator).applyDouble.apply(x, y));
+                    return BuiltinCreator.builtinF64(BluescriptKeywords.binaryMathOperators.get(operator).applyDouble.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyDouble.apply(x, y));
+                    return BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyDouble.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
@@ -200,9 +200,9 @@ public class BlueScriptMathEvaluator {
                 float y = b.javaValue().floatValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinF32(BluescriptKeywords.binaryMathOperators.get(operator).applyFloat.apply(x, y));
+                    return BuiltinCreator.builtinF32(BluescriptKeywords.binaryMathOperators.get(operator).applyFloat.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyFloat.apply(x, y));
+                    return BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyFloat.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
@@ -212,9 +212,9 @@ public class BlueScriptMathEvaluator {
                 long y = b.javaValue().longValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinI64(BluescriptKeywords.binaryMathOperators.get(operator).applyLong.apply(x, y));
+                    return BuiltinCreator.builtinI64(BluescriptKeywords.binaryMathOperators.get(operator).applyLong.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-                    return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyLong.apply(x, y));
+                    return BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyLong.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
@@ -225,7 +225,7 @@ public class BlueScriptMathEvaluator {
 
         Integer result;
         if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
-            return ClassManager.BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyInteger.apply(x, y));
+            return BuiltinCreator.builtinBool(BluescriptKeywords.numericComparisonOperators.get(operator).applyInteger.apply(x, y));
         } else if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
             result = BluescriptKeywords.binaryMathOperators.get(operator).applyInteger.apply(x, y);
         }
@@ -233,7 +233,7 @@ public class BlueScriptMathEvaluator {
             throw error("Unsupported operator: " + operator);
         }
 
-        return ClassManager.BuiltinCreator.builtinI32(result);
+        return BuiltinCreator.builtinI32(result);
 //        int value = result;
 
         //Autocorrected by Java, cool when statements

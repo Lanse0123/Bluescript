@@ -19,7 +19,7 @@ public class U64Class extends NumericClass {
         if (!(argument instanceof U64 number)) {
             throw new RuntimeException("Cannot assign a " + argument.getClazz().getName() + " to an u64.");
         }
-        return new U64(this, number);
+        return new U64(number);
     }
 
     @Override

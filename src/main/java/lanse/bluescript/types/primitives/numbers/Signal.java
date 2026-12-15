@@ -1,31 +1,31 @@
 package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
+import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.BuiltinCreator;
 
 public class Signal extends Numeric {
     public static final int MAX_VALUE = 32;
     private byte value;
 
-    public Signal(BlueClass clazz, Signal other) {
-        super(clazz);
+    public Signal(Signal other) {
+        super(BuiltinClassManager.getSignalClass());
         this.value = other.value;
     }
 
-    public Signal(BlueClass clazz, byte value) {
-        super(clazz);
+    public Signal(byte value) {
+        super(BuiltinClassManager.getSignalClass());
         this.value = (byte) Math.clamp(value, 0, 32);
     }
 
     @Override
     public Numeric add(int amount) {
-        return new Signal(getClazz(), (byte) (value + amount));
+        return new Signal((byte) (value + amount));
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return ClassManager.BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
+        return BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
     }
 
     @Override

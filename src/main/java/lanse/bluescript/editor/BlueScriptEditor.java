@@ -12,7 +12,6 @@ import javax.swing.text.Element;
 import javax.swing.text.Highlighter;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
-import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.undo.UndoManager;
 import java.awt.*;
@@ -51,7 +50,7 @@ public class BlueScriptEditor {
     private boolean fileHasUnsavedChanges;
     private boolean loadingFile;
 
-    private record FileNode(Path path) {}
+    public record FileNode(Path path) {}
 
     public void openEditor(Object parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
         Settings.loadSettings();
@@ -148,7 +147,7 @@ public class BlueScriptEditor {
             frame.setVisible(true);
         }
 
-        refreshProjectTree();
+        EditorUtils.refreshProjectTree(projectTree, projectPath);
     }
 
     private JPanel createTopBar() {
@@ -298,11 +297,17 @@ public class BlueScriptEditor {
             }
         });
 
-        projectTree.addTreeSelectionListener(_ -> {
-            Object selected = projectTree.getLastSelectedPathComponent();
-
-            if (selected instanceof DefaultMutableTreeNode treeNode && treeNode.getUserObject() instanceof FileNode(Path path) && Files.isRegularFile(path)) {
-                openFile(path);
+        projectTree.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                handleProjectTreeClick(e);
+            }
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                // Some platforms trigger popup menus on mouse release instead.
+                if (e.isPopupTrigger()) {
+                    handleProjectTreeClick(e);
+                }
             }
         });
 
@@ -377,35 +382,6 @@ public class BlueScriptEditor {
         });
 
         return status;
-    }
-
-    private void refreshProjectTree() {
-        DefaultMutableTreeNode root = buildDirectoryTree(projectPath);
-        projectTree.setModel(new DefaultTreeModel(root));
-        projectTree.expandPath(new TreePath(root.getPath()));
-    }
-
-    private DefaultMutableTreeNode buildDirectoryTree(Path path) {
-        DefaultMutableTreeNode node = new DefaultMutableTreeNode(new FileNode(path));
-
-        if (!Files.isDirectory(path)) {
-            return node;
-        }
-
-        try (Stream<Path> stream = Files.list(path)) {
-            //Water
-            List<Path> children = stream.sorted(Comparator.comparing((Path p) -> !Files.isDirectory(p)).thenComparing(p -> p.getFileName().toString().toLowerCase(Locale.ROOT))).toList();
-
-            for (Path child : children) {
-                node.add(buildDirectoryTree(child));
-            }
-
-        } catch (IOException e) {
-            System.err.println("Could not read directory: " + path);
-            e.printStackTrace();
-        }
-
-        return node;
     }
 
     private void selectFile(Path file) {
@@ -546,7 +522,7 @@ public class BlueScriptEditor {
 
         editor.setText("");
         updateFileLabel();
-        refreshProjectTree();
+        refreshProjectTree(projectTree, projectPath);
 
         if (parent != null) {
             parent.setTitle("BlueScript - " + projectPath.getFileName());
@@ -579,7 +555,7 @@ public class BlueScriptEditor {
 
             editor.setText("");
             updateFileLabel();
-            refreshProjectTree();
+            refreshProjectTree(projectTree, projectPath);
 
             if (parent != null) {
                 parent.setTitle("BlueScript - " + projectPath.getFileName());
@@ -817,6 +793,31 @@ public class BlueScriptEditor {
         } catch (IOException e) {
             throw new RuntimeException("The looks at which this apparent situation has thrown us into conclusively demonstrates" +
                     "that I have FAILED to locate one of the bong files within the bounds of this project!", e);
+        }
+    }
+
+    private void handleProjectTreeClick(MouseEvent e) {
+        TreePath treePath = projectTree.getPathForLocation(e.getX(), e.getY());
+
+        if (treePath == null) {
+            return;
+        }
+
+        projectTree.setSelectionPath(treePath);
+
+        Object selected = treePath.getLastPathComponent();
+
+        if (!(selected instanceof DefaultMutableTreeNode treeNode) || !(treeNode.getUserObject() instanceof FileNode(Path path))) {
+            return;
+        }
+
+        if (SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) {
+            EditorUtils.openRightClickMenu(path, e.getX(), e.getY(), projectTree);
+            return;
+        }
+
+        if (SwingUtilities.isLeftMouseButton(e) && Files.isRegularFile(path)) {
+            openFile(path);
         }
     }
 }

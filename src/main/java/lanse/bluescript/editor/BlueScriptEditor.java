@@ -802,4 +802,21 @@ public class BlueScriptEditor {
         //TODO - stop current file
         terminal.programRunning = false;
     }
+
+    public Path getCodeDirectoryPath() {
+        try (Stream<Path> paths = Files.walk(projectPath)) {
+            return paths.filter(Files::isDirectory).filter(path -> path.getFileName().toString().startsWith("src")).findFirst().orElse(null);
+        } catch (IOException e) {
+            throw new RuntimeException("It appears that I have FAILED to locate code directory!", e);
+        }
+    }
+
+    public Path getBongFilePath() {
+        try (Stream<Path> paths = Files.walk(projectPath)) {
+            return paths.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().endsWith(".bong")).findFirst().orElse(null);
+        } catch (IOException e) {
+            throw new RuntimeException("The looks at which this apparent situation has thrown us into conclusively demonstrates" +
+                    "that I have FAILED to locate one of the bong files within the bounds of this project!", e);
+        }
+    }
 }

@@ -2,7 +2,7 @@ package lanse.bluestone_os;
 
 import lanse.bluestone_os.components.DesktopComponent;
 
-import static lanse.bluestone_os.DesktopAppTypes.*;
+import static lanse.bluestone_os.DesktopAppTypes.BUILT_IN;
 
 public class DesktopAppLoader {
 

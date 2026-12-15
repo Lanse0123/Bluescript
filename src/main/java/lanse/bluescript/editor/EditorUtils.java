@@ -150,12 +150,9 @@ public class EditorUtils {
             return;
         }
 
-        int result = JOptionPane.showConfirmDialog(
-                projectTree,
-                "Are you sure you want to delete:\n" + path.getFileName() + "?",
-                "Confirm Delete",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
+        int result = JOptionPane.showConfirmDialog(projectTree,
+                "Are you sure you want to delete:\n" + path.getFileName() + "?", "Confirm Delete",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE
         );
 
         if (result != JOptionPane.YES_OPTION) return;
@@ -241,11 +238,7 @@ public class EditorUtils {
     private static void renameFile(Path path, JTree projectTree) {
         String oldName = path.getFileName().toString();
 
-        String newName = JOptionPane.showInputDialog(
-                projectTree,
-                "Enter the new name:",
-                oldName
-        );
+        String newName = JOptionPane.showInputDialog(projectTree, "Enter the new name:", oldName);
 
         if (newName == null) return;
 

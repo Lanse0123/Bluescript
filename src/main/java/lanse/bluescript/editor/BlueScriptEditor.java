@@ -1,6 +1,7 @@
 package lanse.bluescript.editor;
 
 import lanse.Settings;
+import lanse.bex.BexTheBuilder;
 import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
@@ -179,24 +180,34 @@ public class BlueScriptEditor {
         JPanel center = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         center.setOpaque(false);
 
-        //TODO - shouldn't be text
         JButton run = createButton("▶");
-        run.setBackground(new Color(45, 125, 65));
-        run.setForeground(Color.WHITE);
-        run.setFont(run.getFont().deriveFont(Font.BOLD));
-
-        run.addActionListener(_ -> runCurrentFile());
-
-        center.add(run);
-
-        //TODO - also shouldn't be text
+        JButton debug = createButton("\uD83E\uDD8B");
+        JButton build = createButton("\uD83D\uDD28");
         JButton stop = createButton("■");
+
+        run.setBackground(new Color(45, 125, 65));
+        debug.setBackground(new Color(93, 125, 45));
+        build.setBackground(new Color(189, 169, 42));
         stop.setBackground(new Color(189, 42, 42));
+
+        run.setForeground(Color.WHITE);
+        debug.setForeground(Color.WHITE);
+        build.setForeground(Color.WHITE);
         stop.setForeground(Color.WHITE);
+
+        run.setFont(run.getFont().deriveFont(Font.BOLD));
+        debug.setFont(debug.getFont().deriveFont(Font.BOLD));
+        build.setFont(build.getFont().deriveFont(Font.BOLD));
         stop.setFont(stop.getFont().deriveFont(Font.BOLD));
 
+        run.addActionListener(_ -> runCurrentFile(false));
+        debug.addActionListener(_ -> runCurrentFile(true));
+        build.addActionListener(_ -> buildProject());
         stop.addActionListener(_ -> stopCurrentFile());
 
+        center.add(run);
+        center.add(debug);
+        center.add(build);
         center.add(stop);
 
         fileLabel = new JLabel("No file open");
@@ -670,10 +681,17 @@ public class BlueScriptEditor {
         return Character.isLetterOrDigit(c) || c == '_';
     }
 
+    private void buildProject() {
+        try {
+            BexTheBuilder.build();
+        } catch (Exception e){
+            System.err.println("Failed to build project: " + e);
+        }
+    }
 
     //TODO - below code is wrong ai slop probably
 
-    private void runCurrentFile() {
+    private void runCurrentFile(boolean shouldDebug) {
         if (terminal.programRunning) {
             return;
         }

@@ -79,7 +79,9 @@ public class BlueDesktop {
                         int x = compJson.getInt("x");
                         int y = compJson.getInt("y");
                         boolean isFolder = compJson.getBoolean("isFolder");
-                        desktopPanel.addComponent(new DesktopComponent(name, isFolder, x, y, null, desktopPanel));
+                        DesktopAppTypes type = DesktopAppTypes.valueOf(compJson.getString("type"));
+
+                        desktopPanel.addComponent(new DesktopComponent(name, isFolder, x, y, type,null, desktopPanel));
 
                         hasLoadedAnything = true;
                     }
@@ -115,6 +117,7 @@ public class BlueDesktop {
                         compJson.put("x", desktopComponent.x);
                         compJson.put("y", desktopComponent.y);
                         compJson.put("isFolder", desktopComponent.isFolder);
+                        compJson.put("type", desktopComponent.type);
 
                         //TODO - also needs to somehow save and load their actions
 

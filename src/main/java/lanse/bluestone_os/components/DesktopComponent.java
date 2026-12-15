@@ -1,5 +1,6 @@
 package lanse.bluestone_os.components;
 
+import lanse.bluestone_os.DesktopAppTypes;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.utils.TextureKey;
 
@@ -15,13 +16,15 @@ public class DesktopComponent extends InteractableComponent {
     public boolean isHighlighted = false;
     protected BufferedImage icon;
     protected Runnable action;
+    public DesktopAppTypes type;
 
     /**
      * If action is null, it will try to run the default BlueScript action.
      **/
-    public DesktopComponent(String name, boolean isFolder, int centerX, int centerY, Runnable action, DesktopPanel parent) {
+    public DesktopComponent(String name, boolean isFolder, int centerX, int centerY, DesktopAppTypes type, Runnable action, DesktopPanel parent) {
         super(30, 30, centerX, centerY, name, parent);
         this.isFolder = isFolder;
+        this.type = type;
 
         if (isFolder) {
             this.icon = TextureKey.getTexture("images/assets/folder.png");
@@ -51,6 +54,12 @@ public class DesktopComponent extends InteractableComponent {
                 if (action != null) {
                     action.run();
                 } else {
+                    Runnable runny = DesktopAppTypes.getAction(type, name);
+                    if (runny != null){
+                        runny.run();
+                        return;
+                    }
+
                     //TODO - run file
                     // If it's internal name ends in bs, have the BlueScript interpreter run that file where the base is
                     // somewhere in %appdata% for the bluestoneOS

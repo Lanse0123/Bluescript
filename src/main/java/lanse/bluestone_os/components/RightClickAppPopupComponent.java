@@ -5,6 +5,8 @@ import lanse.bluestone_os.DesktopPanel;
 
 import java.util.List;
 
+import static lanse.bluestone_os.DesktopAppTypes.BUILT_IN;
+
 public class RightClickAppPopupComponent extends PopupComponent {
 
     //TODO - add more options or something (also fix Duplicate, it is wrong)
@@ -12,7 +14,7 @@ public class RightClickAppPopupComponent extends PopupComponent {
         super(width, height, centerX, centerY, "Right Click", parent, List.of(
                 new PopupOption("Rename", () -> {}),
                 new PopupOption("Delete", () -> {}),
-                new PopupOption("Duplicate", () -> parent.addComponent(new DesktopComponent("Duplicate", false, centerX, centerY, null, parent)))
+                new PopupOption("Duplicate", () -> parent.addComponent(new DesktopComponent("Duplicate", false, centerX, centerY, BUILT_IN,null, parent)))
         ));
     }
 }

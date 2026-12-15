@@ -1,6 +1,9 @@
 package lanse.bluestone_os;
 
+import lanse.bluescript.Main;
 import lanse.bluestone_os.components.DesktopComponent;
+
+import java.util.Optional;
 
 public class DesktopAppLoader {
 
@@ -13,8 +16,10 @@ public class DesktopAppLoader {
         //TODO - should open a window that brings you to a Sentient Popcorn Kernel
         parent.addComponent(new DesktopComponent("Kernel", false, 50, 80, null, parent));
 
-        //TODO - open Bluescript IDE
-        parent.addComponent(new DesktopComponent("BS Editor", false, 50, 150, null, parent));
+        //TODO - parent should be this desktopPanel
+        parent.addComponent(new DesktopComponent("BS Editor", false, 50, 150,
+                () -> Main.blueScriptEditor.openEditor(parent, Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false),
+                parent));
 
         //TODO - open Notepad but its like an old scroll / tome
         parent.addComponent(new DesktopComponent("Tome", false, 50, 220, null, parent));

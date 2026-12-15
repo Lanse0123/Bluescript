@@ -2,6 +2,8 @@ package lanse.bluescript.editor;
 
 import lanse.Settings;
 import lanse.bluescript.BlueProgramInterpreter;
+import lanse.bluestone_os.BluestoneOS;
+import lanse.bluestone_os.DesktopPanel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -51,11 +53,16 @@ public class BlueScriptEditor {
 
     private record FileNode(Path path) {}
 
-    public void openEditor(Optional<JFrame> parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
+    public void openEditor(Object parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
         Settings.loadSettings();
 
         SwingUtilities.invokeLater(() -> {
-            this.parent = parent.orElse(null);
+            switch (parent) {
+                case null -> this.parent = null;
+                case JFrame jframe -> this.parent = jframe;
+                case DesktopPanel _ -> this.parent = BluestoneOS.getFrame();
+                default -> throw new RuntimeException("Parent must be a JFrame or DesktopPanel. ");
+            }
 
             Path selectedPath;
 

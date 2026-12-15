@@ -116,6 +116,8 @@ public class BlueDesktop {
                         compJson.put("y", desktopComponent.y);
                         compJson.put("isFolder", desktopComponent.isFolder);
 
+                        //TODO - also needs to somehow save and load their actions
+
                         components.put(compJson);
                     }
                 }

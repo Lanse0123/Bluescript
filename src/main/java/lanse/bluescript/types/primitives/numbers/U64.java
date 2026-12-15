@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
 
 import java.math.BigInteger;
 
@@ -30,7 +29,7 @@ public class U64 extends Numeric {
     }
 
     @Override
-    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator) {
+    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
         return null;
     }
 

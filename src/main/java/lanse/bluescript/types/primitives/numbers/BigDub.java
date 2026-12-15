@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
 
 import java.math.BigDecimal;
 
@@ -44,7 +43,7 @@ public class BigDub extends Numeric {
         return value.compareTo(other.value);
     }
 
-    public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator) {
+    public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
         return new BigDub(getClazz(), function.applyBigDecimal.apply(value));
     }
 

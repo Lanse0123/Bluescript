@@ -26,8 +26,8 @@ public class U8 extends Numeric {
     }
 
     @Override
-    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator) {
-        return builtinCreator.builtinF64(function.applyLong.applyAsDouble(value));
+    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
+        return ClassManager.BuiltinCreator.builtinF64(function.applyLong.applyAsDouble(value));
     }
 
     @Override

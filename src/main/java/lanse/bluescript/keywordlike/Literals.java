@@ -4,29 +4,29 @@ import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.ClassManager;
 
 import java.util.Random;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 public enum Literals {
-    TRUE("true", (builtinCreator) -> builtinCreator.builtinBool(true)),
-    FALSE("false", (builtinCreator) -> builtinCreator.builtinBool(false)),
-    MAYBE("maybe", (builtinCreator) -> builtinCreator.builtinBool(RandomContainer.RANDOM.nextBoolean())),
-    PROBABLY("probably", (builtinCreator) -> builtinCreator.builtinBool(RandomContainer.RANDOM.nextInt(100) < 95)),
-    UNLIKELY("unlikely", (builtinCreator) -> builtinCreator.builtinBool(RandomContainer.RANDOM.nextInt(100) > 95)),
-    NULL("null", (builtinCreator) -> null),
-    UNDEFINED("undefined", (builtinCreator) -> null),
-    PI("PI", (builtinCreator) -> builtinCreator.builtinF64(Math.PI)),
-    E("E", (builtinCreator) -> builtinCreator.builtinF64(Math.E)),
-    TAU("TAU", (builtinCreator) -> builtinCreator.builtinF64(Math.TAU));
+    TRUE("true", () -> ClassManager.BuiltinCreator.builtinBool(true)),
+    FALSE("false", () -> ClassManager.BuiltinCreator.builtinBool(false)),
+    MAYBE("maybe", () -> ClassManager.BuiltinCreator.builtinBool(RandomContainer.RANDOM.nextBoolean())),
+    PROBABLY("probably", () -> ClassManager.BuiltinCreator.builtinBool(RandomContainer.RANDOM.nextInt(100) < 95)),
+    UNLIKELY("unlikely", () -> ClassManager.BuiltinCreator.builtinBool(RandomContainer.RANDOM.nextInt(100) > 95)),
+    NULL("null", () -> null),
+    UNDEFINED("undefined", () -> null),
+    PI("PI", () -> ClassManager.BuiltinCreator.builtinF64(Math.PI)),
+    E("E", () -> ClassManager.BuiltinCreator.builtinF64(Math.E)),
+    TAU("TAU", () -> ClassManager.BuiltinCreator.builtinF64(Math.TAU));
 
     private static class RandomContainer {
         private static final Random RANDOM = new Random();
     }
 
-    Literals(String name, Function<ClassManager.BuiltinCreator, BlueObject> supplier) {
+    Literals(String name, Supplier<BlueObject> supplier) {
         this.name = name;
         this.supplier = supplier;
     }
 
     public final String name;
-    public final Function<ClassManager.BuiltinCreator, BlueObject> supplier;
+    public final Supplier<BlueObject> supplier;
 }

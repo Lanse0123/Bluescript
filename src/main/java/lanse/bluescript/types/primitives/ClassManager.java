@@ -92,14 +92,6 @@ public class ClassManager {
         return classes.get(type);
     }
 
-    public BuiltinCreator builtinCreator() {
-        return new BuiltinCreator();
-    }
-
-    public BuiltinClassGetter builtinClassGetter() {
-        return new BuiltinClassGetter();
-    }
-
     public void addClass(String name, BluescriptClass bluescriptClass) {
         classes.putIfAbsent(name, bluescriptClass);
         String[] parts = name.split("\\.");
@@ -130,53 +122,51 @@ public class ClassManager {
 
     public static class BuiltinCreator {
 
-        private BuiltinCreator() {}
-
-        public BlueString builtinString(String text) {
+        public static BlueString builtinString(String text) {
             return BuiltinClassManager.getStringClass().string(text);
         }
 
-        public F32 builtinF32(float value) {
+        public static F32 builtinF32(float value) {
             return BuiltinClassManager.getF32Class().builtin(value);
         }
 
-        public F64 builtinF64(double value) {
+        public static F64 builtinF64(double value) {
             return BuiltinClassManager.getF64Class().builtin(value);
         }
 
-        public I32 builtinI32(int value) {
+        public static I32 builtinI32(int value) {
             return BuiltinClassManager.getI32Class().builtin(value);
         }
 
-        public I64 builtinI64(long value) {
+        public static I64 builtinI64(long value) {
             return BuiltinClassManager.getI64Class().builtin(value);
         }
 
-        public U8 builtinU8(byte value) {
+        public static U8 builtinU8(byte value) {
             return BuiltinClassManager.getU8Class().builtin(value);
         }
 
-        public BigInt builtinBigInteger(BigInteger value) {
+        public static BigInt builtinBigInteger(BigInteger value) {
             return BuiltinClassManager.getBigIntClass().builtin(value);
         }
 
-        public BigDub builtinBigDub(BigDecimal value) {
+        public static BigDub builtinBigDub(BigDecimal value) {
             return BuiltinClassManager.getBigDubClass().builtin(value);
         }
 
-        public Bool builtinBool(boolean value) {
+        public static Bool builtinBool(boolean value) {
             return BuiltinClassManager.getBoolClass().builtin(value);
         }
 
-        public BlueList builtinList(List<BlueObject> list) {
+        public static BlueList builtinList(List<BlueObject> list) {
             return BuiltinClassManager.getBlueListClass().newInstance(list, null);
         }
 
-        public BlueMap builtinMap(Map<BlueObject, BlueObject> values) {
+        public static BlueMap builtinMap(Map<BlueObject, BlueObject> values) {
             return BuiltinClassManager.getBlueMapClass().newMap(values);
         }
 
-        public BlueMapPool builtinMapPool(Map<BlueObject, BlueList> values) {
+        public static BlueMapPool builtinMapPool(Map<BlueObject, BlueList> values) {
             return BuiltinClassManager.getBlueMapPoolClass().newPool(values);
         }
     }

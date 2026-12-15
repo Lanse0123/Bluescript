@@ -25,11 +25,11 @@ public class Sort extends BuiltinMacro {
             throw BlueScriptInterpreter.error("sort() requires a list", callNode);
         }
 
-        sortList(list, callNode.line(), interpreter.builtinCreator());
+        sortList(list, callNode.line());
         return null;
     }
 
-    public static void sortList(BlueList list, int line, ClassManager.BuiltinCreator builtinCreator) {
+    public static void sortList(BlueList list, int line) {
         list.sortWith((a, b) -> {
             if (a == b) {
                 return 0;
@@ -47,8 +47,8 @@ public class Sort extends BuiltinMacro {
             switch (a) {
                 case Numeric x when b instanceof Numeric y -> {
                     if (x instanceof BigDub || y instanceof BigDub) {
-                        BigDub left = x instanceof BigDub d ? d : builtinCreator.builtinBigDub(new BigDecimal(x.toString()));
-                        BigDub right = y instanceof BigDub d ? d : builtinCreator.builtinBigDub(new BigDecimal(y.toString()));
+                        BigDub left = x instanceof BigDub d ? d : ClassManager.BuiltinCreator.builtinBigDub(new BigDecimal(x.toString()));
+                        BigDub right = y instanceof BigDub d ? d : ClassManager.BuiltinCreator.builtinBigDub(new BigDecimal(y.toString()));
                         return left.compareTo(right);
                     }
 

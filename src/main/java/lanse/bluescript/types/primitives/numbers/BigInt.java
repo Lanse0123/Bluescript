@@ -52,8 +52,8 @@ public class BigInt extends Numeric {
         return value.compareTo(other.value);
     }
 
-    public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator) {
-        return builtinCreator.builtinBigDub(function.applyBigInteger.apply(value));
+    public BigDub evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
+        return ClassManager.BuiltinCreator.builtinBigDub(function.applyBigInteger.apply(value));
     }
 
     @Override

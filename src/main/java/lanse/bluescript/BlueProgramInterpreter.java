@@ -57,14 +57,6 @@ public class BlueProgramInterpreter {
         return classManager.createClassObject(type);
     }
 
-    public ClassManager.BuiltinCreator getBuiltinCreator() {
-        return classManager.builtinCreator();
-    }
-
-    public ClassManager.BuiltinClassGetter getBuiltinClassGetter() {
-        return classManager.builtinClassGetter();
-    }
-
     private void loadInterpreterForClass(String objectClass) {
         while (getInterpreter(objectClass) == null && objectClass.indexOf('.') != -1) {
             objectClass = objectClass.substring(0, objectClass.lastIndexOf('.'));

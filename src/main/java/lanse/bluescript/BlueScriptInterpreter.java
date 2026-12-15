@@ -29,10 +29,6 @@ import java.util.*;
 // interprets a file
 public class BlueScriptInterpreter {
 
-    public ClassManager.BuiltinCreator builtinCreator() {
-        return programInterpreter.getBuiltinCreator();
-    }
-
     public record ParameterData(String name, BlueClass expectedType, boolean isFinal) {
         public VariableCollection.VariableData resolve(BlueObject value) throws UnlocatedBlueScriptException {
             return new VariableCollection.VariableData(expectedType, value, isFinal);
@@ -206,7 +202,7 @@ public class BlueScriptInterpreter {
                 }
 
                 //TODO: optimize for when it can be a long or smaller
-                BigInt count = builtinCreator().builtinBigInteger(new BigInteger(value.toString()));
+                BigInt count = ClassManager.BuiltinCreator.builtinBigInteger(new BigInteger(value.toString()));
 
 //                try {
 //                    count = new BigDecimal(number.toString()).longValueExact();
@@ -218,7 +214,7 @@ public class BlueScriptInterpreter {
                     throw error("Loop count cannot be negative", node);
                 }
 
-                BigInt current = programInterpreter.getBuiltinCreator().builtinBigInteger(BigInteger.ZERO);
+                BigInt current = ClassManager.BuiltinCreator.builtinBigInteger(BigInteger.ZERO);
                 while (current.compareTo(count) < 0) {
                     Flow flow = execute(body, arguments.childScope());
 
@@ -382,17 +378,17 @@ public class BlueScriptInterpreter {
                 String text = node.value();
 
                 try {
-                    yield Numeric.parseGenericNumber(text, programInterpreter.getBuiltinCreator());
+                    yield Numeric.parseGenericNumber(text);
                 } catch (UnlocatedBlueScriptException e) {
                     throw locateError(e, node);
                 }
             }
 
-            case STRING -> programInterpreter.getBuiltinCreator().builtinString(node.value());
+            case STRING -> ClassManager.BuiltinCreator.builtinString(node.value());
 
-            case LITERAL -> BluescriptKeywords.literals.get(node).supplier.apply(programInterpreter.getBuiltinCreator());
+            case LITERAL -> BluescriptKeywords.literals.get(node).supplier.get();
 
-            case RANDOM -> BluescriptKeywords.randoms.get(node).supplier.apply(programInterpreter.getBuiltinCreator());
+            case RANDOM -> BluescriptKeywords.randoms.get(node).supplier.get();
 
             case NAME -> {
                 //TODO - try catch is slow, also fix
@@ -414,7 +410,7 @@ public class BlueScriptInterpreter {
                     // TODO: why can we not just call with a direct operator instead of having to reconstruct the string
                     // Please refactor so that can happen :)
                     String mathOperator = BluescriptKeywords.assignmentMathOperators.get(operator).operator.symbol;
-                    value = BlueScriptMathEvaluator.evaluateBinary(oldValue, value, mathOperator, programInterpreter.getBuiltinCreator());
+                    value = BlueScriptMathEvaluator.evaluateBinary(oldValue, value, mathOperator);
 
                     value = assignTo(node, value, arguments);
 
@@ -437,11 +433,11 @@ public class BlueScriptInterpreter {
                     }
 
                     if (operator.equals("AND") && !value.value()) {
-                        yield programInterpreter.getBuiltinCreator().builtinBool(false);
+                        yield ClassManager.BuiltinCreator.builtinBool(false);
                     }
 
                     if (operator.equals("OR") && value.value()) {
-                        yield programInterpreter.getBuiltinCreator().builtinBool(true);
+                        yield ClassManager.BuiltinCreator.builtinBool(true);
                     }
                 }
 
@@ -452,7 +448,7 @@ public class BlueScriptInterpreter {
                     yield leftString.concat(rightString);
                 }
 
-                yield BlueScriptMathEvaluator.evaluateBinary(left, right, operator, programInterpreter.getBuiltinCreator());
+                yield BlueScriptMathEvaluator.evaluateBinary(left, right, operator);
             }
 
             case LIST -> {
@@ -462,7 +458,7 @@ public class BlueScriptInterpreter {
                     values.add(evaluate(child, arguments));
                 }
 
-                yield programInterpreter.getBuiltinCreator().builtinList(values);
+                yield ClassManager.BuiltinCreator.builtinList(values);
             }
 
             case MAP -> {
@@ -484,10 +480,10 @@ public class BlueScriptInterpreter {
                 }
 
                 if (poolValues != null) {
-                    yield programInterpreter.getBuiltinCreator().builtinMapPool(poolValues);
+                    yield ClassManager.BuiltinCreator.builtinMapPool(poolValues);
                 }
                 else {
-                    yield programInterpreter.getBuiltinCreator().builtinMap(values);
+                    yield ClassManager.BuiltinCreator.builtinMap(values);
                 }
             }
 

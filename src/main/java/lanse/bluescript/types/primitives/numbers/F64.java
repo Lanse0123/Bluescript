@@ -2,7 +2,6 @@ package lanse.bluescript.types.primitives.numbers;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.primitives.ClassManager;
 
 public class F64 extends Numeric {
     private double value;
@@ -28,7 +27,7 @@ public class F64 extends Numeric {
     }
 
     @Override
-    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator) {
+    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
         return new F64(getClazz(), function.applyDouble.apply(value));
     }
 

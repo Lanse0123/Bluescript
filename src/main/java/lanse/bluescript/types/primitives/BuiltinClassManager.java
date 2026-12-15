@@ -37,6 +37,7 @@ public final class BuiltinClassManager {
     private static final I32Class i32Class = new I32Class();
     private static final I64Class i64Class = new I64Class();
     private static final U8Class u8Class = new U8Class();
+    private static final U32Class u32Class = new U32Class();
     private static final BigIntClass bigIntClass = new BigIntClass();
     private static final BigDubClass bigDubClass = new BigDubClass();
     private static final BlueListClass blueListClass = new BlueListClass();
@@ -47,7 +48,7 @@ public final class BuiltinClassManager {
     static {
         //Level 0 classes: no dependencies
         registerClasses(boolClass, stringClass, f32Class, f64Class, i32Class, i64Class, u8Class,
-                new U32Class(), new U64Class(), new SignalClass(), bigIntClass, bigDubClass, blueListClass,
+                u32Class, new U64Class(), new SignalClass(), bigIntClass, bigDubClass, blueListClass,
                 blueMapClass, blueMapPoolClass, new LagTesterClass(), blueThreadClass, new BlueThreadPoolClass(blueThreadClass)
         );
         //Level 1 classes: can only depend on level 0 classes
@@ -111,6 +112,10 @@ public final class BuiltinClassManager {
 
     public static U8Class getU8Class() {
         return u8Class;
+    }
+
+    public static U32Class getU32Class() {
+        return u32Class;
     }
 
     public static BigIntClass getBigIntClass() {

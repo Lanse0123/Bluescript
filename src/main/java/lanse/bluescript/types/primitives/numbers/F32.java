@@ -23,8 +23,8 @@ public class F32 extends Numeric {
     }
 
     @Override
-    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function, ClassManager.BuiltinCreator builtinCreator) {
-        return builtinCreator.builtinF64(function.applyDouble.apply(value));
+    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
+        return ClassManager.BuiltinCreator.builtinF64(function.applyDouble.apply(value));
     }
 
     @Override

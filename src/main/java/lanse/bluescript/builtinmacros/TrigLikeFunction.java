@@ -15,6 +15,6 @@ public abstract class TrigLikeFunction extends BuiltinMacro {
 
         BlueObject argument = interpreter.evaluate(callNode.children().get(1), argumentContext);
 
-        return BlueScriptMathEvaluator.evaluateMath(function, argument, callNode.line(), interpreter.builtinCreator());
+        return BlueScriptMathEvaluator.evaluateMath(function, argument, callNode.line());
     }
 }

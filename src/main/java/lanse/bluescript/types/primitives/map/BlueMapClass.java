@@ -15,8 +15,7 @@ public class BlueMapClass extends BlueClass {
         return new BlueMap(map);
     }
 
-    @Override
-    public BlueMap newInstance(List<BlueObject> arguments, BlueClass subclass) {
+    private BlueMap newInstance(List<BlueObject> arguments, BlueClass subclass) {
         return null;
     }
 }

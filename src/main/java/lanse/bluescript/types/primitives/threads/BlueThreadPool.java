@@ -1,20 +1,41 @@
 package lanse.bluescript.types.primitives.threads;
 
+import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.list.BlueList;
+import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.string.BlueString;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BlueThreadPool extends GenericThread {
     private final List<BlueThread> workerThreads;
 
-    public BlueThreadPool(BlueString name, List<BlueThread> workerThreads) {
+    //TODO: generics save us from this hell
+    public BlueThreadPool(BlueString name, BlueList workerThreads) throws UnlocatedBlueScriptException {
         super(BuiltinClassManager.getThreadPoolClass(), name);
-        this.workerThreads = workerThreads;
+        this.workerThreads = new ArrayList<>(workerThreads.javaSize());
+        for (BlueObject object : workerThreads) {
+            if (!(object instanceof BlueThread thread)) {
+                throw BlueScriptInterpreter.error("All arguments in the list must be threads, but got a " + object.getClazz().getSimpleName());
+            }
+            this.workerThreads.add(thread);
+        }
+    }
+
+    public BlueThreadPool(BlueString name, U32 numThreads) {
+        super(BuiltinClassManager.getThreadPoolClass(), name);
+        this.workerThreads = new ArrayList<>(numThreads.javaSignedIntValue());
+        for (int i = 0; i < numThreads.javaSignedIntValue(); i++) {
+            workerThreads.add(new BlueThread(name.concat("-" + i)));
+        }
     }
 
     @Override
-    protected void runThread() {
+    public void runThread() {
         while (true) {
             try {
                 Runnable nextTask = queuedTasks.take();

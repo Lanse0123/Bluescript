@@ -1,7 +1,7 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.gametypes.gui.Window;
+import lanse.bluescript.types.primitives.threads.BlueThreadPool;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(Window.class);
+        convert(BlueThreadPool.class);
     }
 
     public static void convert(Class<?> clazz) {
@@ -22,7 +22,7 @@ public class GenericBlueBridgeConverter {
         System.out.println("privileged class " + className + " {\n");
 
         for (Constructor<?> constructor : clazz.getDeclaredConstructors()) {
-            System.out.println("    privileged " + className + "(" + args(constructor.getParameters()) + ");\n");
+            System.out.println("    privileged function " + className + "(" + args(constructor.getParameters()) + ");\n");
         }
 
         for (Method method : clazz.getDeclaredMethods()) {

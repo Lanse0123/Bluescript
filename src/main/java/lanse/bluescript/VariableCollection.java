@@ -5,8 +5,8 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class VariableCollection {
@@ -36,7 +36,17 @@ public class VariableCollection {
                 return null;
             }
             if (declaredType.hasImplicitConstructorFor(newValue.getClazz())) {
-                newValue = declaredType.newInstance(List.of(newValue), null);
+                try {
+                    newValue = declaredType.objectClass().getConstructor(newValue.getClass()).newInstance(newValue);
+                } catch (InstantiationException e) {
+                    throw BlueScriptInterpreter.error("Implicit constructor " + declaredType.getSimpleName() + "(" + newValue.getClazz().getSimpleName() + ") declared but " + declaredType.objectClass().getSimpleName() + " is abstract: should" + newValue.getClazz().getSimpleName() + " extend it instead?");
+                } catch (IllegalAccessException e) {
+                    throw BlueScriptInterpreter.error("Implicit constructor " + declaredType.getSimpleName() + "(" + newValue.getClazz().getSimpleName() + ") declared but not accessible: it should probably be public");
+                } catch (InvocationTargetException e) {
+                    throw BlueScriptInterpreter.error(e.getCause().getMessage());
+                } catch (NoSuchMethodException e) {
+                    throw BlueScriptInterpreter.error("Implicit constructor " + declaredType.getSimpleName() + "(" + newValue.getClazz().getSimpleName() + ") declared but does not exist");
+                }
             }
             return newValue;
         }

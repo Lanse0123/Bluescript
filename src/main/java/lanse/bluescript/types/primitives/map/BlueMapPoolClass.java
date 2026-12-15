@@ -1,11 +1,9 @@
 package lanse.bluescript.types.primitives.map;
 
-import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.list.BlueList;
 
-import java.util.List;
 import java.util.Map;
 
 public class BlueMapPoolClass extends BlueClass {
@@ -17,8 +15,4 @@ public class BlueMapPoolClass extends BlueClass {
         return new BlueMapPool(map);
     }
 
-    @Override
-    public BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException {
-        return null;
-    }
 }

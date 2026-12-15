@@ -46,8 +46,8 @@ public final class BuiltinClassManager {
     private static final BlueMapClass blueMapClass = new BlueMapClass();
     private static final BlueMapPoolClass blueMapPoolClass = new BlueMapPoolClass();
     private static final LagTesterClass lagTesterClass = new LagTesterClass();
-    private static final BlueThreadClass blueThreadClass = new BlueThreadClass();
-    private static final BlueThreadPoolClass blueThreadPoolClass = new BlueThreadPoolClass(blueThreadClass);
+    private static final BlueThreadClass blueThreadClass;
+    private static final BlueThreadPoolClass blueThreadPoolClass;
     private static final TextureKeyClass textureKeyClass;
     private static final BlueStackClass blueStackClass;
     private static final WindowClass windowClass;
@@ -56,13 +56,15 @@ public final class BuiltinClassManager {
         //Level 0 classes: no dependencies
         registerClasses(boolClass, stringClass, signalClass, f32Class, f64Class, i32Class, i64Class, u8Class,
                 u32Class, u64Class, new SignalClass(), bigIntClass, bigDubClass, blueListClass,
-                blueMapClass, blueMapPoolClass, lagTesterClass, blueThreadClass, blueThreadPoolClass
+                blueMapClass, blueMapPoolClass, lagTesterClass
         );
         //Level 1 classes: can only depend on level 0 classes
         textureKeyClass = new TextureKeyClass();
         blueStackClass = new BlueStackClass();
         windowClass = new WindowClass();
-        registerClasses(textureKeyClass, blueStackClass, windowClass);
+        blueThreadClass = new BlueThreadClass();
+        blueThreadPoolClass = new BlueThreadPoolClass();
+        registerClasses(textureKeyClass, blueStackClass, windowClass, blueThreadClass, blueThreadPoolClass);
         //TODO: how to have self-referential privileged classes?
     }
 

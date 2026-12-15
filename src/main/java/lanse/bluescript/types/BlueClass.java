@@ -1,10 +1,8 @@
 package lanse.bluescript.types;
 
-import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.bridge.GenericBlueClassBridge;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -48,8 +46,6 @@ public abstract class BlueClass {
     public String getSimpleName() {
         return className.substring(className.lastIndexOf('.') + 1);
     }
-
-    public abstract BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException;
 
     public Map<BluescriptFunction.FunctionKey, AnyFunction> getMethods() {
         return methods;

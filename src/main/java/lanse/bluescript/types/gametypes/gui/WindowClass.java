@@ -11,8 +11,7 @@ public class WindowClass extends BlueClass {
         super("Window", Window.class);
     }
 
-    @Override
-    public BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException {
+    private BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException {
         return new Window();
     }
 }

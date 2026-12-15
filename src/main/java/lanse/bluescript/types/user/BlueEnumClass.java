@@ -33,8 +33,4 @@ public class BlueEnumClass extends BlueClass {
         return new BlueEnumObject(this, variant, values);
     }
 
-    @Override
-    public BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException {
-        throw BlueScriptInterpreter.error("Cannot create an enum with new (would need to know the variant, and that is different syntax)");
-    }
 }

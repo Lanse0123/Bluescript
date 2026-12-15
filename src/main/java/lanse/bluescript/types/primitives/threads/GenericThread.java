@@ -19,7 +19,7 @@ public abstract class GenericThread extends BlueObject {
         queueThread.start();
     }
 
-    protected abstract void runThread();
+    public abstract void runThread();
 
     public void addTask(Runnable task) {
         queuedTasks.add(task);

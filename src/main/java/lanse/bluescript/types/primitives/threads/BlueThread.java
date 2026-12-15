@@ -9,7 +9,7 @@ public class BlueThread extends GenericThread {
     }
 
     @Override
-    protected void runThread() {
+    public void runThread() {
         while (true) {
             try {
                 queuedTasks.take().run();

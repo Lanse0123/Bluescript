@@ -1,8 +1,6 @@
 package lanse.bluescript.types.gametypes.textures;
 
-import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BluescriptMethod;
-import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.string.BlueString;
@@ -11,7 +9,6 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -24,14 +21,6 @@ import java.util.logging.Logger;
 public class TextureKeyClass extends BlueClass {
     public TextureKeyClass() {
         super("TextureKey", TextureKey.class);
-    }
-
-    @Override
-    public BlueObject newInstance(List<BlueObject> arguments, BlueClass subclass) throws UnlocatedBlueScriptException {
-        if (!arguments.isEmpty()) {
-            throw BlueScriptInterpreter.error("TextureKey takes no parameters, but got " + arguments.size());
-        }
-        return new TextureKey();
     }
 
     private static final Map<String, BufferedImage> TEXTURE_KEY = new HashMap<>();

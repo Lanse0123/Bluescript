@@ -1,5 +1,0 @@
-if (true or false or false or false or false or true or false or false or false or false or false or true or false){
-    print("hi mom");
-}
-
-print_nodes;

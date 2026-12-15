@@ -1,5 +1,0 @@
-privileged class TextureKey {
-
-    privileged solitary function getCopyOfTexture(string);
-
-}

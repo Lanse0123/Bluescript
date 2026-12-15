@@ -1,4 +1,0 @@
-Stack stack = new Stack();
-
-print(stack.size());
-stack.clear();

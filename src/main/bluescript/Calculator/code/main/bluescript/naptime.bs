@@ -1,9 +1,0 @@
-var count = 1;
-
-loop (infinite times){
-    sleep(1000);
-    print(count++);
-}
-
-print_tokens;
-print_nodes;

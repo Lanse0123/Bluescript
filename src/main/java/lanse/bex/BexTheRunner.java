@@ -34,7 +34,7 @@ public final class BexTheRunner {
                 interpreter.addPackageRoots(List.of(packageRoot));
 
                 if (!calledFromBluescriptEditor && config.openTerminal()) {
-                    AirportTerminal.openNewAirportTerminal();
+                    AirportTerminal.openNewAirportTerminalFromBluestoneOS();
                 }
 
                 interpreter.run(mainFile);

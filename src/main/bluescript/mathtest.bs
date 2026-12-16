@@ -1,0 +1,11 @@
+int a = 5;
+int b = 6;
+int c = a + b;
+int d = (a + b) + c;
+int e = (a) + (b) + (a * a);
+
+print(a);
+print(b);
+print(c);
+print(d);
+print(e);

@@ -35,7 +35,7 @@ public class AirportTerminal {
     protected final PipedInputStream inputStream;
     private final PipedOutputStream inputWriter;
 
-    public static void openNewAirportTerminal(){
+    public static void openNewAirportTerminalFromBluestoneOS(){
         //TODO - hello! I am broken.
     }
 

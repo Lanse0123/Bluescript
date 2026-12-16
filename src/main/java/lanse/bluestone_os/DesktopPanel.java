@@ -1,5 +1,6 @@
 package lanse.bluestone_os;
 
+import lanse.Storage;
 import lanse.bluestone_os.components.*;
 import lanse.bluestone_os.utils.FPSCounter;
 
@@ -7,8 +8,17 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
+
+import static java.util.logging.Level.WARNING;
 
 public class DesktopPanel extends JPanel implements MouseWheelListener, MouseListener, MouseMotionListener, KeyListener {
 
@@ -24,7 +34,8 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     public DesktopPanel() {
         backgroundImage = BlueDesktop.getDesktopBackgroundImage();
         setBackground(Color.BLACK);
-        DesktopAppLoader.loadApps(this);
+        DefaultDesktopAppLoader.loadApps(this);
+        updateDesktop();
 
         //TODO - make reloadable
         new Timer(1000 / FPSCounter.FRAMES_PER_SECCOND, _ -> repaint()).start();
@@ -245,6 +256,100 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     }
 
     public void updateDesktop() {
-        //TODO - update the desktop apps
+        Map<Path, Point> positions = getDesktopComponentPositions();
+
+        List<DesktopComponent> componentList = new ArrayList<>();
+
+        for (InteractableComponent component : getComps()){
+            if (component instanceof DesktopComponent desktopComponent){
+                componentList.add(desktopComponent)
+;            }
+        }
+
+        try (Stream<Path> paths = Files.list(Storage.DESKTOP_DIR)) {
+            for (Path path : paths.toList()) {
+                String name = path.getFileName().toString();
+
+                boolean shouldSkip = false;
+                for (DesktopComponent component : componentList){
+                    if (component.address != null) {
+                        if (component.address.getFileName().toString().equals(name)) {
+                            shouldSkip = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (shouldSkip){
+                    continue;
+                }
+
+                Point position = positions.getOrDefault(path.getFileName(), getNextAvailablePosition(positions));
+
+                DesktopAppTypes type = DesktopAppTypes.getType(path);
+
+                DesktopComponent component = new DesktopComponent(name, position.x, position.y, type, null, path);
+
+                addComponent(component);
+            }
+
+        } catch (IOException e) {
+            Logger.getGlobal().log(WARNING, "Failed to update desktop", e);
+        }
+    }
+
+    private Map<Path, Point> getDesktopComponentPositions() {
+        Map<Path, Point> locationMap = new HashMap<>();
+
+        for (InteractableComponent interactableComponent : components){
+            if (interactableComponent instanceof DesktopComponent component){
+                locationMap.put(component.address, new Point(component.x, component.y));
+            }
+        }
+
+        return locationMap;
+    }
+
+    private Point getNextAvailablePosition(Map<Path, Point> positions) {
+        final int CENTER_X = 400;
+        final int CENTER_Y = 400;
+        final int SEARCH_RADIUS = 200;
+        final int STEP = 50;
+
+        //TODO - something wrong about this... Make it find a valid spot near the middle better
+
+        if (positions.isEmpty()) {
+            return new Point(CENTER_X, CENTER_Y);
+        }
+
+        Point bestPosition = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+
+        for (int x = CENTER_X - SEARCH_RADIUS; x <= CENTER_X + SEARCH_RADIUS; x += STEP) {
+            for (int y = CENTER_Y - SEARCH_RADIUS; y <= CENTER_Y + SEARCH_RADIUS; y += STEP) {
+                Point candidate = new Point(x, y);
+
+                double closestDistance = Double.MAX_VALUE;
+
+                for (Point existing : positions.values()) {
+                    if (existing == null) {
+                        continue;
+                    }
+
+                    double distance = candidate.distance(existing);
+                    closestDistance = Math.min(closestDistance, distance);
+                }
+
+                double centerDistance = candidate.distance(CENTER_X, CENTER_Y);
+                double score = closestDistance - centerDistance * 0.35;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestPosition = candidate;
+                }
+            }
+        }
+
+        return bestPosition;
     }
 }

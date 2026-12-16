@@ -1,24 +1,80 @@
 package lanse.bluestone_os;
 
-import lanse.bluescript.Main;
+import lanse.bluestone_os.components.DesktopComponent;
 
-import java.util.Optional;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public enum DesktopAppTypes {
     BUILT_IN,
+    FOLDER,
     BLUESCRIPT,
+    BLUESCRIPT_EXECUTABLE,
     PICTURE,
     VIDEO,
+    AUDIO,
     OTHER;
 
-    public static Runnable getAction(DesktopAppTypes type, String name){
-        if (type == BUILT_IN){
-            return switch (name){
-                case "BS Editor" -> () -> Main.blueScriptEditor.openEditor(BluestoneOS.getFrame(), Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);
-                case null, default -> null;
-            };
+    //TODO - run file
+    // If it's internal name ends in bs, have the BlueScript interpreter run that file where the base is
+    // somewhere in %appdata% for the bluestoneOS
+    // Otherwise if it is a picture, open the picture in a new WindowComponent
+    // Otherwise figure it out idk
+
+    public static void getAction(DesktopAppTypes type, String name, DesktopComponent component){
+        switch (type){
+            case BUILT_IN -> DefaultDesktopAppLoader.runBuiltInFile(component);
+            case FOLDER -> {
+                //TODO - open folder as an internal popup
+            }
+            case BLUESCRIPT_EXECUTABLE -> {
+                //TODO - run bex file
+            }
+            case BLUESCRIPT -> {
+                //TODO - run bs file
+            }
+            case PICTURE -> {
+            }
+            case VIDEO -> {
+            }
+            case AUDIO -> {
+            }
+            case OTHER -> {
+            }
+        }
+    }
+
+    public static DesktopAppTypes getType(Path path) {
+        if (path == null){
+            return BUILT_IN;
         }
 
-        return null;
+        if (Files.isDirectory(path)) {
+            return DesktopAppTypes.FOLDER;
+        }
+
+        String fileName = path.getFileName().toString().toLowerCase();
+
+        if (fileName.endsWith(".bex")){
+            return DesktopAppTypes.BLUESCRIPT_EXECUTABLE;
+        }
+
+        if (fileName.endsWith(".bs")) {
+            return DesktopAppTypes.BLUESCRIPT;
+        }
+
+        if (fileName.endsWith(".png") || fileName.endsWith(".jpg")) {
+            return DesktopAppTypes.PICTURE;
+        }
+
+        if (fileName.endsWith(".mp4")) {
+            return DesktopAppTypes.VIDEO;
+        }
+
+        if (fileName.endsWith(".mp3") || fileName.endsWith(".ogg")) {
+            return DesktopAppTypes.AUDIO;
+        }
+
+        return DesktopAppTypes.OTHER;
     }
 }

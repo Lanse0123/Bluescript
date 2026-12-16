@@ -14,7 +14,7 @@ public class RightClickAppPopupComponent extends PopupComponent {
         super(width, height, centerX, centerY, "Right Click", parent, List.of(
                 new PopupOption("Rename", () -> {}),
                 new PopupOption("Delete", () -> {}),
-                new PopupOption("Duplicate", () -> parent.addComponent(new DesktopComponent("Duplicate", false, centerX, centerY, BUILT_IN,null, parent)))
+                new PopupOption("Duplicate", () -> parent.addComponent(new DesktopComponent("Duplicate", centerX, centerY, BUILT_IN, parent, null)))
         ));
     }
 }

@@ -54,7 +54,7 @@ public class BlueDesktop {
         }
     }
 
-    public static boolean loadDesktopApps(DesktopPanel desktopPanel){
+    public static boolean loadDesktopApps(DesktopPanel desktopPanel) {
         boolean hasLoadedAnything = false;
 
         if (Files.exists(DESKTOP_PATH)) {
@@ -75,13 +75,28 @@ public class BlueDesktop {
 
                     for (int i = 0; i < components.length(); i++) {
                         JSONObject compJson = components.getJSONObject(i);
-                        String name = compJson.getString("name");
+
+                        String storedPath = compJson.getString("targetPath");
+
+                        Path targetPath = null;
+
+                        if (!storedPath.equals("null")) {
+                            targetPath = Storage.DESKTOP_DIR.resolve(storedPath).normalize();
+
+                            // Make sure the path stays inside the desktop directory.
+                            if (!targetPath.startsWith(Storage.DESKTOP_DIR.normalize()) || !Files.exists(targetPath)) {
+                                continue;
+                            }
+                        }
+
+                        String name = targetPath == null ? compJson.getString("name") : targetPath.getFileName().toString();
+
+                        DesktopAppTypes type = DesktopAppTypes.getType(targetPath);
+
                         int x = compJson.getInt("x");
                         int y = compJson.getInt("y");
-                        boolean isFolder = compJson.getBoolean("isFolder");
-                        DesktopAppTypes type = DesktopAppTypes.valueOf(compJson.getString("type"));
 
-                        desktopPanel.addComponent(new DesktopComponent(name, isFolder, x, y, type,null, desktopPanel));
+                        desktopPanel.addComponent(new DesktopComponent(name, x, y, type, desktopPanel, targetPath));
 
                         hasLoadedAnything = true;
                     }
@@ -113,13 +128,14 @@ public class BlueDesktop {
                     if (component instanceof DesktopComponent desktopComponent) {
                         JSONObject compJson = new JSONObject();
 
+                        Path componentPath = desktopComponent.getTargetPath();
+
+                        String targetPath = componentPath == null ? "null" : Storage.DESKTOP_DIR.relativize(componentPath.normalize()).toString().replace('\\', '/');
+
+                        compJson.put("targetPath", targetPath);
                         compJson.put("name", desktopComponent.name);
                         compJson.put("x", desktopComponent.x);
                         compJson.put("y", desktopComponent.y);
-                        compJson.put("isFolder", desktopComponent.isFolder);
-                        compJson.put("type", desktopComponent.type);
-
-                        //TODO - also needs to somehow save and load their actions
 
                         components.put(compJson);
                     }

@@ -6,34 +6,33 @@ import lanse.bluestone_os.utils.TextureKey;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.nio.file.Path;
 
 /** Written by Lanse
  * <br><br>
  * This is like an app or folder on a desktop that can be opened or dragged or stuff**/
 public class DesktopComponent extends InteractableComponent {
 
-    public boolean isFolder;
     public boolean isHighlighted = false;
     protected BufferedImage icon;
-    protected Runnable action;
     public DesktopAppTypes type;
 
-    /**
-     * If action is null, it will try to run the default BlueScript action.
-     **/
-    public DesktopComponent(String name, boolean isFolder, int centerX, int centerY, DesktopAppTypes type, Runnable action, DesktopPanel parent) {
-        super(30, 30, centerX, centerY, name, parent);
-        this.isFolder = isFolder;
-        this.type = type;
+    //DesktopComponent is kinda like a pointer to an address that it can run. We sure hope the pointer address is null,
+    //because that might get us a Null Pointer problem :p
+    public Path address;
 
-        if (isFolder) {
-            this.icon = TextureKey.getTexture("images/assets/folder.png");
-        } else {
+    public DesktopComponent(String name, int centerX, int centerY, DesktopAppTypes type, DesktopPanel parent, Path address) {
+        super(30, 30, centerX, centerY, name, parent);
+        this.type = type;
+        this.address = address;
+
+        //TODO - if the address is a folder, use the folder png
+//        if (isFolder) {
+//            this.icon = TextureKey.getTexture("images/assets/folder.png");
+//        } else {
             //TODO - icon should be something else
             this.icon = TextureKey.getTexture("missing.png");
-        }
-
-        this.action = action;
+//        }
     }
 
     @Override
@@ -48,25 +47,7 @@ public class DesktopComponent extends InteractableComponent {
         if (count >= 2 && count % 2 == 0) {
             isHighlighted = false;
 
-            if (isFolder) {
-                //TODO - open folder
-            } else {
-                if (action != null) {
-                    action.run();
-                } else {
-                    Runnable runny = DesktopAppTypes.getAction(type, name);
-                    if (runny != null){
-                        runny.run();
-                        return;
-                    }
-
-                    //TODO - run file
-                    // If it's internal name ends in bs, have the BlueScript interpreter run that file where the base is
-                    // somewhere in %appdata% for the bluestoneOS
-                    // Otherwise if it is a picture, open the picture in a new WindowComponent
-                    // Otherwise figure it out idk
-                }
-            }
+            DesktopAppTypes.getAction(type, name, this);
         }
     }
 
@@ -97,5 +78,9 @@ public class DesktopComponent extends InteractableComponent {
         g2d.setColor(Color.WHITE);
         g2d.drawString(name, textX, textY);
         g2d.setFont(originalFont);
+    }
+
+    public Path getTargetPath() {
+        return address;
     }
 }

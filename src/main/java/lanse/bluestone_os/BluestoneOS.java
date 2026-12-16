@@ -10,10 +10,6 @@ public class BluestoneOS {
     private static JFrame frame;
     private static DesktopPanel desktop;
 
-    public static void main(String[] args){
-        start();
-    }
-
     public static void start() {
         SwingUtilities.invokeLater(() -> {
 

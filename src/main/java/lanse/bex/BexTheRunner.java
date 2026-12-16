@@ -1,11 +1,14 @@
 package lanse.bex;
 
+import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluescript.Main;
+import lanse.bluescript.editor.EditorUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -20,8 +23,18 @@ public final class BexTheRunner {
 
             BongConfiguration config = BongTheReader.readFile(project.bongFile);
 
-            Main.interpreter.run(config.mainFile());
+            Path packageRoot = EditorUtils.findPackageRoot(bexFile);
 
+            String mainFile = config.mainFile().replace(".bs", "");
+
+            if (packageRoot == null){
+                System.err.println("Error finding the package root of Bex file?");
+            }
+            else {
+                BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
+                interpreter.addPackageRoots(List.of(packageRoot));
+                interpreter.run(mainFile);
+            }
         } catch (Exception e){
             System.out.println("Failed to extract project: " + e);
         }

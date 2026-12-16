@@ -86,6 +86,7 @@ public class BlueProgramInterpreter {
         }
         packagesBeingLoaded.add(program);
         for (Path packagePath : packageRoots) {
+//            System.out.println("Checking " + withPackageRoot(program, packagePath));
             if (Files.exists(withPackageRoot(program, packagePath))) {
                 BlueScriptParser.Node root = BlueScriptParser.compileFile(program, withPackageRoot(program, packagePath));
                 handleScriptLoad(root, program);

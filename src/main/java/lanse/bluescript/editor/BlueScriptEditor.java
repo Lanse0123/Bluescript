@@ -2,6 +2,7 @@ package lanse.bluescript.editor;
 
 import lanse.Settings;
 import lanse.bex.BexTheBuilder;
+import lanse.bex.BexTheRunner;
 import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
@@ -433,6 +434,11 @@ public class BlueScriptEditor {
             return;
         }
 
+        if (path.toString().endsWith(".bex")){
+            BexTheRunner.run(path);
+            return;
+        }
+
         try {
             loadingFile = true;
 
@@ -711,7 +717,7 @@ public class BlueScriptEditor {
             return;
         }
 
-        Path packageRoot = findPackageRoot();
+        Path packageRoot = EditorUtils.findPackageRoot(currentFile);
 
         if (packageRoot == null) {
             JOptionPane.showMessageDialog(parent != null ? parent : frame, "Could not find the package root (src/main/java).", "Cannot Run", JOptionPane.ERROR_MESSAGE);
@@ -777,20 +783,6 @@ public class BlueScriptEditor {
                 }
             }
         }.execute();
-    }
-
-    private Path findPackageRoot() {
-        Path current = currentFile.getParent();
-
-        while (current != null) {
-            if (current.getFileName() != null && current.getFileName().toString().equals("bluescript") && current.getParent() != null && current.getParent().getFileName().toString().equals("main")) {
-                return current;
-            }
-
-            current = current.getParent();
-        }
-
-        return null;
     }
 
     public void stopCurrentFile(){

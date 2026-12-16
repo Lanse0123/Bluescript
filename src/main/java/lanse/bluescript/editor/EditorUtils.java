@@ -273,4 +273,18 @@ public class EditorUtils {
     private static void showFileError(String message, JTree projectTree) {
         JOptionPane.showMessageDialog(projectTree, message, "File Operation Error", JOptionPane.ERROR_MESSAGE);
     }
+
+    public static Path findPackageRoot(Path file) {
+        Path current = file.getParent();
+
+        while (current != null) {
+            if (current.getFileName() != null && current.getFileName().toString().equals("bluescript") && current.getParent() != null && current.getParent().getFileName().toString().equals("main")) {
+                return current;
+            }
+
+            current = current.getParent();
+        }
+
+        return null;
+    }
 }

@@ -7,14 +7,13 @@ public class JavaSpeedTestComparison {
 
         int count = 0;
 
-//        LagTester lagTester = new LagTester();
-//        lagTester.start("lag");
+//        LagTester lagTester = new LagTester("lag");
 
         for(int i = 0; i < 10_000_000; i++) {
             count++;
         }
 
         System.out.println(count);
-//        lagTester.stop();
+//        lagTester.finishfinish();
     }
 }

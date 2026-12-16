@@ -48,7 +48,10 @@ public class VariableCollection {
                     throw BlueScriptInterpreter.error("Implicit constructor " + declaredType.getSimpleName() + "(" + newValue.getClazz().getSimpleName() + ") declared but does not exist");
                 }
             }
-            return newValue;
+            if (declaredType.isAssignableFrom(newValue)) {
+                return newValue;
+            }
+            throw BlueScriptInterpreter.error("Unable to assign " + newValue.getClazz() + " to a " + declaredType);
         }
 
         //TODO: ugh, public getter
@@ -91,7 +94,7 @@ public class VariableCollection {
         }
         if (data == null) {
             throw new RuntimeException("Cannot find variable " + node.value() + " at line " + node.line());
-        };
+        }
         return data;
     }
 

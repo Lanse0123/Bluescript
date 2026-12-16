@@ -23,6 +23,6 @@ public class BlueClassObject extends BlueObject {
 
     @Override
     public String toString() {
-        return "Class";
+        return "class " + value.toString();
     }
 }

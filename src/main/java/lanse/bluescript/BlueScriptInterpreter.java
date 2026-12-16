@@ -320,7 +320,7 @@ public class BlueScriptInterpreter {
 //                Object target = evaluate(node.children().getFirst(), arguments);
 //
 //                if (target instanceof LagTester) {
-//                    lagTester.stop();
+//                    lagTester.finishfinish();
 //                } else if (target instanceof BlueThread thread){
 //                    //TODO - stop that thread task
 //

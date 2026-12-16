@@ -11,7 +11,9 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Executable;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -26,14 +28,16 @@ public class GenericBlueClassBridge {
             "privileged\\s+(solitary\\s+)?function\\s+(\\w+)\\s*\\(\\s*([^)]*?)\\s*\\)\\s*(?:returns\\s+(\\w+)\\s*)?;"
     );
 
-    public static void linkStandardLibraryBlueScriptFileStuff(String fileName, BlueClass blueClazz, Class<? extends BlueObject> blueObjectClazz) {
+    public static BlueClass.MethodSet linkStandardLibraryBlueScriptFileStuff(String fileName, Class<? extends BlueObject> blueObjectClazz) {
         try {
+            BlueClass.MethodSet methods = new BlueClass.MethodSet(new HashMap<>(), new HashMap<>(), new HashMap<>());
+
             String resourceName = BASE_LIB_PATH + fileName + ".bs";
 
             InputStream stream = GenericBlueClassBridge.class.getResourceAsStream(resourceName);
 
             if (stream == null) {
-                return;
+                return null;
             }
 
             StringBuilder source = new StringBuilder();
@@ -54,14 +58,17 @@ public class GenericBlueClassBridge {
                 String argumentTypesString = matcher.group(3);
                 String returnTypeName = matcher.group(4);
 
-                boolean isConstructor = functionName.equals(blueClazz.getSimpleName());
+                boolean isConstructor = functionName.equals(fileName);
 
                 List<BlueClass> argumentTypes = resolveArgumentTypes(argumentTypesString);
                 Class<?>[] javaArgumentArray = argumentTypes.stream().map(BlueClass::objectClass).toArray(Class[]::new);
 
                 Executable javaMethod;
                 if (isStatic) {
-                    javaMethod = blueClazz.getClass().getMethod(functionName, javaArgumentArray);
+                    javaMethod = blueObjectClazz.getMethod(functionName, javaArgumentArray);
+                    if (!Modifier.isStatic(javaMethod.getModifiers())) {
+                        Logger.getGlobal().warning("Privileged implementation of " + functionName + " not static even though BlueScript version is marked as static: this will cause errors when calling it!");
+                    }
                 }
                 else {
                     if (isConstructor) {
@@ -69,6 +76,9 @@ public class GenericBlueClassBridge {
                     }
                     else {
                         javaMethod = blueObjectClazz.getMethod(functionName, javaArgumentArray);
+                        if (Modifier.isStatic(javaMethod.getModifiers())) {
+                            Logger.getGlobal().warning("Privileged implementation of " + functionName + " is static even though BlueScript version is not marked as static: this will cause errors when calling it!");
+                        }
                     }
                 }
 
@@ -77,16 +87,18 @@ public class GenericBlueClassBridge {
                 AnyFunction implementation = AnyFunction.createImplementation(javaMethod, isStatic, argumentTypes.size());
 
                 if (isStatic) {
-                    blueClazz.getStaticMethods().put(key, implementation);
+                    methods.staticMethods().put(key, implementation);
                 } else if (isConstructor) {
-                    blueClazz.getConstructors().put(key, implementation);
+                    methods.constructors().put(key, implementation);
                 } else {
-                    blueClazz.getMethods().put(key, implementation);
+                    methods.methods().put(key, implementation);
                 }
             }
+            return methods;
 
         } catch (Exception e) {
             Logger.getGlobal().log(Level.INFO, "Failed to load standard library class: " + fileName, e);
+            return null;
         }
     }
 

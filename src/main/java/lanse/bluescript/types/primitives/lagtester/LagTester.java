@@ -5,22 +5,22 @@ import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.string.BlueString;
 
 public class LagTester extends BlueObject {
-    private BlueString label;
+    private final BlueString label;
     private long startTime;
     private boolean running;
 
     public LagTester(BlueString label) {
         super(BuiltinClassManager.getLagTesterClass());
         this.label = label;
-        start();
+        begin();
     }
 
-    private void start() {
+    private void begin() {
         this.startTime = System.nanoTime();
         this.running = true;
     }
 
-    public void stop() {
+    public void finish() {
         if (!running) {
             System.out.println(label + " is not running.");
             return;

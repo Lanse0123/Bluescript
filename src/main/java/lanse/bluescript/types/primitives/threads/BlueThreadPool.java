@@ -1,6 +1,7 @@
 package lanse.bluescript.types.primitives.threads;
 
 import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
@@ -15,6 +16,7 @@ public class BlueThreadPool extends GenericThread {
     private final List<BlueThread> workerThreads;
 
     //TODO: generics save us from this hell
+    @BluescriptMethod
     public BlueThreadPool(BlueString name, BlueList workerThreads) throws UnlocatedBlueScriptException {
         super(BuiltinClassManager.getThreadPoolClass(), name);
         this.workerThreads = new ArrayList<>(workerThreads.javaSize());
@@ -26,6 +28,7 @@ public class BlueThreadPool extends GenericThread {
         }
     }
 
+    @BluescriptMethod
     public BlueThreadPool(BlueString name, U32 numThreads) {
         super(BuiltinClassManager.getThreadPoolClass(), name);
         this.workerThreads = new ArrayList<>(numThreads.javaSignedIntValue());

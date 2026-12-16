@@ -1,0 +1,7 @@
+privileged class threadpool {
+
+    privileged function thread(string);
+
+    privileged function runThread();
+
+}

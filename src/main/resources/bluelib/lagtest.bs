@@ -1,0 +1,7 @@
+privileged class lagtest {
+
+    privileged function lagtest(string);
+
+    privileged function finish();
+
+}

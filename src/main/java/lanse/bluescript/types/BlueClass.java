@@ -1,9 +1,8 @@
 package lanse.bluescript.types;
 
-import lanse.bluescript.types.bridge.GenericBlueClassBridge;
-
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 public abstract class BlueClass {
@@ -15,28 +14,35 @@ public abstract class BlueClass {
     protected Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods;
     protected Map<BluescriptFunction.FunctionKey, AnyFunction> constructors;
 
-    public BlueClass(String className, Class<? extends BlueObject> objectClass){
+    public record MethodSet(Map<BluescriptFunction.FunctionKey, AnyFunction> constructors, Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods, Map<BluescriptFunction.FunctionKey, AnyFunction> methods) {
+        public MethodSet(String simpleClassName, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> mixed) {
+            Map<BluescriptFunction.FunctionKey, AnyFunction> constructors = mixed.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+            Map<BluescriptFunction.FunctionKey, AnyFunction> methods = mixed.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+            Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods = mixed.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+            this(constructors, methods, staticMethods);
+        }
+    }
+
+    public BlueClass(String className, Class<? extends BlueObject> objectClass, MethodSet methods){
         this.className = className;
         this.parent = null;
         this.objectClass = objectClass;
 
-        this.methods = new HashMap<>();
-        this.staticMethods = new HashMap<>();
-        this.constructors = new HashMap<>();
-
-        GenericBlueClassBridge.linkStandardLibraryBlueScriptFileStuff(className, this, objectClass);
+        if (methods != null) {
+            this.methods = methods.methods;
+            this.staticMethods = methods.staticMethods;
+            this.constructors = methods.constructors;
+        } else {
+            Logger.getGlobal().warning("Unable to load methods for privileged class " + className + " (including constructors).");
+            //Damage control
+            this.methods = Map.of();
+            this.staticMethods = Map.of();
+            this.constructors = Map.of();
+        }
     }
 
     public BlueClass(String className, Class<? extends BlueObject> objectClass, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> methods) {
-        this.className = className;
-        this.parent = null;
-        this.objectClass = objectClass;
-
-        String simpleClassName = getSimpleName();
-
-        this.constructors = methods.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.methods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        this.staticMethods = methods.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        this(className, objectClass, new MethodSet(getSimpleName(className), methods));
     }
 
     public String getName() {
@@ -44,7 +50,16 @@ public abstract class BlueClass {
     }
 
     public String getSimpleName() {
-        return className.substring(className.lastIndexOf('.') + 1);
+        return getSimpleName(className);
+    }
+
+    private static String getSimpleName(String fullName) {
+        return fullName.substring(fullName.lastIndexOf('.') + 1);
+    }
+
+    @Override
+    public String toString() {
+        return className;
     }
 
     public Map<BluescriptFunction.FunctionKey, AnyFunction> getMethods() {
@@ -60,8 +75,8 @@ public abstract class BlueClass {
     }
 
     public boolean hasImplicitConstructorFor(BlueClass other) {
-        //TODO: yes for numeric conversions
-        return false;
+        //TODO: numeric conversions as well
+        return constructors.keySet().stream().anyMatch(signature -> signature.types().equals(List.of(other)));
     }
 
     public boolean isAssignableFrom(BlueObject value) {

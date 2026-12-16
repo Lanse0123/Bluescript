@@ -10,9 +10,9 @@ public class BlueStack extends BlueObject {
 
     private Stack<?> stack;
 
-    public BlueStack(Stack<?> stack) {
+    public BlueStack() {
         super(BuiltinClassManager.getBlueStackClass());
-        this.stack = stack;
+        this.stack = new Stack<>();
     }
 
     public U32 size() {

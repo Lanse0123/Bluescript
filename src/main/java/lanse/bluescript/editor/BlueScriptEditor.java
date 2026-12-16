@@ -435,7 +435,7 @@ public class BlueScriptEditor {
         }
 
         if (path.toString().endsWith(".bex")){
-            BexTheRunner.run(path);
+            BexTheRunner.run(path, true);
             return;
         }
 

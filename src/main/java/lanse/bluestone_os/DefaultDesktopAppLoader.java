@@ -31,18 +31,21 @@ public class DefaultDesktopAppLoader {
         //TODO - this will be similar to flame graph, but stronger. It will be able to end BlueScript Interpreters
         parent.addComponent(new DesktopComponent("Task Overseer", 50, 360, BUILT_IN, parent, null));
 
-        //TODO - open bonknet
-        parent.addComponent(new DesktopComponent("Bonknet", 50, 430, BUILT_IN, parent, null));
+        //TODO - open built in Airport Terminal
+        parent.addComponent(new DesktopComponent("Airport Terminal", 50, 430, BUILT_IN, parent, null));
 
-        //TODO - make this in BlueScript
-        parent.addComponent(new DesktopComponent("Calculator", 50, 500, BUILT_IN, parent, null));
+        //TODO - open bonknet
+        parent.addComponent(new DesktopComponent("Bonknet", 50, 500, BUILT_IN, parent, null));
+
+        //TODO - make this in BlueScript (it should NOT be BUILT_IN)
+        parent.addComponent(new DesktopComponent("Calculator", 50, 570, BUILT_IN, parent, null));
 
         //TODO - Copy Snipping tool
-        parent.addComponent(new DesktopComponent("Picture Tool", 50, 570, BUILT_IN, parent, null));
+        parent.addComponent(new DesktopComponent("Picture Tool", 50, 630, BUILT_IN, parent, null));
 
         //TODO - make games in blueScript
         // Also this needs to be a FOLDER type going to ClassicGames folder or something
-        parent.addComponent(new DesktopComponent("Classic Games", 50, 630, BUILT_IN, parent, null));
+        parent.addComponent(new DesktopComponent("Classic Games", 50, 700, BUILT_IN, parent, null));
 
         //TODO - load user apps
 

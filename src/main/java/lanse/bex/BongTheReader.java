@@ -1,4 +1,3 @@
-
 package lanse.bex;
 
 import java.io.IOException;
@@ -54,7 +53,8 @@ public class BongTheReader {
                     values.getOrDefault("IconFile", ""),
                     values.getOrDefault("Author", ""),
                     values.getOrDefault("Description", ""),
-                    Boolean.parseBoolean(values.getOrDefault("Obfuscate", "false"))
+                    Boolean.parseBoolean(values.getOrDefault("Obfuscate", "false")),
+                    Boolean.parseBoolean(values.getOrDefault("OpenTerminal", "false"))
             );
 
         } catch (IOException e) {

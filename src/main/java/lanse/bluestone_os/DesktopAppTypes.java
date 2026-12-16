@@ -25,22 +25,29 @@ public enum DesktopAppTypes {
     public static void getAction(DesktopComponent component){
         switch (component.type){
             case BUILT_IN -> DefaultDesktopAppLoader.runBuiltInFile(component);
+
             case FOLDER -> {
                 //TODO - open folder as an internal popup
             }
-            case BLUESCRIPT_EXECUTABLE -> {
-                BexTheRunner.run(component.address);
-            }
+
+            case BLUESCRIPT_EXECUTABLE -> BexTheRunner.run(component.address, false);
+
             case BLUESCRIPT -> {
                 //TODO - run bs file
+
             }
             case PICTURE -> {
+                //TODO - open internal popup with this image. It can be a png or jpg currently
             }
             case VIDEO -> {
+                //TODO - open internal popup with this video (DEAR GOD NOT JAVAFX)
             }
             case AUDIO -> {
+                //TODO - check if it is an mp3 or ogg, and play it. Make a small internal popup somewhere to stop it
+                // incase it is a really long song or something
             }
             case OTHER -> {
+                //TODO - idk go figure it out or something
             }
         }
     }

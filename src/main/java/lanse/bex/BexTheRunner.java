@@ -1,7 +1,7 @@
 package lanse.bex;
 
 import lanse.bluescript.BlueProgramInterpreter;
-import lanse.bluescript.Main;
+import lanse.bluescript.editor.AirportTerminal;
 import lanse.bluescript.editor.EditorUtils;
 
 import java.io.IOException;
@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream;
 // Just to find the bong file, and just to show the author and description...
 public final class BexTheRunner {
 
-    public static void run (Path bexFile){
+    public static void run (Path bexFile, boolean calledFromBluescriptEditor){
         try (ExtractedProject project = extract(bexFile)) {
 
             BongConfiguration config = BongTheReader.readFile(project.bongFile);
@@ -32,6 +32,11 @@ public final class BexTheRunner {
             else {
                 BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
                 interpreter.addPackageRoots(List.of(packageRoot));
+
+                if (!calledFromBluescriptEditor && config.openTerminal()) {
+                    AirportTerminal.openNewAirportTerminal();
+                }
+
                 interpreter.run(mainFile);
             }
         } catch (Exception e){

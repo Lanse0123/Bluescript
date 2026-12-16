@@ -17,6 +17,8 @@ public class AirportTerminal {
 
     //TODO - it isnt perfect, if you enter extra stuff into the terminal, it will use that in future runs. This can be fixed...
 
+    //TODO - this should be capable of being a popup from BluestoneOS.
+
     public static boolean shouldReplaceTerminalOrUseJavaTerminal = true;
 
     protected JTextArea terminalOutput;
@@ -32,6 +34,10 @@ public class AirportTerminal {
 
     protected final PipedInputStream inputStream;
     private final PipedOutputStream inputWriter;
+
+    public static void openNewAirportTerminal(){
+        //TODO - hello! I am broken.
+    }
 
     public AirportTerminal() {
         terminalOutput = new JTextArea();

@@ -14,7 +14,10 @@ public class BongTemplateGenerator {
                 
                 "Description" = "Project Description goes here.",
                 
-                "Obfuscate" = false
+                "Obfuscate" = false,
+                
+                "OpenTerminal" = false
+               
                 
                 """;
     }

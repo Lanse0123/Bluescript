@@ -18,12 +18,11 @@ import java.util.zip.ZipInputStream;
 public final class BexTheRunner {
 
     public static void run (Path bexFile){
-        try {
-            ExtractedProject project = extract(bexFile);
+        try (ExtractedProject project = extract(bexFile)) {
 
             BongConfiguration config = BongTheReader.readFile(project.bongFile);
 
-            Path packageRoot = EditorUtils.findPackageRoot(bexFile);
+            Path packageRoot = EditorUtils.findPackageRoot(project.directory);
 
             String mainFile = config.mainFile().replace(".bs", "");
 

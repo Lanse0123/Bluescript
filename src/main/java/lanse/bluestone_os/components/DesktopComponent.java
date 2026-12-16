@@ -47,7 +47,7 @@ public class DesktopComponent extends InteractableComponent {
         if (count >= 2 && count % 2 == 0) {
             isHighlighted = false;
 
-            DesktopAppTypes.getAction(type, name, this);
+            DesktopAppTypes.getAction(this);
         }
     }
 

@@ -1,5 +1,6 @@
 package lanse.bluestone_os;
 
+import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 
 import java.nio.file.Files;
@@ -21,14 +22,14 @@ public enum DesktopAppTypes {
     // Otherwise if it is a picture, open the picture in a new WindowComponent
     // Otherwise figure it out idk
 
-    public static void getAction(DesktopAppTypes type, String name, DesktopComponent component){
-        switch (type){
+    public static void getAction(DesktopComponent component){
+        switch (component.type){
             case BUILT_IN -> DefaultDesktopAppLoader.runBuiltInFile(component);
             case FOLDER -> {
                 //TODO - open folder as an internal popup
             }
             case BLUESCRIPT_EXECUTABLE -> {
-                //TODO - run bex file
+                BexTheRunner.run(component.address);
             }
             case BLUESCRIPT -> {
                 //TODO - run bs file

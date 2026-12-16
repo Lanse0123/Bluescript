@@ -18,6 +18,8 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 public class EditorUtils {
@@ -350,19 +352,39 @@ public class EditorUtils {
     }
 
     public static Path findPackageRoot(Path file) {
-        Path current = file.getParent();
+        Path start = Files.isDirectory(file) ? file : file.getParent();
+        Path current = start;
 
         while (current != null) {
-            if (current.getFileName() != null && current.getFileName().toString().equals("bluescript") && current.getParent() != null && current.getParent().getFileName().toString().equals("main")) {
+            if (isPackageRoot(current)) {
                 return current;
             }
 
             current = current.getParent();
         }
 
+        //If scanning parents fails to find the package root, look downwards at the CHILDREN instead
+
+        if (start != null && Files.isDirectory(start)) {
+            try (Stream<Path> paths = Files.walk(start)) {
+                return paths.filter(Files::isDirectory).filter(EditorUtils::isPackageRoot).findFirst().orElse(null);
+            } catch (IOException e) {
+                Logger.getGlobal().log(Level.WARNING, "Failed to scan for package root", e);
+            }
+        }
+
         return null;
     }
 
+    private static boolean isPackageRoot(Path path) {
+        Path parent = path.getParent();
+
+        return path.getFileName() != null
+                && path.getFileName().toString().equals("bluescript")
+                && parent != null
+                && parent.getFileName() != null
+                && parent.getFileName().toString().equals("main");
+    }
 
     private static void copyRecursively(Path source, Path destination) throws IOException {
         try {

@@ -1,7 +1,7 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.primitives.lagtester.LagTester;
+import lanse.bluescript.types.primitives.list.BlueList;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(LagTester.class);
+        convert(BlueList.class);
     }
 
     public static void convert(Class<?> clazz) {

@@ -1,5 +1,6 @@
 package lanse.bluescript.types.primitives.list;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.numbers.I32;
@@ -9,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
 
 public class BlueList extends BlueObject implements Iterable<BlueObject> {
     private List<BlueObject> list;
@@ -22,22 +24,36 @@ public class BlueList extends BlueObject implements Iterable<BlueObject> {
         return list.size();
     }
 
+    @BluescriptMethod
     public BlueObject get(U32 index) {
         return list.get(index.javaSignedIntValue());
     }
 
+    @BluescriptMethod
     public BlueObject get(I32 index) {
         return list.get(index.javaIntValue());
     }
 
+    @BluescriptMethod
     public BlueObject set(U32 index, BlueObject value) {
         //TODO: conversion if needed?
         return list.set(index.javaSignedIntValue(), value);
     }
 
+    @BluescriptMethod
     public BlueObject set(I32 index, BlueObject value) {
         //TODO: conversion if needed?
         return list.set(index.javaIntValue(), value);
+    }
+
+    @BluescriptMethod
+    public BlueObject random() {
+        if (list.isEmpty()) {
+            return null;
+        }
+
+        //TODO - i forget where the RANDOM field is
+        return list.get(new Random().nextInt(list.size()));
     }
 
     public void sortWith(Comparator<BlueObject> comparator) {

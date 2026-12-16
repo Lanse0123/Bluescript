@@ -1,6 +1,9 @@
 package lanse.bluescript.editor;
 
+import lanse.Storage;
 import lanse.bex.BongTemplateGenerator;
+import lanse.bluestone_os.BluestoneOS;
+import org.jetbrains.annotations.NotNull;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -8,10 +11,10 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import java.awt.*;
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -75,17 +78,20 @@ public class EditorUtils {
         JMenuItem delete = new JMenuItem("Delete");
         JMenuItem duplicate = new JMenuItem("Duplicate");
         JMenuItem rename = new JMenuItem("Rename");
+        JMenuItem moveToDesktop = new JMenuItem("Move To Desktop");
 
         newFile.addActionListener(_ -> createNewFile(path, projectTree));
         delete.addActionListener(_ -> deleteFile(path, projectTree));
         duplicate.addActionListener(_ -> duplicateFile(path, projectTree));
         rename.addActionListener(_ -> renameFile(path, projectTree));
+        moveToDesktop.addActionListener(_ -> moveToDesktop(path, projectTree));
 
         menu.add(newFile);
         menu.addSeparator();
         menu.add(delete);
         menu.add(duplicate);
         menu.add(rename);
+        menu.add(moveToDesktop);
 
         menu.show(projectTree, x, y);
     }
@@ -270,6 +276,75 @@ public class EditorUtils {
         }
     }
 
+
+    private static void moveToDesktop(Path path, JTree projectTree) {
+        Path source = path.toAbsolutePath().normalize();
+
+        if (!Files.exists(source)) {
+            showFileError("The selected file or folder no longer exists!", projectTree);
+            return;
+        }
+
+        try {
+            Path desktopDirectory = Storage.DESKTOP_DIR;
+
+            Files.createDirectories(desktopDirectory);
+
+            // Don't allow moving the project root
+            Object rootObject = ((DefaultMutableTreeNode) projectTree.getModel().getRoot()).getUserObject();
+
+            Path projectRoot = rootObject instanceof Path p ? p.toAbsolutePath().normalize() : rootObject instanceof File f ? f.toPath().toAbsolutePath().normalize() : null;
+
+            if (source.equals(projectRoot)) {
+                showFileError("You cannot move the project root to the desktop!", projectTree);
+                return;
+            }
+
+            String filename = source.getFileName().toString();
+            Path destination = desktopDirectory.resolve(filename);
+
+            String baseName = filename;
+            String extension = "";
+
+            if (!Files.isDirectory(source)) {
+                int dot = filename.lastIndexOf('.');
+
+                if (dot > 0) {
+                    baseName = filename.substring(0, dot);
+                    extension = filename.substring(dot);
+                }
+            }
+
+            for (int i = 2; Files.exists(destination); i++) {
+                destination = desktopDirectory.resolve(baseName + " (" + i + ")" + extension);
+            }
+
+            int result = JOptionPane.showConfirmDialog(projectTree, "Move \"" + filename + "\" to the desktop?", "Move To Desktop", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+
+            if (result != JOptionPane.YES_OPTION) return;
+
+            copyRecursively(source, destination);
+
+            // SCARY!
+            try {
+                deleteRecursively(source);
+            } catch (IOException ex) {
+                deleteRecursively(destination);
+                throw ex;
+            }
+
+            if (projectRoot != null) {
+                refreshProjectTree(projectTree, projectRoot);
+            }
+
+            BluestoneOS.getDesktopPanel().updateDesktop();
+
+        } catch (IOException ex) {
+            showFileError("Failed to move to desktop: " + ex.getMessage(), projectTree);
+        }
+    }
+
+
     private static void showFileError(String message, JTree projectTree) {
         JOptionPane.showMessageDialog(projectTree, message, "File Operation Error", JOptionPane.ERROR_MESSAGE);
     }
@@ -286,5 +361,55 @@ public class EditorUtils {
         }
 
         return null;
+    }
+
+
+    private static void copyRecursively(Path source, Path destination) throws IOException {
+        try {
+            Files.walkFileTree(source, new SimpleFileVisitor<>() {
+
+                @NotNull
+                @Override
+                public FileVisitResult preVisitDirectory(@NotNull Path dir, @NotNull BasicFileAttributes attrs) throws IOException {
+                    Path target = destination.resolve(source.relativize(dir));
+                    Files.createDirectories(target);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @NotNull
+                @Override
+                public FileVisitResult visitFile(@NotNull Path file, @NotNull BasicFileAttributes attrs) throws IOException {
+                    Path target = destination.resolve(source.relativize(file));
+                    Files.copy(file, target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.COPY_ATTRIBUTES);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+
+        } catch (IOException ex) {
+            if (Files.exists(destination)) {
+                deleteRecursively(destination);
+            }
+            throw ex;
+        }
+    }
+
+    private static void deleteRecursively(Path path) throws IOException {
+        Files.walkFileTree(path, new SimpleFileVisitor<>() {
+
+            @NotNull
+            @Override
+            public FileVisitResult visitFile(@NotNull Path file, @NotNull BasicFileAttributes attrs) throws IOException {
+                Files.delete(file);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @NotNull
+            @Override
+            public FileVisitResult postVisitDirectory(@NotNull Path dir, IOException exc) throws IOException {
+                if (exc != null) throw exc;
+                Files.delete(dir);
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 }

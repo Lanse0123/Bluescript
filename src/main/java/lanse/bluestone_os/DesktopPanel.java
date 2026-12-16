@@ -243,4 +243,8 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     public List<InteractableComponent> getComps() {
         return components;
     }
+
+    public void updateDesktop() {
+        //TODO - update the desktop apps
+    }
 }

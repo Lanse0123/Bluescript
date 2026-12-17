@@ -5,8 +5,11 @@ import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.WindowComponent;
 import lanse.bluestone_os.components.views.ImageView;
+import lanse.bluestone_os.sound.SoundManager;
 
 import javax.imageio.ImageIO;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -64,6 +67,13 @@ public enum DesktopAppTypes {
             case AUDIO -> {
                 //TODO - check if it is an mp3 or ogg, and play it. Make a small internal popup somewhere to stop it
                 // incase it is a really long song or something
+                Clip clip = SoundManager.getClip(component.address);
+                clip.start();
+                clip.addLineListener(l -> {
+                    if (l.getType() == LineEvent.Type.STOP) {
+                        clip.close();
+                    }
+                });
             }
             case OTHER -> {
                 //TODO - idk go figure it out or something
@@ -86,7 +96,8 @@ public enum DesktopAppTypes {
             case "bs" -> DesktopAppTypes.BLUESCRIPT;
             case "png", "jpg" -> DesktopAppTypes.PICTURE;
             case "mp4" -> DesktopAppTypes.VIDEO;
-            case "mp3", "ogg", "wav", "m4a" -> DesktopAppTypes.AUDIO;
+            //TODO: mp3, m4a...
+            case "ogg", "wav" -> DesktopAppTypes.AUDIO;
             default -> DesktopAppTypes.OTHER;
         };
     }

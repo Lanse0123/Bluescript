@@ -5,7 +5,7 @@ switch (maybe) {
 }
 
 class SwitchTestClass {
-    int field = 25;
+    public int field = 25;
     
     solitary function printField() {
         print(field);

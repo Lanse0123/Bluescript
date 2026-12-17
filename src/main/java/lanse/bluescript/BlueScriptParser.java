@@ -97,6 +97,7 @@ public class BlueScriptParser {
     public Map<String, String> simpleNameResolution;
     public Set<String> resolvedNames;
     private final Set<String> localNameResolution = new HashSet<>();
+    private final List<Node> fieldList = new ArrayList<>();
 
     private int pos = 0;
 
@@ -120,18 +121,16 @@ public class BlueScriptParser {
     }
 
     public static Node compile(String thisPackage, String source) {
-//        JavaLagTester lagTester = new JavaLagTester();
-//        lagTester.start("tokenization");
         BlueScriptParser parser = new BlueScriptParser(thisPackage, source);
-//        lagTester.stop();
-//
-//        lagTester.start("convert to nodes");
+
         List<Node> statements = new ArrayList<>();
 
         while (!parser.atEnd()) {
             statements.add(parser.statement());
         }
-//        lagTester.stop();
+
+        //TODO - do something with this field list
+        System.out.println(parser.fieldList);
 
         printNodes(statements, parser.shouldPrintNodes, 0);
 
@@ -760,7 +759,12 @@ public class BlueScriptParser {
             expect(";");
         }
 
-        return node(DECLARE, constant + " " + access + " " + solitary, line, declarations);
+        Node node = node(DECLARE, constant + " " + access + " " + solitary, line, declarations);
+        if (!access.isEmpty()){
+            fieldList.add(node);
+        }
+
+        return node;
     }
 
     private Node parseTypedDeclaration(String declaredType, String declaredName, int line, boolean constant, boolean solitary, String access) {

@@ -1,7 +1,9 @@
 import loopTest;
 import SwitchTest.SwitchTestClass;
 
-run(loopTest);
-print("ran");
+//run(loopTest);
+//print("ran");
 
 SwitchTestClass.printField();
+
+print_nodes;

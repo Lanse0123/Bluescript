@@ -4,8 +4,6 @@ import color.color;
 //This has right of way in naming conflicts
 //class customClass {} 
 
-new Window();
-
 print("hello world");
 customClass x = new customClass("name", 42);
 customClass.sayHi("Lanse");

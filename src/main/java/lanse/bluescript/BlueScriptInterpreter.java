@@ -395,7 +395,6 @@ public class BlueScriptInterpreter {
                 try {
                     yield arguments.getVariableValue(node);
                 } catch (Exception ignored){
-//                    yield programInterpreter.getClass(node.value()).newInstance(arguments, node.value());
                     yield programInterpreter.getClassObject(node.value());
                 }
             }
@@ -626,6 +625,7 @@ public class BlueScriptInterpreter {
 
             case BluescriptFunction.FunctionDefinition functionDefinition -> {
                 Map<String, VariableCollection.VariableData> resolvedFunctionParameters = functionDefinition.createResolvedFunctionParameters(functionArguments);
+                //TODO: if hostObject has fields, add them above (shadowed by) resolvedFunctionParameters
                 execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
                 yield getAndClearReturnValue();
             }

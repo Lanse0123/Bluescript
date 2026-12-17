@@ -1,5 +1,6 @@
 package lanse.bluestone_os;
 
+import lanse.Storage;
 import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 
@@ -27,6 +28,7 @@ public enum DesktopAppTypes {
             case BUILT_IN -> DefaultDesktopAppLoader.runBuiltInFile(component);
 
             case FOLDER -> {
+                Storage.open(component.address.toUri());
                 //TODO - open folder as an internal popup
             }
 

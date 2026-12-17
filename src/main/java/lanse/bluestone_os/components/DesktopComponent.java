@@ -27,12 +27,12 @@ public class DesktopComponent extends InteractableComponent {
         this.address = address;
 
         //TODO - if the address is a folder, use the folder png
-//        if (isFolder) {
-//            this.icon = TextureKey.getTexture("images/assets/folder.png");
-//        } else {
+        if (type == DesktopAppTypes.FOLDER) {
+            this.icon = TextureKey.getTexture("images/assets/folder.png");
+        } else {
             //TODO - icon should be something else
             this.icon = TextureKey.getTexture("missing.png");
-//        }
+        }
     }
 
     @Override

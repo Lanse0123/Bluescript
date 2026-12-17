@@ -1,11 +1,15 @@
 package lanse.bluestone_os;
 
+import lanse.Storage;
 import lanse.bluescript.Main;
 import lanse.bluestone_os.components.DesktopComponent;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Optional;
 
 import static lanse.bluestone_os.DesktopAppTypes.BUILT_IN;
+import static lanse.bluestone_os.DesktopAppTypes.FOLDER;
 
 public class DefaultDesktopAppLoader {
 
@@ -45,7 +49,12 @@ public class DefaultDesktopAppLoader {
 
         //TODO - make games in blueScript
         // Also this needs to be a FOLDER type going to ClassicGames folder or something
-        parent.addComponent(new DesktopComponent("Classic Games", 50, 700, BUILT_IN, parent, null));
+        parent.addComponent(new DesktopComponent("Classic Games", 50, 700, FOLDER, parent, Storage.DESKTOP_DIR.resolve("Classic Games")));
+        try {
+            Files.createDirectories(Storage.DESKTOP_DIR.resolve("Classic Games"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 
         //TODO - load user apps
 

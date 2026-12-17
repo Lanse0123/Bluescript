@@ -2,6 +2,8 @@
 
 -Add field access
 
+-When a class function is called, if it is not a privileged class, load it's fields first and add them to the globals
+
 -With proper error messages, if you type "perchance" without a condition after it have the error be "you can't just say perchance"
  - if nearby token contains "Mario" make some secret other error message to match the meme
 
@@ -12,8 +14,6 @@ interface
 container get+set ([x, y, z] and [x][y][z] for 3d arrays)
 2d arrays
 iterators/streams (from arrays)
-enhanced for loops
-errors
 ansi color
 - how much terminal support do we want? raw mode?
 

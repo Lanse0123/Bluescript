@@ -37,13 +37,15 @@ public class BlueScriptInterpreter {
     private final BlueProgramInterpreter programInterpreter;
     //this is what should not have been reassigned, so go undo that when variables go missing next
     private VariableCollection globals = null;
+    private final List<BlueScriptParser.Node> fields;
     private final Map<BluescriptFunction.FunctionKey, AnyFunction> functions = new HashMap<>();
     private final BlueScriptParser.Node program;
     private BlueObject lastReturnValue = null;
 
-    public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program) {
+    public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program, List<BlueScriptParser.Node> fields) {
         this.programInterpreter = programInterpreter;
         this.program = program;
+        this.fields = fields;
     }
 
     private enum Flow {
@@ -93,7 +95,7 @@ public class BlueScriptInterpreter {
                 List<BlueClass> functionArguments = new ArrayList<>(node.children().size() - 1);
                 List<ParameterData> functionArgumentNames = new ArrayList<>(node.children().size() - 1);
                 for (int i = 0; i < node.children().size() - 1; i++) {
-                    BlueClass paramClass = programInterpreter.getClass(node.children().get(i).children().getFirst().value());
+                    BlueClass paramClass = programInterpreter.getBlueClass(node.children().get(i).children().getFirst().value());
                     functionArguments.add(paramClass);
                     functionArgumentNames.add(new ParameterData(node.children().get(i).value(), paramClass, false));
                 }
@@ -126,7 +128,7 @@ public class BlueScriptInterpreter {
                         }
                     }
                     else {
-                        type = programInterpreter.getClass(rawClass);
+                        type = programInterpreter.getBlueClass(rawClass);
                     }
                     String name = declaration[1];
 
@@ -431,7 +433,11 @@ public class BlueScriptInterpreter {
                 try {
                     yield arguments.getVariableValue(node);
                 } catch (Exception ignored){
-                    yield programInterpreter.getClassObject(node.value());
+                    try {
+                        yield programInterpreter.getClassObject(node.value());
+                    } catch (Exception ignoredAgain){
+                        yield getFieldValue(node);
+                    }
                 }
             }
 
@@ -622,7 +628,7 @@ public class BlueScriptInterpreter {
             case NEW -> {
                 String className = node.value();
 
-                if (programInterpreter.getClass(className) instanceof BlueEnumClass enumClass) {
+                if (programInterpreter.getBlueClass(className) instanceof BlueEnumClass enumClass) {
                     BlueScriptParser.Node variant = node.children().getFirst();
 
                     if (variant.type() != BytescriptTypes.MEMBER) {
@@ -639,7 +645,7 @@ public class BlueScriptInterpreter {
                 }
 
                 try {
-                    BlueClass clazz = programInterpreter.getClass(className);
+                    BlueClass clazz = programInterpreter.getBlueClass(className);
                     List<BlueObject> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
 
                     AnyFunction constructor = getFunctionDefinition(args, clazz.getSimpleName(), clazz.getConstructors());
@@ -729,5 +735,16 @@ public class BlueScriptInterpreter {
 
     public static BlueScriptException locateError(UnlocatedBlueScriptException cause, BlueScriptParser.Node node) {
         return new BlueScriptException(cause, node);
+    }
+
+    private BlueObject getFieldValue(BlueScriptParser.Node node) {
+        //TODO - following code doesnt work
+        for (BlueScriptParser.Node field : fields){
+            if (node.value().equals(field.value())){
+                return evaluate(field, globals);
+            }
+        }
+
+        return null;
     }
 }

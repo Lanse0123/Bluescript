@@ -22,6 +22,7 @@ public class BlueProgramInterpreter {
     }
 
     private final Set<String> packagesBeingLoaded = Collections.synchronizedSet(new HashSet<>());
+    private final List<BlueScriptParser.Node> fieldsBeingLoaded = new ArrayList<>();
     private final List<Path> packageRoots = new ArrayList<>();
     private final Map<String, BlueScriptInterpreter> files = new HashMap<>();
     private final ClassManager classManager = new ClassManager(this);
@@ -42,7 +43,7 @@ public class BlueProgramInterpreter {
         return classManager.createEnumObject(enumClass, variant, args);
     }
 
-    public BlueClass getClass(String type) {
+    public BlueClass getBlueClass(String type) {
         loadInterpreterForClass(type);
         return classManager.getClass(type);
     }
@@ -88,13 +89,19 @@ public class BlueProgramInterpreter {
         for (Path packagePath : packageRoots) {
 //            System.out.println("Checking " + withPackageRoot(program, packagePath));
             if (Files.exists(withPackageRoot(program, packagePath))) {
-                BlueScriptParser.Node root = BlueScriptParser.compileFile(program, withPackageRoot(program, packagePath));
+                BlueScriptParser.Node root = BlueScriptParser.compileFile(program, withPackageRoot(program, packagePath), this);
+                System.out.println(fieldsBeingLoaded); //TODO - fieldsBeingLoaded is good here
                 handleScriptLoad(root, program);
+                System.out.println(fieldsBeingLoaded); //TODO - fieldsBeingLoaded is empty here?????
+                List<BlueScriptParser.Node> fields = fieldsBeingLoaded.stream().toList();
+                System.out.println(fieldsBeingLoaded);
                 packagesBeingLoaded.remove(program);
-                return new BlueScriptInterpreter(this, root);
+                fieldsBeingLoaded.clear();
+                return new BlueScriptInterpreter(this, root, fields);
             }
         }
         packagesBeingLoaded.remove(program);
+        fieldsBeingLoaded.clear();
         return null;
     }
 
@@ -145,7 +152,7 @@ public class BlueProgramInterpreter {
             if (child.type() == BytescriptTypes.VARIANT) {
                 List<BlueScriptInterpreter.ParameterData> variantValues = new ArrayList<>(child.children().size());
                 for (BlueScriptParser.Node parameter : child.children()) {
-                    variantValues.add(new BlueScriptInterpreter.ParameterData(parameter.value(), getClass(parameter.children().getFirst().value()), false));
+                    variantValues.add(new BlueScriptInterpreter.ParameterData(parameter.value(), getBlueClass(parameter.children().getFirst().value()), false));
                 }
                 variantMap.put(child.value(), variantValues);
             }
@@ -162,7 +169,7 @@ public class BlueProgramInterpreter {
             List<BlueScriptInterpreter.ParameterData> parameters = new ArrayList<>(function.children().size() - 1);
             for (int i = 0; i < function.children().size() - 1; i++) {
                 String parameterName = function.children().get(i).value();
-                BlueClass parameterType = getClass(function.children().get(i).children().getFirst().value());
+                BlueClass parameterType = getBlueClass(function.children().get(i).children().getFirst().value());
                 parameters.add(new BlueScriptInterpreter.ParameterData(parameterName, parameterType, false));
             }
             try {
@@ -176,5 +183,9 @@ public class BlueProgramInterpreter {
             }
         }
         return methods;
+    }
+
+    public void addFields(List<BlueScriptParser.Node> fieldList, String thisPackage) {
+        fieldsBeingLoaded.addAll(fieldList);
     }
 }

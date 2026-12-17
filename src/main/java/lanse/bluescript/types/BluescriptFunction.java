@@ -21,7 +21,7 @@ public class BluescriptFunction {
                 case 4 -> {
                     String access = nameAndOtherStuff[0];
                     boolean solitary = Boolean.parseBoolean(nameAndOtherStuff[1]);
-                    BlueClass returnType = programInterpreter.getClass(nameAndOtherStuff[2]);
+                    BlueClass returnType = programInterpreter.getBlueClass(nameAndOtherStuff[2]);
                     String name = nameAndOtherStuff[3];
                     yield new FunctionKey(solitary, name, types, returnType);
                 }

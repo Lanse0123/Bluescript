@@ -115,12 +115,12 @@ public class BlueScriptParser {
             "TextureKey", "Stack", "Window"
     );
 
-    private BlueScriptParser(String thisPackage, String source) {
+    protected BlueScriptParser(String thisPackage, String source) {
         tokens = BlueScriptTokenizer.tokenize(this, thisPackage, source);
         this.thisPackage = thisPackage;
     }
 
-    public static Node compile(String thisPackage, String source) {
+    public static Node compile(String thisPackage, String source, BlueProgramInterpreter programInterpreter) {
         BlueScriptParser parser = new BlueScriptParser(thisPackage, source);
 
         List<Node> statements = new ArrayList<>();
@@ -129,15 +129,14 @@ public class BlueScriptParser {
             statements.add(parser.statement());
         }
 
-        //TODO - do something with this field list
-        System.out.println(parser.fieldList);
+        programInterpreter.addFields(parser.fieldList, thisPackage);
 
         printNodes(statements, parser.shouldPrintNodes, 0);
 
         return new Node(PROGRAM, "", 1, statements);
     }
 
-    public static Node compileFile(String thisPackage, Path path) {
+    public static Node compileFile(String thisPackage, Path path, BlueProgramInterpreter programInterpreter) {
         String source;
         try {
             source = BlueScriptFile.read(path);
@@ -146,7 +145,7 @@ public class BlueScriptParser {
             source = "";
         }
 
-        return compile(thisPackage, source);
+        return compile(thisPackage, source, programInterpreter);
     }
 
     private Node statement() {

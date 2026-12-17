@@ -1,8 +1,9 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.primitives.list.BlueList;
+import lanse.bluescript.types.primitives.string.BlueString;
 
+import java.awt.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(BlueList.class);
+        convert(BlueString.class);
     }
 
     public static void convert(Class<?> clazz) {
@@ -51,8 +52,22 @@ public class GenericBlueBridgeConverter {
     private static String convertType(Class<?> type) {
         String clazz = type.getSimpleName();
 
-        if (clazz.equals("String")){
-            return "string";
+        if (clazz.contains("[]")){
+            //TODO - this is wrong for 2d arrays and stuff I think
+            return "array";
+        }
+
+        String possibleName = switch (clazz){
+            case "BlueObject" -> "object";
+            case "String", "BlueString" -> "string";
+            case "Character" -> "char";
+            case "List" -> "list";
+            case "Bool" -> "boolean";
+            default -> null;
+        };
+
+        if (possibleName != null){
+            return possibleName;
         }
 
         //TODO - make compatible with the rest of the bluescript types

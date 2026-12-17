@@ -33,7 +33,7 @@ public abstract class PopupComponent extends InteractableComponent {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count) {
+    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
         if (!leftOrRightClick) {
             return;
         }
@@ -46,6 +46,7 @@ public abstract class PopupComponent extends InteractableComponent {
         }
     }
 
+    @Override
     public void onMouseMove(int mouseX, int mouseY) {
         lastMouseY = mouseY;
 

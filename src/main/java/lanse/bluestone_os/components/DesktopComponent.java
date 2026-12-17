@@ -36,7 +36,7 @@ public class DesktopComponent extends InteractableComponent {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count) {
+    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
         isHighlighted = true;
 
         if (!leftOrRightClick){
@@ -82,5 +82,10 @@ public class DesktopComponent extends InteractableComponent {
 
     public Path getTargetPath() {
         return address;
+    }
+
+    @Override
+    public void onMouseMove(int mouseX, int mouseY) {
+        //TODO - maybe the icons can look at the mouse location or something?
     }
 }

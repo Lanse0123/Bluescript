@@ -29,8 +29,9 @@ public abstract class InteractableComponent {
         this.parent = parent;
     }
 
-    public abstract void onClick(boolean leftOrRightClick, int count);
+    public abstract void onClick(boolean leftOrRightClick, int count, int x, int y);
     public abstract void draw (Graphics2D g2d, int screenWidth, int screenHeight);
+    public abstract void onMouseMove(int mouseX, int mouseY);
 
     public void startDragging(int mouseX, int mouseY) {
         xBeforeDrag = x;

@@ -107,7 +107,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         if (mostRecentlyInteractedComponent != null){
             if (mostRecentlyInteractedComponent.overlapsPoint(x, y)){
                 clickCount++;
-                mostRecentlyInteractedComponent.onClick(leftOrRightClick, clickCount);
+                mostRecentlyInteractedComponent.onClick(leftOrRightClick, clickCount, x, y);
                 return;
             }
             else {
@@ -136,7 +136,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         for (InteractableComponent component : componentPopupList){
             if (component.overlapsPoint(x, y)){
                 clickCount++;
-                component.onClick(leftOrRightClick, clickCount);
+                component.onClick(leftOrRightClick, clickCount, x, y);
                 mostRecentlyInteractedComponent = null;
                 components.remove(component);
                 return;
@@ -150,7 +150,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         for (InteractableComponent component : componentWindowList){
             if (component.overlapsPoint(x, y)){
                 clickCount++;
-                component.onClick(leftOrRightClick, clickCount);
+                component.onClick(leftOrRightClick, clickCount, x, y);
                 mostRecentlyInteractedComponent = component;
                 return;
             }
@@ -159,7 +159,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         for (InteractableComponent component : componentAppList){
             if (component.overlapsPoint(x, y)) {
                 clickCount++;
-                component.onClick(leftOrRightClick, clickCount);
+                component.onClick(leftOrRightClick, clickCount, x, y);
                 mostRecentlyInteractedComponent = component;
                 return;
             }
@@ -230,9 +230,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     @Override
     public void mouseMoved(MouseEvent e) {
         for (InteractableComponent component : components) {
-            if (component instanceof PopupComponent popup) {
-                popup.onMouseMove(e.getX(), e.getY());
-            }
+            component.onMouseMove(e.getX(), e.getY());
         }
     }
 

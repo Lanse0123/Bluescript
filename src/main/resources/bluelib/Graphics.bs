@@ -1,0 +1,39 @@
+privileged class Graphics {
+
+    privileged function Graphics();
+
+    privileged function setStrokeWidth(float);
+
+    privileged function drawRoundRectangle(int, int, int, int, int, int);
+
+    privileged function fillRoundRectangle(int, int, int, int, int, int);
+
+    privileged function resetTransform();
+
+    privileged function fillRectangle(int, int, int, int);
+
+    privileged function drawRectangle(int, int, int, int);
+
+    privileged function setFontSize(int);
+
+    privileged function drawLine(int, int, int, int);
+
+    privileged function fillOval(int, int, int, int);
+
+    privileged function drawString(string, int, int);
+
+    privileged function drawOval(int, int, int, int);
+
+    privileged function translate(int, int);
+
+    privileged function setAlpha(int);
+
+    privileged function toString() returns string;
+
+    privileged function scale(double, double);
+
+    privileged function rotate(double);
+
+    privileged function setColor(int, int, int);
+
+}

@@ -3,6 +3,7 @@ package lanse.bluescript.types.graphics;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.numbers.BlueInt;
 
 import java.awt.*;
 import java.awt.geom.*;
@@ -11,66 +12,67 @@ public class BlueGraphics extends BlueObject {
 
     private final Graphics2D graphics;
 
+    //TODO - this needs an empty constructor, and I somehow need to make or pass in a graphics2D but idk how
     public BlueGraphics(Graphics2D graphics) {
         super(BuiltinClassManager.getGraphicsClass());
         this.graphics = graphics;
     }
 
     @BluescriptMethod
-    public void setColor(int red, int green, int blue) {
-        graphics.setColor(new Color(red, green, blue));
+    public void setColor(BlueInt red, BlueInt green, BlueInt blue) {
+        graphics.setColor(new Color(red.javaIntValue(), green.javaIntValue(), blue.javaIntValue()));
     }
 
     @BluescriptMethod
-    public void setAlpha(int alpha) {
+    public void setAlpha(BlueInt alpha) {
         Color current = graphics.getColor();
-        graphics.setColor(new Color(current.getRed(), current.getGreen(), current.getBlue(), alpha));
+        graphics.setColor(new Color(current.getRed(), current.getGreen(), current.getBlue(), alpha.javaIntValue()));
     }
 
     @BluescriptMethod
-    public void drawLine(int x1, int y1, int x2, int y2) {
-        graphics.drawLine(x1, y1, x2, y2);
+    public void drawLine(BlueInt x1, BlueInt y1, BlueInt x2, BlueInt y2) {
+        graphics.drawLine(x1.javaIntValue(), y1.javaIntValue(), x2.javaIntValue(), y2.javaIntValue());
     }
 
     @BluescriptMethod
-    public void drawRectangle(int x, int y, int width, int height) {
-        graphics.drawRect(x, y, width, height);
+    public void drawRectangle(BlueInt x, BlueInt y, BlueInt width, BlueInt height) {
+        graphics.drawRect(x.javaIntValue(), y.javaIntValue(), width.javaIntValue(), height.javaIntValue());
     }
 
     @BluescriptMethod
-    public void fillRectangle(int x, int y, int width, int height) {
-        graphics.fillRect(x, y, width, height);
+    public void fillRectangle(BlueInt x, BlueInt y, BlueInt width, BlueInt height) {
+        graphics.fillRect(x.javaIntValue(), y.javaIntValue(), width.javaIntValue(), height.javaIntValue());
     }
 
     @BluescriptMethod
-    public void drawOval(int x, int y, int width, int height) {
-        graphics.drawOval(x, y, width, height);
+    public void drawOval(BlueInt x, BlueInt y, BlueInt width, BlueInt height) {
+        graphics.drawOval(x.javaIntValue(), y.javaIntValue(), width.javaIntValue(), height.javaIntValue());
     }
 
     @BluescriptMethod
-    public void fillOval(int x, int y, int width, int height) {
-        graphics.fillOval(x, y, width, height);
+    public void fillOval(BlueInt x, BlueInt y, BlueInt width, BlueInt height) {
+        graphics.fillOval(x.javaIntValue(), y.javaIntValue(), width.javaIntValue(), height.javaIntValue());
     }
 
     @BluescriptMethod
-    public void drawRoundRectangle(int x, int y, int width, int height, int arcWidth, int arcHeight) {
-        graphics.drawRoundRect(x, y, width, height, arcWidth, arcHeight);
+    public void drawRoundRectangle(BlueInt x, BlueInt y, BlueInt width, BlueInt height, BlueInt arcWidth, BlueInt arcHeight) {
+        graphics.drawRoundRect(x.javaIntValue(), y.javaIntValue(), width.javaIntValue(), height.javaIntValue(), arcWidth.javaIntValue(), arcHeight.javaIntValue());
     }
 
     @BluescriptMethod
-    public void fillRoundRectangle(int x, int y, int width, int height, int arcWidth, int arcHeight) {
-        graphics.fillRoundRect(x, y, width, height, arcWidth, arcHeight);
+    public void fillRoundRectangle(BlueInt x, BlueInt y, BlueInt width, BlueInt height, BlueInt arcWidth, BlueInt arcHeight) {
+        graphics.fillRoundRect(x.javaIntValue(), y.javaIntValue(), width.javaIntValue(), height.javaIntValue(), arcWidth.javaIntValue(), arcHeight.javaIntValue());
     }
 
     @BluescriptMethod
-    public void drawString(String text, int x, int y) {
-        graphics.drawString(text, x, y);
+    public void drawString(String text, BlueInt x, BlueInt y) {
+        graphics.drawString(text, x.javaIntValue(), y.javaIntValue());
     }
 
     @BluescriptMethod
-    public void setFontSize(int size) {
+    public void setFontSize(BlueInt size) {
         Font current = graphics.getFont();
-        graphics.setFont(current.deriveFont((float) size));
+        graphics.setFont(current.deriveFont((float) size.javaIntValue()));
     }
 
     @BluescriptMethod
@@ -79,8 +81,8 @@ public class BlueGraphics extends BlueObject {
     }
 
     @BluescriptMethod
-    public void translate(int x, int y) {
-        graphics.translate(x, y);
+    public void translate(BlueInt x, BlueInt y) {
+        graphics.translate(x.javaIntValue(), y.javaIntValue());
     }
 
     @BluescriptMethod

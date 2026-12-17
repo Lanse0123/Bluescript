@@ -1,8 +1,7 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.graphics.BlueWindow;
-import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.graphics.BlueGraphics;
 
 import java.awt.*;
 import java.lang.reflect.Constructor;
@@ -15,7 +14,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(BlueWindow.class);
+        convert(BlueGraphics.class);
     }
 
     public static void convert(Class<?> clazz) {
@@ -64,6 +63,7 @@ public class GenericBlueBridgeConverter {
             case "Character" -> "char";
             case "List" -> "list";
             case "Bool" -> "boolean";
+            case "BlueInt" -> "int";
             default -> null;
         };
 

@@ -3,9 +3,15 @@ package lanse.bluestone_os;
 import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.components.views.ImageView;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public enum DesktopAppTypes {
     BUILT_IN,
@@ -41,7 +47,15 @@ public enum DesktopAppTypes {
 
             }
             case PICTURE -> {
-                //TODO - open internal popup with this image. It can be a png or jpg currently
+                try {
+                    BufferedImage image = ImageIO.read(component.address.toFile());
+                    ImageView view = new ImageView(image);
+                    WindowComponent window = new WindowComponent(750, 500, 0, 0, "idk", BluestoneOS.getDesktopPanel());
+                    window.setView(view);
+                    BluestoneOS.getDesktopPanel().addComponent(window);
+                } catch (IOException e) {
+                    Logger.getGlobal().log(Level.WARNING, "Error reading image from " + component.address);
+                }
             }
             case VIDEO -> {
                 //TODO - open internal popup with this video (DEAR GOD NOT JAVAFX)

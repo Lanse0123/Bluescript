@@ -2,7 +2,7 @@ package lanse.bluestone_os.components;
 
 import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
-import lanse.bluestone_os.utils.TextureKey;
+import lanse.bluestone_os.components.views.AbstractView;
 
 import java.awt.*;
 
@@ -10,6 +10,7 @@ public class WindowComponent extends InteractableComponent {
 
     protected boolean isFullScreen = false;
     private static final int TITLEBAR_HEIGHT = 28;
+    private AbstractView view;
 
     public WindowComponent(int width, int height, int centerX, int centerY, String name, DesktopPanel parent) {
         super(width, height, centerX, centerY, name, parent);
@@ -35,7 +36,16 @@ public class WindowComponent extends InteractableComponent {
         }
 
         //TODO - draw the stuff on the window
-        g2d.drawImage(TextureKey.getTexture("images/assets/coconut.jpg"), x, y + TITLEBAR_HEIGHT, width, height - TITLEBAR_HEIGHT, null);
+        if (view != null) {
+            view.draw(g2d, x, y + TITLEBAR_HEIGHT, width, height - TITLEBAR_HEIGHT);
+        }
+        else {
+            g2d.fillRect(x, y + TITLEBAR_HEIGHT, width, height - TITLEBAR_HEIGHT);
+        }
+    }
+
+    public void setView(AbstractView view) {
+        this.view = view;
     }
 
     protected void handleClose() {

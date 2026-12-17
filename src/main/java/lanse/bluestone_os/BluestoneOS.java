@@ -11,6 +11,15 @@ public class BluestoneOS {
     private static DesktopPanel desktop;
 
     public static void start() {
+        try {
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+            //Just in-case, we really do not want this
+            UIManager.put("InternalFrame.useTaskBar", false);
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException |
+                 UnsupportedLookAndFeelException e) {
+            throw new RuntimeException(e);
+        }
+
         SwingUtilities.invokeLater(() -> {
 
             Settings.loadSettings();

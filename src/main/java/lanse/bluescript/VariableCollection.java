@@ -32,6 +32,7 @@ public class VariableCollection {
 
         private BlueObject doImplicitConversion(BlueObject newValue) throws UnlocatedBlueScriptException {
             //TODO: numeric conversions
+            //TODO: we do not make things nullable by default
             if (newValue == null) {
                 return null;
             }
@@ -87,13 +88,14 @@ public class VariableCollection {
         return new VariableCollection(this, arguments);
     }
 
-    private VariableData getWithFallback(BlueScriptParser.Node node) {
-        VariableData data = variables.get(node.value());
+    private VariableData getWithFallback(BlueScriptParser.Node node, boolean isDeclaration) {
+        String variableName = isDeclaration ? node.value().split(" ")[1] : node.value();
+        VariableData data = variables.get(variableName);
         if (data == null && parent != null) {
-            data = parent.getWithFallback(node);
+            data = parent.getWithFallback(node, isDeclaration);
         }
         if (data == null) {
-            throw new RuntimeException("Cannot find variable " + node.value() + " at line " + node.line());
+            throw BlueScriptInterpreter.error("Cannot find variable " + variableName, node);
         }
         return data;
     }
@@ -102,22 +104,19 @@ public class VariableCollection {
         return variables.containsKey(variableName) || (parent != null && parent.variableExists(variableName));
     }
 
-    public BlueClass getDeclaredVariableType(BlueScriptParser.Node node) {
-        return getWithFallback(node).declaredType;
-    }
-
     public BlueObject getVariableValue(BlueScriptParser.Node node) {
-        return getWithFallback(node).object;
+        return getWithFallback(node, false).object;
     }
 
     @Nullable
-    public BlueObject update(BlueScriptParser.Node target, BlueObject value) {
-        if (!variableExists(target.value())) {
-            throw BlueScriptInterpreter.error("Variable " + target.value() + " already exists - cannot assign (at line " + target.line() + ")", target);
+    public BlueObject update(BlueScriptParser.Node target, BlueObject value, boolean isDeclaration) {
+        String variableName = isDeclaration ? target.value().split(" ")[1] : target.value();
+        if (!variableExists(variableName)) {
+            throw BlueScriptInterpreter.error("Variable " + variableName + " does not exist - cannot update (at line " + target.line() + ")", target);
         }
 
         try {
-            return getWithFallback(target).update(value);
+            return getWithFallback(target, isDeclaration).update(value);
         } catch (UnlocatedBlueScriptException e) {
             throw BlueScriptInterpreter.locateError(e, target);
         }

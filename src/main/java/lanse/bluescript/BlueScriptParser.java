@@ -236,7 +236,7 @@ public class BlueScriptParser {
                     boolean isEnhanced = false;
 
                     while (!peek(offset).text.equals(")") && !peek(offset).text.equals(";")) {
-                        if (peek(offset).text.equals("in")) {
+                        if (peek(offset).type != TokenType.STRING && peek(offset).text.equals("in")) {
                             isEnhanced = true;
                         }
 

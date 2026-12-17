@@ -300,8 +300,7 @@ public class BlueScriptInterpreter {
 
                 for (BlueObject element : list) {
 
-                    //TODO - set variable to element
-//                    variable.value() = element;
+                    iterationVariables.update(variable.children().getFirst(), element, true);
 
                     Flow flow = execute(body, iterationVariables);
 
@@ -580,7 +579,7 @@ public class BlueScriptInterpreter {
 
                 Numeric newValue = number.add(offset);
 
-                arguments.update(target, newValue);
+                arguments.update(target, newValue, false);
                 yield oldValue;
             }
 
@@ -689,7 +688,7 @@ public class BlueScriptInterpreter {
         BlueScriptParser.Node target = node.children().getFirst();
 
         if (target.type().equals(BytescriptTypes.NAME)) {
-            value = arguments.update(target, value);
+            value = arguments.update(target, value, false);
         }
         else if (target.type().equals(BytescriptTypes.INDEX)) {
             BlueObject container = evaluate(target.children().get(0), arguments);

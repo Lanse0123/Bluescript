@@ -350,4 +350,8 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
         return bestPosition;
     }
+
+    public BottomBar getBottomBar(){
+        return bottomBar;
+    }
 }

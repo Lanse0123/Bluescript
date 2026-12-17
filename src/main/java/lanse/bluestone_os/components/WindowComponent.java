@@ -191,7 +191,7 @@ public class WindowComponent extends InteractableComponent {
         x = 10000000;
         y = 10000000;
 
-        //TODO - add to bottom bar window list
+        BluestoneOS.getDesktopPanel().getBottomBar().addWindow(this);
     }
 
     public void restoreFromMinimize() {
@@ -205,9 +205,10 @@ public class WindowComponent extends InteractableComponent {
         width = previousWidth;
         height = previousHeight;
 
-        //TODO - remove from bottom bar window list
+        BluestoneOS.getDesktopPanel().getBottomBar().removeWindow(this);
     }
 
+    //TODO - somehow if you maximize this and x out of it, your mouse breaks
     protected void handleMaximize(boolean shouldFullScreen) {
         if (isFullScreen || (width == parent.getWidth() && height == parent.getHeight())) {
             x = previousX;

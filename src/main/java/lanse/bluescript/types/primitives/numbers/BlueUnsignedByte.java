@@ -1,37 +1,40 @@
 package lanse.bluescript.types.primitives.numbers;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 
-public class U8 extends Numeric {
+public class BlueUnsignedByte extends Numeric {
+    //WARNING: do not expose this value directly because java treats it as signed!
     private byte value;
 
-    public U8(U8 other) {
-        super(BuiltinClassManager.getU8Class());
+    @BluescriptMethod
+    public BlueUnsignedByte(BlueUnsignedByte other) {
+        super(BuiltinClassManager.getUByteClass());
         this.value = other.value;
     }
 
-    public U8(byte other) {
-        super(BuiltinClassManager.getU8Class());
+    public BlueUnsignedByte(byte other) {
+        super(BuiltinClassManager.getUByteClass());
         this.value = other;
     }
 
     @Override
     public Numeric add(int amount) {
-        if (amount > Byte.MAX_VALUE - value || amount < -value) {
+        if (amount > 2 * Byte.MAX_VALUE - Byte.toUnsignedInt(value) || amount < -Byte.toUnsignedInt(value)) {
             throw new ArithmeticException("Overflow error adding " + value + " and " + amount);
         }
-        return new U8((byte) (value + amount));
+        return new BlueUnsignedByte((byte) (value + amount));
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new F64(function.applyLong.applyAsDouble(value));
+        return new BlueDouble(function.applyLong.applyAsDouble(value));
     }
 
     @Override
     public Number javaValue() {
-        return value;
+        return null;
     }
 
     @Override

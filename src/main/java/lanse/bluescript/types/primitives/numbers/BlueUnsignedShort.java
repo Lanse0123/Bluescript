@@ -3,41 +3,42 @@ package lanse.bluescript.types.primitives.numbers;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 
-public class F32 extends Numeric {
-    private float value;
+public class BlueUnsignedShort extends Numeric {
+    //WARNING: do not expose this value directly because java treats it as signed!
+    private short value;
 
-    public F32(F32 other) {
-        super(BuiltinClassManager.getF32Class());
+    public BlueUnsignedShort(BlueUnsignedShort other) {
+        super(BuiltinClassManager.getUShortClass());
         this.value = other.value;
     }
 
-    public F32(float value) {
-        super(BuiltinClassManager.getF32Class());
+    public BlueUnsignedShort(short value) {
+        super(BuiltinClassManager.getUShortClass());
         this.value = value;
     }
 
     @Override
     public Numeric add(int amount) {
-        return new F32(value + amount);
+        return null;
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new F64(function.applyDouble.apply(value));
+        return null;
     }
 
     @Override
     public Number javaValue() {
-        return value;
+        return null;
     }
 
     @Override
     public Numeric abs() {
-        return new F32(Math.abs(value));
+        return null;
     }
 
     @Override
     public String toString() {
-        return Float.toString(value);
+        return "";
     }
 }

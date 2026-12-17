@@ -60,8 +60,6 @@ public class ClassManager {
     }
 
     private BlueClass findClass(String type) {
-        type = BuiltinClassManager.normalizeType(type);
-
         BlueClass builtin = BuiltinClassManager.getClass(type);
 
         if (builtin != null) {

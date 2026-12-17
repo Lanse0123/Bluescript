@@ -1,31 +1,31 @@
 package lanse.bluescript.types.primitives.numbers;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 
-import java.math.BigInteger;
+public class BlueFloat extends Numeric {
+    private float value;
 
-public class I64 extends Numeric {
-    private long value;
-
-    public I64(I64 other) {
-        super(BuiltinClassManager.getI64Class());
+    @BluescriptMethod
+    public BlueFloat(BlueFloat other) {
+        super(BuiltinClassManager.getFloatClass());
         this.value = other.value;
     }
 
-    public I64(long value) {
-        super(BuiltinClassManager.getI64Class());
+    public BlueFloat(float value) {
+        super(BuiltinClassManager.getFloatClass());
         this.value = value;
     }
 
     @Override
     public Numeric add(int amount) {
-        return new I64(Math.addExact(value, amount));
+        return new BlueFloat(value + amount);
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new F64(function.applyLong.applyAsDouble(value));
+        return new BlueDouble(function.applyDouble.apply(value));
     }
 
     @Override
@@ -35,16 +35,11 @@ public class I64 extends Numeric {
 
     @Override
     public Numeric abs() {
-        try {
-            return new I64(Math.absExact(value));
-        }
-        catch (ArithmeticException _) {
-            return new BigInt(BigInteger.valueOf(value).abs());
-        }
+        return new BlueFloat(Math.abs(value));
     }
 
     @Override
     public String toString() {
-        return Long.toString(value);
+        return java.lang.Float.toString(value);
     }
 }

@@ -8,7 +8,7 @@ import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.numbers.BigDub;
 import lanse.bluescript.types.primitives.numbers.BigInt;
-import lanse.bluescript.types.primitives.numbers.F64;
+import lanse.bluescript.types.primitives.numbers.BlueDouble;
 import lanse.bluescript.types.primitives.numbers.Numeric;
 import lanse.bluescript.types.primitives.string.BlueString;
 
@@ -52,9 +52,9 @@ public class Sort extends BuiltinMacro {
                     }
 
                     if (x instanceof BigInt || y instanceof BigInt) {
-                        //TODO: or F32
-                        if (x instanceof F64 || y instanceof F64) {
-                            return Double.compare(x.javaValue().doubleValue(), y.javaValue().doubleValue());
+                        //TODO: or BlueFloat
+                        if (x instanceof BlueDouble || y instanceof BlueDouble) {
+                            return java.lang.Double.compare(x.javaValue().doubleValue(), y.javaValue().doubleValue());
                         }
 
                         BigInteger left = x instanceof BigInt i ? i.javaValue() : BigInteger.valueOf(x.javaValue().longValue());
@@ -62,8 +62,8 @@ public class Sort extends BuiltinMacro {
                         return left.compareTo(right);
                     }
 
-                    if (x instanceof F64 || y instanceof F64) {
-                        return Double.compare(x.javaValue().doubleValue(), y.javaValue().doubleValue());
+                    if (x instanceof BlueDouble || y instanceof BlueDouble) {
+                        return java.lang.Double.compare(x.javaValue().doubleValue(), y.javaValue().doubleValue());
                     }
 
                     return Long.compare(x.javaValue().longValue(), y.javaValue().longValue());

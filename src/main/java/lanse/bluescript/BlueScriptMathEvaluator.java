@@ -54,8 +54,8 @@ public class BlueScriptMathEvaluator {
             // when doing stuff on floats, doubles, and BigDecimals.
             if (a instanceof BigDub || b instanceof BigDub) {
                 //TODO - this shouldnt be to double value, it shouldnt be a long. it should be a bigDecimal...
-                long x = Double.doubleToRawLongBits(a.javaValue().doubleValue());
-                long y = Double.doubleToRawLongBits(b.javaValue().doubleValue());
+                long x = java.lang.Double.doubleToRawLongBits(a.javaValue().doubleValue());
+                long y = java.lang.Double.doubleToRawLongBits(b.javaValue().doubleValue());
                 int shift = b.javaValue().intValue();
 
                 long bits = switch (operator) {
@@ -68,9 +68,9 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                double result = Double.longBitsToDouble(bits);
+                double result = java.lang.Double.longBitsToDouble(bits);
 
-                if (!Double.isFinite(result)) {
+                if (!java.lang.Double.isFinite(result)) {
                     //TODO - instead of this, return null or infinity or something
                     throw error("Bitwise operation produced a non-finite BigDecimal");
                 }
@@ -93,9 +93,9 @@ public class BlueScriptMathEvaluator {
                 });
             }
 
-            if (a instanceof F64 || b instanceof F64) {
-                long x = Double.doubleToRawLongBits(a.javaValue().doubleValue());
-                long y = Double.doubleToRawLongBits(b.javaValue().doubleValue());
+            if (a instanceof BlueDouble || b instanceof BlueDouble) {
+                long x = java.lang.Double.doubleToRawLongBits(a.javaValue().doubleValue());
+                long y = java.lang.Double.doubleToRawLongBits(b.javaValue().doubleValue());
                 int shift = b.javaValue().intValue();
 
                 long bits = switch (operator) {
@@ -108,12 +108,12 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return new F64(Double.longBitsToDouble(bits));
+                return new BlueDouble(java.lang.Double.longBitsToDouble(bits));
             }
 
-            if (a instanceof F32 || b instanceof F32) {
-                int x = Float.floatToRawIntBits(a.javaValue().floatValue());
-                int y = Float.floatToRawIntBits(b.javaValue().floatValue());
+            if (a instanceof BlueFloat || b instanceof BlueFloat) {
+                int x = java.lang.Float.floatToRawIntBits(a.javaValue().floatValue());
+                int y = java.lang.Float.floatToRawIntBits(b.javaValue().floatValue());
                 int shift = b.javaValue().intValue();
 
                 int bits = switch (operator) {
@@ -126,14 +126,14 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return new F32(Float.intBitsToFloat(bits));
+                return new BlueFloat(java.lang.Float.intBitsToFloat(bits));
             }
 
-            if (a instanceof I64 || b instanceof I64) {
+            if (a instanceof BlueLong || b instanceof BlueLong) {
                 long x = a.javaValue().longValue();
                 long y = b.javaValue().longValue();
 
-                return new I64(switch (operator) {
+                return new BlueLong(switch (operator) {
                     case "bor" -> x | y;
                     case "bxor" -> x ^ y;
                     case "band" -> x & y;
@@ -147,7 +147,7 @@ public class BlueScriptMathEvaluator {
             int x = a.javaValue().intValue();
             int y = b.javaValue().intValue();
 
-            return new I32(switch (operator) {
+            return new BlueInt(switch (operator) {
                 case "bor" -> x | y;
                 case "bxor" -> x ^ y;
                 case "band" -> x & y;
@@ -182,36 +182,36 @@ public class BlueScriptMathEvaluator {
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof F64 || b instanceof F64) {
+            if (a instanceof BlueDouble || b instanceof BlueDouble) {
                 double x = a.javaValue().doubleValue();
                 double y = b.javaValue().doubleValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return new F64(BluescriptKeywords.binaryMathOperators.get(operator).applyDouble.apply(x, y));
+                    return new BlueDouble(BluescriptKeywords.binaryMathOperators.get(operator).applyDouble.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
                     return new Bool(BluescriptKeywords.numericComparisonOperators.get(operator).applyDouble.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof F32 || b instanceof F32) {
+            if (a instanceof BlueFloat || b instanceof BlueFloat) {
                 float x = a.javaValue().floatValue();
                 float y = b.javaValue().floatValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return new F32(BluescriptKeywords.binaryMathOperators.get(operator).applyFloat.apply(x, y));
+                    return new BlueFloat(BluescriptKeywords.binaryMathOperators.get(operator).applyFloat.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
                     return new Bool(BluescriptKeywords.numericComparisonOperators.get(operator).applyFloat.apply(x, y));
                 }
                 throw error("Unsupported operator: " + operator);
             }
 
-            if (a instanceof I64 || b instanceof I64) {
+            if (a instanceof BlueLong || b instanceof BlueLong) {
                 long x = a.javaValue().longValue();
                 long y = b.javaValue().longValue();
 
                 if (BluescriptKeywords.binaryMathOperators.contains(operator)) {
-                    return new I64(BluescriptKeywords.binaryMathOperators.get(operator).applyLong.apply(x, y));
+                    return new BlueLong(BluescriptKeywords.binaryMathOperators.get(operator).applyLong.apply(x, y));
                 } else if (BluescriptKeywords.numericComparisonOperators.contains(operator)) {
                     return new Bool(BluescriptKeywords.numericComparisonOperators.get(operator).applyLong.apply(x, y));
                 }
@@ -232,14 +232,14 @@ public class BlueScriptMathEvaluator {
             throw error("Unsupported operator: " + operator);
         }
 
-        return new I32(result);
+        return new BlueInt(result);
 //        int value = result;
 
         //Autocorrected by Java, cool when statements
         //TODO: uncomment so we don't keep promoting things unnecessarily
 //        return switch (a) {
 //            case Signal _ when b instanceof Signal -> Signal.valueOf(value);
-//            case Byte _ when b instanceof Byte -> (byte) value;
+//            case BlueByte _ when b instanceof BlueByte -> (byte) value;
 //            case Short _ when b instanceof Short -> (short) value;
 //            default -> value;
 //        };

@@ -4,8 +4,8 @@ import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.bool.Bool;
-import lanse.bluescript.types.primitives.numbers.I32;
-import lanse.bluescript.types.primitives.numbers.U32;
+import lanse.bluescript.types.primitives.numbers.BlueInt;
+import lanse.bluescript.types.primitives.numbers.BlueUnsignedInt;
 
 public class BlueString extends BlueObject {
     private final String text;
@@ -45,12 +45,12 @@ public class BlueString extends BlueObject {
     }
 
     @BluescriptMethod
-    public I32 length() {
-        return new I32(text.length());
+    public BlueInt length() {
+        return new BlueInt(text.length());
     }
 
     @BluescriptMethod
-    public char getCharAt(U32 index){
+    public char getCharAt(BlueUnsignedInt index){
         return text.charAt(index.javaSignedIntValue());
     }
 

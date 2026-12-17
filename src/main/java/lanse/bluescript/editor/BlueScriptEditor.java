@@ -24,8 +24,9 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static lanse.bluescript.editor.EditorUtils.*;
@@ -181,10 +182,10 @@ public class BlueScriptEditor {
         JPanel center = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         center.setOpaque(false);
 
-        JButton run = createButton("▶");
-        JButton debug = createButton("\uD83E\uDD8B");
-        JButton build = createButton("\uD83D\uDD28");
-        JButton stop = createButton("■");
+        JButton run = createButton("▶Run");
+        JButton debug = createButton("🦋Debug");
+        JButton build = createButton("🔨Build");
+        JButton stop = createButton("■Stop");
 
         run.setBackground(new Color(45, 125, 65));
         debug.setBackground(new Color(93, 125, 45));

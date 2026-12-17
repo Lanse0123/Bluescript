@@ -3,8 +3,8 @@ package lanse.bluescript.types.primitives.list;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.numbers.I32;
-import lanse.bluescript.types.primitives.numbers.U32;
+import lanse.bluescript.types.primitives.numbers.BlueInt;
+import lanse.bluescript.types.primitives.numbers.BlueUnsignedInt;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
@@ -25,23 +25,23 @@ public class BlueList extends BlueObject implements Iterable<BlueObject> {
     }
 
     @BluescriptMethod
-    public BlueObject get(U32 index) {
+    public BlueObject get(BlueUnsignedInt index) {
         return list.get(index.javaSignedIntValue());
     }
 
     @BluescriptMethod
-    public BlueObject get(I32 index) {
+    public BlueObject get(BlueInt index) {
         return list.get(index.javaIntValue());
     }
 
     @BluescriptMethod
-    public BlueObject set(U32 index, BlueObject value) {
+    public BlueObject set(BlueUnsignedInt index, BlueObject value) {
         //TODO: conversion if needed?
         return list.set(index.javaSignedIntValue(), value);
     }
 
     @BluescriptMethod
-    public BlueObject set(I32 index, BlueObject value) {
+    public BlueObject set(BlueInt index, BlueObject value) {
         //TODO: conversion if needed?
         return list.set(index.javaIntValue(), value);
     }

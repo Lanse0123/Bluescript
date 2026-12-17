@@ -3,7 +3,7 @@ package lanse.bluescript.types.gametypes.gui;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.numbers.I32;
+import lanse.bluescript.types.primitives.numbers.BlueInt;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,7 +20,7 @@ public class Window extends BlueObject {
     }
 
     @BluescriptMethod
-    public void setSize(I32 width, I32 height) {
+    public void setSize(BlueInt width, BlueInt height) {
         parent.setMinimumSize(new Dimension(width.javaIntValue(), height.javaIntValue()));
     }
 

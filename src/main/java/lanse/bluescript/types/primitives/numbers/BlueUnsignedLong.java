@@ -5,17 +5,17 @@ import lanse.bluescript.types.primitives.BuiltinClassManager;
 
 import java.math.BigInteger;
 
-public class U64 extends Numeric {
+public class BlueUnsignedLong extends Numeric {
     //WARNING: do not expose this value directly because java treats it as signed!
     private long value;
 
-    public U64(U64 other) {
-        super(BuiltinClassManager.getU64Class());
+    public BlueUnsignedLong(BlueUnsignedLong other) {
+        super(BuiltinClassManager.getULongClass());
         this.value = other.value;
     }
 
-    public U64(long value) {
-        super(BuiltinClassManager.getU64Class());
+    public BlueUnsignedLong(long value) {
+        super(BuiltinClassManager.getULongClass());
         this.value = value;
     }
 
@@ -25,7 +25,7 @@ public class U64 extends Numeric {
         if (Long.compareUnsigned(value, 2 * Long.MAX_VALUE - amount) > 0) {
             throw new ArithmeticException("Overflow error adding " + value + " and " + amount);
         }
-        return new U64(value + amount);
+        return new BlueUnsignedLong(value + amount);
     }
 
     @Override

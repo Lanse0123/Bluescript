@@ -2,7 +2,7 @@ package lanse.bluescript.types.stack;
 
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.numbers.U32;
+import lanse.bluescript.types.primitives.numbers.BlueUnsignedInt;
 
 import java.util.Stack;
 
@@ -15,8 +15,8 @@ public class BlueStack extends BlueObject {
         this.stack = new Stack<>();
     }
 
-    public U32 size() {
-        return new U32(stack.size());
+    public BlueUnsignedInt size() {
+        return new BlueUnsignedInt(stack.size());
     }
 
     public void clear(){

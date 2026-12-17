@@ -21,26 +21,21 @@ import java.util.Map;
 
 public final class BuiltinClassManager {
 
-    public static final Map<String, String> typeAliases = Map.of(
-            "byte", "u8",
-            "int", "i32",
-            "long", "i64",
-            "float", "f32",
-            "double", "f64"
-    );
-
     private static final Map<String, BlueClass> classes = new HashMap<>();
 
     private static final PrivilegedBlueClass boolClass = new PrivilegedBlueClass("boolean", Bool.class);
     private static final PrivilegedBlueClass stringClass = new PrivilegedBlueClass("string", BlueString.class);
     private static final PrivilegedBlueClass signalClass = new PrivilegedBlueClass("signal", Signal.class);
-    private static final PrivilegedBlueClass f32Class = new PrivilegedBlueClass("f32", F32.class);
-    private static final PrivilegedBlueClass f64Class = new PrivilegedBlueClass("f64", F64.class);
-    private static final PrivilegedBlueClass i32Class = new PrivilegedBlueClass("i32", I32.class);
-    private static final PrivilegedBlueClass i64Class = new PrivilegedBlueClass("i64", I64.class);
-    private static final PrivilegedBlueClass u8Class = new PrivilegedBlueClass("u8", U8.class);
-    private static final PrivilegedBlueClass u32Class = new PrivilegedBlueClass("u32", U32.class);
-    private static final PrivilegedBlueClass u64Class = new PrivilegedBlueClass("u64", U64.class);
+    private static final PrivilegedBlueClass floatClass = new PrivilegedBlueClass("float", BlueFloat.class);
+    private static final PrivilegedBlueClass doubleClass = new PrivilegedBlueClass("double", BlueDouble.class);
+    private static final PrivilegedBlueClass byteClass = new PrivilegedBlueClass("byte", BlueByte.class);
+    private static final PrivilegedBlueClass shortClass = new PrivilegedBlueClass("short", BlueShort.class);
+    private static final PrivilegedBlueClass intClass = new PrivilegedBlueClass("int", BlueInt.class);
+    private static final PrivilegedBlueClass longClass = new PrivilegedBlueClass("long", BlueLong.class);
+    private static final PrivilegedBlueClass uByteClass = new PrivilegedBlueClass("ubyte", BlueUnsignedByte.class);
+    private static final PrivilegedBlueClass uShortClass = new PrivilegedBlueClass("ushort", BlueUnsignedShort.class);
+    private static final PrivilegedBlueClass uIntClass = new PrivilegedBlueClass("uint", BlueUnsignedInt.class);
+    private static final PrivilegedBlueClass uLongClass = new PrivilegedBlueClass("ulong", BlueUnsignedLong.class);
     private static final PrivilegedBlueClass bigIntClass = new PrivilegedBlueClass("bigint", BigInt.class);
     private static final PrivilegedBlueClass bigDubClass = new PrivilegedBlueClass("bigdub", BigDub.class);
     private static final PrivilegedBlueClass blueListClass = new PrivilegedBlueClass("list", BlueList.class);
@@ -55,9 +50,11 @@ public final class BuiltinClassManager {
 
     static {
         //Level 0 classes: no dependencies
-        registerClasses(boolClass, stringClass, signalClass, f32Class, f64Class, i32Class, i64Class, u8Class,
-                u32Class, u64Class, bigIntClass, bigDubClass, blueListClass,
-                blueMapClass, blueMapPoolClass
+        registerClasses(boolClass, stringClass, signalClass, floatClass, doubleClass,
+                byteClass, shortClass, intClass, longClass,
+                uByteClass, uShortClass, uIntClass, uLongClass,
+                bigIntClass, bigDubClass,
+                blueListClass, blueMapClass, blueMapPoolClass
         );
         //Level 1 classes: can only depend on level 0 classes
         lagTesterClass = new PrivilegedBlueClass("lagtest", LagTester.class);
@@ -77,15 +74,7 @@ public final class BuiltinClassManager {
     }
 
     public static BlueClass getClass(String name) {
-        if (typeAliases.containsKey(name)) {
-            name = typeAliases.get(name);
-        }
-
         return classes.get(name);
-    }
-
-    public static String normalizeType(String name) {
-        return BuiltinClassManager.typeAliases.getOrDefault(name, name);
     }
 
     public static PrivilegedBlueClass getStringClass() {
@@ -108,32 +97,44 @@ public final class BuiltinClassManager {
         return signalClass;
     }
 
-    public static PrivilegedBlueClass getF32Class() {
-        return f32Class;
+    public static PrivilegedBlueClass getFloatClass() {
+        return floatClass;
     }
 
-    public static PrivilegedBlueClass getF64Class() {
-        return f64Class;
+    public static PrivilegedBlueClass getDoubleClass() {
+        return doubleClass;
     }
 
-    public static PrivilegedBlueClass getI32Class() {
-        return i32Class;
+    public static PrivilegedBlueClass getByteClass() {
+        return byteClass;
     }
 
-    public static PrivilegedBlueClass getI64Class() {
-        return i64Class;
+    public static PrivilegedBlueClass getShortClass() {
+        return shortClass;
     }
 
-    public static PrivilegedBlueClass getU8Class() {
-        return u8Class;
+    public static PrivilegedBlueClass getIntClass() {
+        return intClass;
     }
 
-    public static PrivilegedBlueClass getU32Class() {
-        return u32Class;
+    public static PrivilegedBlueClass getLongClass() {
+        return longClass;
     }
 
-    public static PrivilegedBlueClass getU64Class() {
-        return u64Class;
+    public static PrivilegedBlueClass getUByteClass() {
+        return uByteClass;
+    }
+
+    public static PrivilegedBlueClass getUShortClass() {
+        return uShortClass;
+    }
+
+    public static PrivilegedBlueClass getUIntClass() {
+        return uIntClass;
+    }
+
+    public static PrivilegedBlueClass getULongClass() {
+        return uLongClass;
     }
 
     public static PrivilegedBlueClass getBigIntClass() {

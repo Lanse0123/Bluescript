@@ -14,9 +14,9 @@ import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
 import lanse.bluescript.types.primitives.map.BlueMapPool;
 import lanse.bluescript.types.primitives.numbers.BigInt;
-import lanse.bluescript.types.primitives.numbers.I32;
+import lanse.bluescript.types.primitives.numbers.BlueInt;
+import lanse.bluescript.types.primitives.numbers.BlueUnsignedInt;
 import lanse.bluescript.types.primitives.numbers.Numeric;
-import lanse.bluescript.types.primitives.numbers.U32;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.primitives.threads.GenericThread;
 import lanse.bluescript.types.user.BlueEnumClass;
@@ -493,13 +493,13 @@ public class BlueScriptInterpreter {
 
                 if (target instanceof BlueList list) {
                     //TODO: support other numbers for this
-                    if (index instanceof U32 number) {
+                    if (index instanceof BlueUnsignedInt number) {
                         if (number.javaSignedIntValue() >= list.javaSize()) {
                             throw error("List index out of bounds: " + number, node);
                         }
 
                         yield list.get(number);
-                    } else if (index instanceof I32 number) {
+                    } else if (index instanceof BlueInt number) {
                         if (number.javaIntValue() < 0 || number.javaIntValue() >= list.javaSize()) {
                             throw error("List index out of bounds: " + number, node);
                         }
@@ -660,8 +660,8 @@ public class BlueScriptInterpreter {
 
             try {
                 value = switch (container) {
-                    case BlueList list when index instanceof U32 javaInt -> list.set(javaInt, value);
-                    case BlueList list when index instanceof I32 javaInt -> list.set(javaInt, value);
+                    case BlueList list when index instanceof BlueUnsignedInt javaInt -> list.set(javaInt, value);
+                    case BlueList list when index instanceof BlueInt javaInt -> list.set(javaInt, value);
                     case BlueMap map -> map.set(index, value);
                     case BlueMapPool mapPool -> mapPool.set(index, value);
                     default ->

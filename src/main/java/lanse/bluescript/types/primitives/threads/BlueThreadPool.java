@@ -6,7 +6,7 @@ import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
 import lanse.bluescript.types.primitives.list.BlueList;
-import lanse.bluescript.types.primitives.numbers.U32;
+import lanse.bluescript.types.primitives.numbers.BlueUnsignedInt;
 import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ public class BlueThreadPool extends GenericThread {
     }
 
     @BluescriptMethod
-    public BlueThreadPool(BlueString name, U32 numThreads) {
+    public BlueThreadPool(BlueString name, BlueUnsignedInt numThreads) {
         super(BuiltinClassManager.getThreadPoolClass(), name);
         this.workerThreads = new ArrayList<>(numThreads.javaSignedIntValue());
         for (int i = 0; i < numThreads.javaSignedIntValue(); i++) {

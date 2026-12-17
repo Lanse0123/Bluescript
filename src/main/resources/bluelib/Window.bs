@@ -2,6 +2,6 @@ privileged class Window {
 
     privileged function Window();
 
-    privileged function setSize(i32, i32);
+    privileged function setSize(int, int);
 
 }

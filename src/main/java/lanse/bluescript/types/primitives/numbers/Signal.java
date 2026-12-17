@@ -24,7 +24,7 @@ public class Signal extends Numeric {
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new F64(function.applyLong.applyAsDouble(value));
+        return new BlueDouble(function.applyLong.applyAsDouble(value));
     }
 
     @Override

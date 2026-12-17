@@ -24,27 +24,27 @@ public abstract class Numeric extends BlueObject {
             String number = isFloat ? text.substring(0, text.length() - 1) : text;
 
             if (isFloat) {
-                float value = Float.parseFloat(number);
-                if (!Float.isFinite(value) || !Float.toString(value).equals(number)) {
+                float value = java.lang.Float.parseFloat(number);
+                if (!java.lang.Float.isFinite(value) || !java.lang.Float.toString(value).equals(number)) {
                     return new BigDub(new BigDecimal(number));
                 }
 
-                return new F32(value);
+                return new BlueFloat(value);
             }
 
-            double value = Double.parseDouble(number);
-            if (!Double.isFinite(value) || !Double.toString(value).equals(number)) {
+            double value = java.lang.Double.parseDouble(number);
+            if (!java.lang.Double.isFinite(value) || !java.lang.Double.toString(value).equals(number)) {
                 return new BigDub(new BigDecimal(number));
             }
 
-            return new F64(value);
+            return new BlueDouble(value);
         }
 
         if (text.endsWith("L")) {
             String number = text.substring(0, text.length() - 1);
 
             try {
-                return new I64(Long.parseLong(number));
+                return new BlueLong(Long.parseLong(number));
             } catch (NumberFormatException e) {
                 return new BigInt(new BigInteger(number));
             }
@@ -54,7 +54,7 @@ public abstract class Numeric extends BlueObject {
             String number = text.substring(0, text.length() - 1);
 
             try {
-                return new U8(Byte.parseByte(number));
+                return new BlueByte(Byte.parseByte(number));
             } catch (NumberFormatException e) {
                 throw BlueScriptInterpreter.error("Invalid byte literal format: " + e.getMessage());
             }
@@ -62,7 +62,7 @@ public abstract class Numeric extends BlueObject {
 
         //TODO - try catch is slow
         try {
-            return new I32(Integer.parseInt(text));
+            return new BlueInt(Integer.parseInt(text));
         } catch (NumberFormatException e) {
             return new BigInt(new BigInteger(text));
         }

@@ -1,8 +1,8 @@
 package lanse.bluestone_os;
 
-import lanse.Storage;
 import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
+import lanse.bluestone_os.components.WindowComponent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,7 +28,7 @@ public enum DesktopAppTypes {
             case BUILT_IN -> DefaultDesktopAppLoader.runBuiltInFile(component);
 
             case FOLDER -> {
-                Storage.open(component.address.toUri());
+                BluestoneOS.getDesktopPanel().addWindow(new WindowComponent(300, 500, 400, 800, component.address.getFileName().toString()));
                 //TODO - open folder as an internal popup
             }
 

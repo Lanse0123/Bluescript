@@ -2,7 +2,10 @@ package lanse.bluestone_os;
 
 import lanse.Storage;
 import lanse.bluestone_os.components.*;
+import lanse.bluestone_os.components.swing.CoolPopupMenu;
+import lanse.bluestone_os.components.swing.TaskBarMenu;
 import lanse.bluestone_os.utils.FPSCounter;
+import lanse.bluestone_os.utils.TextureKey;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,15 +23,16 @@ import java.util.stream.Stream;
 
 import static java.util.logging.Level.WARNING;
 
-public class DesktopPanel extends JPanel implements MouseWheelListener, MouseListener, MouseMotionListener, KeyListener {
+public class DesktopPanel extends JDesktopPane implements MouseWheelListener, MouseListener, KeyListener {
 
     //This is just GamePanel but renamed
 
     private BufferedImage backgroundImage;
     private final List<InteractableComponent> components = new ArrayList<>();
+    private final List<WindowComponent> windows = new ArrayList<>();
     private InteractableComponent mostRecentlyInteractedComponent = null;
     public int clickCount = 0;
-    private final BottomBar bottomBar = new BottomBar();
+//    private final BottomBar bottomBar = new BottomBar();
     private InteractableComponent draggingComponent = null;
 
     public DesktopPanel() {
@@ -37,18 +41,28 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         DefaultDesktopAppLoader.loadApps(this);
         updateDesktop();
 
-        //TODO - make reloadable
+        //TODO - make reloadable or just remove if we go full JFrame
         new Timer(1000 / FPSCounter.FRAMES_PER_SECCOND, _ -> repaint()).start();
 
         addMouseWheelListener(this);
         addMouseListener(this);
-        addMouseMotionListener(this);
+//        addMouseMotionListener(this);
         addKeyListener(this);
         setFocusTraversalKeysEnabled(false); //bizarre fix for TAB for chat for command for hint autocomplete
 
         setFocusable(true);
         requestFocus();
         requestFocusInWindow();
+
+        JPopupMenu javaMainMenu = new CoolPopupMenu("Main Menu");
+        javaMainMenu.add(new JMenuItem(new AbstractAction("Shut Down") {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                BluestoneOS.shutdown();
+            }
+        }));
+        javaMainMenu.pack();
+        TaskBarMenu.install(this, "Menu", javaMainMenu);
     }
 
     public void addComponent(InteractableComponent component){
@@ -57,6 +71,21 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     public void removeComponent(InteractableComponent component){
         components.remove(component);
+    }
+
+    public void addWindow(WindowComponent window) {
+        windows.add(window);
+        window.add(new JLabel(new ImageIcon(TextureKey.getTexture("images/assets/coconut.jpg"))));
+        add(window);
+        window.setLocation(100, 100);
+        window.pack();
+        revalidate();
+        repaint();
+    }
+
+    public void removeWindow(WindowComponent window) {
+        windows.remove(window);
+        BluestoneOS.getFrame().remove(window);
     }
 
     @Override
@@ -75,7 +104,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
             component.draw(g2d, screenWidth, screenHeight);
         }
 
-        bottomBar.draw(g2d, screenWidth, screenHeight);
+//        bottomBar.draw(g2d, screenWidth, screenHeight);
     }
 
     @Override
@@ -99,10 +128,10 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         int y = e.getY();
         boolean leftOrRightClick = e.getButton() == MouseEvent.BUTTON1;
 
-        if (bottomBar.overlapsPoint(y, getHeight())){
-            bottomBar.onClick(x, y, this);
-            return;
-        }
+//        if (bottomBar.overlapsPoint(y, getHeight())){
+//            bottomBar.onClick(x, y, this);
+//            return;
+//        }
 
         if (mostRecentlyInteractedComponent != null){
             if (mostRecentlyInteractedComponent.overlapsPoint(x, y)){
@@ -119,14 +148,11 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         }
 
         clickCount = 0;
-        List<InteractableComponent> componentWindowList = new ArrayList<>();
         List<InteractableComponent> componentAppList = new ArrayList<>();
         List<InteractableComponent> componentPopupList = new ArrayList<>();
 
         for (InteractableComponent component : components){
-            if (component instanceof WindowComponent){
-                componentWindowList.add(component);
-            } else if (component instanceof DesktopComponent) {
+            if (component instanceof DesktopComponent) {
                 componentAppList.add(component);
             } else if (component instanceof PopupComponent){
                 componentPopupList.add(component);
@@ -147,14 +173,14 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
             components.remove(component);
         }
 
-        for (InteractableComponent component : componentWindowList){
-            if (component.overlapsPoint(x, y)){
-                clickCount++;
-                component.onClick(leftOrRightClick, clickCount);
-                mostRecentlyInteractedComponent = component;
-                return;
-            }
-        }
+//        for (WindowComponent component : windows){
+//            if (component.overlapsPoint(x, y)){
+//                clickCount++;
+//                component.onClick(leftOrRightClick, clickCount);
+//                mostRecentlyInteractedComponent = component;
+//                return;
+//            }
+//        }
 
         for (InteractableComponent component : componentAppList){
             if (component.overlapsPoint(x, y)) {
@@ -179,9 +205,9 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         int x = e.getX();
         int y = e.getY();
 
-        if (bottomBar.overlapsPoint(y, getHeight())) {
-            return;
-        }
+//        if (bottomBar.overlapsPoint(y, getHeight())) {
+//            return;
+//        }
 
         for (int i = components.size() - 1; i >= 0; i--) {
             InteractableComponent component = components.get(i);
@@ -215,26 +241,26 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     }
 
-    @Override
-    public void mouseDragged(MouseEvent e) {
-        if (draggingComponent == null) {
-            return;
-        }
+//    @Override
+//    public void mouseDragged(MouseEvent e) {
+//        if (draggingComponent == null) {
+//            return;
+//        }
+//
+//        draggingComponent.onDrag(e.getX(), e.getY());
+//        draggingComponent.x = Math.clamp(draggingComponent.x, 0, Math.max(0, getWidth() - draggingComponent.width));
+//        draggingComponent.y = Math.clamp(draggingComponent.y, 0, Math.max(0, getHeight() - draggingComponent.height));
+//        repaint();
+//    }
 
-        draggingComponent.onDrag(e.getX(), e.getY());
-        draggingComponent.x = Math.clamp(draggingComponent.x, 0, Math.max(0, getWidth() - draggingComponent.width));
-        draggingComponent.y = Math.clamp(draggingComponent.y, 0, Math.max(0, getHeight() - draggingComponent.height));
-        repaint();
-    }
-
-    @Override
-    public void mouseMoved(MouseEvent e) {
-        for (InteractableComponent component : components) {
-            if (component instanceof PopupComponent popup) {
-                popup.onMouseMove(e.getX(), e.getY());
-            }
-        }
-    }
+//    @Override
+//    public void mouseMoved(MouseEvent e) {
+//        for (InteractableComponent component : components) {
+//            if (component instanceof PopupComponent popup) {
+//                popup.onMouseMove(e.getX(), e.getY());
+//            }
+//        }
+//    }
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent e) {
@@ -262,8 +288,8 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
         for (InteractableComponent component : getComps()){
             if (component instanceof DesktopComponent desktopComponent){
-                componentList.add(desktopComponent)
-;            }
+                componentList.add(desktopComponent);
+            }
         }
 
         try (Stream<Path> paths = Files.list(Storage.DESKTOP_DIR)) {

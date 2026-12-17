@@ -1,28 +1,17 @@
 package lanse.bluestone_os.components;
 
-import lanse.bluestone_os.DesktopPanel;
-
+import javax.swing.*;
 import java.awt.*;
 
-public class WindowComponent extends InteractableComponent {
+public class WindowComponent extends JInternalFrame {
 
     protected boolean isFullScreen = false;
 
-    public WindowComponent(int width, int height, int centerX, int centerY, String name, DesktopPanel parent) {
-        super(width, height, centerX, centerY, name, parent);
-    }
-
-    @Override
-    public void onClick(boolean leftOrRightClick, int count) {
-
-    }
-
-    @Override
-    public void draw(Graphics2D g2d, int screenWidth, int screenHeight) {
-        if (!isFullScreen){
-            //TODO - draw window top
-        }
-
-        //TODO - draw the stuff on the window
+    public WindowComponent(int width, int height, int centerX, int centerY, String name) {
+        super(name, true, true, true);
+        setIconifiable(true);
+        setMinimumSize(new Dimension(width, height));
+        setLocation(centerX - width / 2, centerY - height / 2);
+        setVisible(true);
     }
 }

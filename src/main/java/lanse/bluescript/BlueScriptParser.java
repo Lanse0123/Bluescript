@@ -232,6 +232,34 @@ public class BlueScriptParser {
                     take();
                     expect("(");
 
+                    int offset = 0;
+                    boolean isEnhanced = false;
+
+                    while (!peek(offset).text.equals(")") && !peek(offset).text.equals(";")) {
+                        if (peek(offset).text.equals("in")) {
+                            isEnhanced = true;
+                        }
+
+                        offset++;
+                    }
+
+                    if (isEnhanced) {
+                        String declaredType = type();
+                        String declaredName = name();
+
+                        Node variable = parseVariableDeclaration(declaredType, declaredName, line, false, false, "", false);
+
+                        expect("in");
+
+                        Node iterable = expression();
+
+                        expect(")");
+
+                        Node body = statement();
+
+                        return node(FOREACH, "", line, variable, iterable, body);
+                    }
+
                     Node initializer;
                     //For now I am being compatible, but empty in front of first ; should not be allowed
                     if (match(";")) {
@@ -697,22 +725,7 @@ public class BlueScriptParser {
         return node(LIST, "", line, values);
     }
 
-    private Node parseTypedDeclaration(String declaredType, String declaredName, int line, boolean constant, boolean solitary, String access) {
-        // Function declaration
-        if (match("(")) {
-            List<Node> parts = parameters(line);
-
-            if (match("returns")) {
-                declaredType = type();
-            }
-
-            expect("{");
-            parts.add(block(line));
-
-            return node(FUNCTION, solitary + " " + access + " " + declaredType + " " + declaredName, line, parts);
-        }
-
-        // Variable declaration
+    private Node parseVariableDeclaration(String declaredType, String declaredName, int line, boolean constant, boolean solitary, String access, boolean expectSemicolon) {
         List<Node> declarations = new ArrayList<>();
 
         do {
@@ -743,9 +756,29 @@ public class BlueScriptParser {
             declaredName = name();
         } while (true);
 
-        expect(";");
+        if (expectSemicolon) {
+            expect(";");
+        }
 
         return node(DECLARE, constant + " " + access + " " + solitary, line, declarations);
+    }
+
+    private Node parseTypedDeclaration(String declaredType, String declaredName, int line, boolean constant, boolean solitary, String access) {
+        // Function declaration
+        if (match("(")) {
+            List<Node> parts = parameters(line);
+
+            if (match("returns")) {
+                declaredType = type();
+            }
+
+            expect("{");
+            parts.add(block(line));
+
+            return node(FUNCTION, solitary + " " + access + " " + declaredType + " " + declaredName, line, parts);
+        }
+
+        return parseVariableDeclaration(declaredType, declaredName, line, constant, solitary, access, true);
     }
 
     //Recursion fun

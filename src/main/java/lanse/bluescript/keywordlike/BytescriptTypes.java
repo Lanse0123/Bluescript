@@ -11,6 +11,7 @@ public enum BytescriptTypes {
     LOOP,
     WHILE,
     FOR,
+    FOREACH,
     UNTIL,
     RUN,
     BREAK,

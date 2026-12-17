@@ -280,6 +280,43 @@ public class BlueScriptInterpreter {
                 }
             }
 
+            case FOREACH -> {
+                BlueScriptParser.Node variable = node.children().get(0);
+                BlueScriptParser.Node iterable = node.children().get(1);
+                BlueScriptParser.Node body = node.children().get(2);
+
+                VariableCollection foreachVariables = arguments.childScope();
+
+                BlueObject iterableObject = evaluate(iterable, foreachVariables);
+
+                //TODO - add BlueArrays
+                if (!(iterableObject instanceof BlueList list)) {
+                    throw new RuntimeException("Cannot iterate over a non-list value");
+                }
+
+                VariableCollection iterationVariables = foreachVariables.childScope();
+
+                execute(variable, iterationVariables);
+
+                for (BlueObject element : list) {
+
+                    //TODO - set variable to element
+//                    variable.value() = element;
+
+                    Flow flow = execute(body, iterationVariables);
+
+                    if (flow == Flow.BREAK) {
+                        break;
+                    }
+
+                    if (flow == Flow.RETURN) {
+                        return Flow.RETURN;
+                    }
+
+                    // CONTINUE naturally advances to the next element.
+                }
+            }
+
             case SPAWN -> programInterpreter.getInterpreter(node.value()).run();
 
             case RUN -> {

@@ -2,6 +2,18 @@ privileged class Window {
 
     privileged function Window();
 
+    privileged function setPosition(int, int);
+
+    privileged function minimize();
+
+    privileged function setTitle(string);
+
+    privileged function maximize();
+
+    privileged function toString() returns string;
+
+    privileged function close();
+
     privileged function setSize(int, int);
 
 }

@@ -4,6 +4,7 @@ import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.components.views.AbstractView;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 
@@ -35,6 +36,9 @@ public class WindowComponent extends InteractableComponent {
 
     private WINDOW_BUTTON_TYPE hoveredButton = null;
 
+    private final JPanel contentPanel = new JPanel();
+    private final JPanel rootPanel = new JPanel(new BorderLayout());
+
     private enum WINDOW_BUTTON_TYPE {
         MINIMIZE, MAXIMIZE, CLOSE
     }
@@ -43,6 +47,15 @@ public class WindowComponent extends InteractableComponent {
 
     public WindowComponent(int width, int height, int centerX, int centerY, String name, DesktopPanel parent) {
         super(width, height, centerX, centerY, name, parent);
+
+        contentPanel.setLayout(new BorderLayout());
+        contentPanel.setBackground(new Color(30, 35, 45));
+
+        rootPanel.setOpaque(false);
+        rootPanel.add(contentPanel, BorderLayout.CENTER);
+
+        parent.add(rootPanel);
+        rootPanel.setVisible(true);
     }
 
     @Override
@@ -178,7 +191,7 @@ public class WindowComponent extends InteractableComponent {
         }
     }
 
-    protected void handleMinimize() {
+    public void handleMinimize() {
         if (isMinimized) {
             return;
         }
@@ -209,7 +222,7 @@ public class WindowComponent extends InteractableComponent {
     }
 
     //TODO - somehow if you maximize this and x out of it, your mouse breaks
-    protected void handleMaximize(boolean shouldFullScreen) {
+    public void handleMaximize(boolean shouldFullScreen) {
         if (isFullScreen || (width == parent.getWidth() && height == parent.getHeight())) {
             x = previousX;
             y = previousY;
@@ -229,7 +242,7 @@ public class WindowComponent extends InteractableComponent {
         }
     }
 
-    protected void handleClose() {
+    public void handleClose() {
         BluestoneOS.getDesktopPanel().removeComponent(this);
     }
 
@@ -263,5 +276,44 @@ public class WindowComponent extends InteractableComponent {
 
     public void setView(AbstractView view) {
         this.view = view;
+    }
+
+    public JPanel getContentPanel() {
+        return contentPanel;
+    }
+
+    public void addComponent(Component component) {
+        contentPanel.add(component);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    public void removeComponent(Component component) {
+        contentPanel.remove(component);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    public void setLayout(LayoutManager layout) {
+        contentPanel.setLayout(layout);
+    }
+
+    private void updateContentBounds() {
+        if (isMinimized) {
+            rootPanel.setVisible(false);
+            return;
+        }
+
+        rootPanel.setVisible(true);
+        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
+        int contentHeight = isFullScreen ? height : height - TITLEBAR_HEIGHT;
+        rootPanel.setBounds(x + 2, contentY + 2, width - 4, Math.max(0, contentHeight - 4));
+        rootPanel.setComponentZOrder(contentPanel, 0);
+    }
+
+    @Override
+    public void onDrag(int mouseX, int mouseY) {
+        super.onDrag(mouseX, mouseY);
+        updateContentBounds();
     }
 }

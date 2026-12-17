@@ -3,8 +3,10 @@ package lanse.bluescript.types.primitives;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.PrivilegedBlueClass;
-import lanse.bluescript.types.gametypes.gui.Window;
 import lanse.bluescript.types.gametypes.textures.TextureKey;
+import lanse.bluescript.types.graphics.BlueGraphics;
+import lanse.bluescript.types.graphics.BluePanel;
+import lanse.bluescript.types.graphics.BlueWindow;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.lagtester.LagTester;
 import lanse.bluescript.types.primitives.list.BlueList;
@@ -42,11 +44,13 @@ public final class BuiltinClassManager {
     private static final PrivilegedBlueClass blueMapClass = new PrivilegedBlueClass("hashmap", BlueMap.class);
     private static final PrivilegedBlueClass blueMapPoolClass = new PrivilegedBlueClass("hashpool", BlueMapPool.class);
     private static final PrivilegedBlueClass lagTesterClass;
-    private static final PrivilegedBlueClass blueThreadClass;
-    private static final PrivilegedBlueClass blueThreadPoolClass;
+    private static final PrivilegedBlueClass threadClass;
+    private static final PrivilegedBlueClass threadPoolClass;
     private static final PrivilegedBlueClass textureKeyClass;
-    private static final PrivilegedBlueClass blueStackClass;
+    private static final PrivilegedBlueClass stackClass;
     private static final PrivilegedBlueClass windowClass;
+    private static final PrivilegedBlueClass graphicsClass;
+    private static final PrivilegedBlueClass panelClass;
 
     static {
         //Level 0 classes: no dependencies
@@ -56,14 +60,17 @@ public final class BuiltinClassManager {
                 bigIntClass, bigDubClass,
                 blueListClass, blueMapClass, blueMapPoolClass
         );
+
         //Level 1 classes: can only depend on level 0 classes
         lagTesterClass = new PrivilegedBlueClass("lagtest", LagTester.class);
         textureKeyClass = new PrivilegedBlueClass("TextureKey", TextureKey.class);
-        blueStackClass = new PrivilegedBlueClass("Stack", BlueStack.class);
-        windowClass = new PrivilegedBlueClass("Window", Window.class);
-        blueThreadClass = new PrivilegedBlueClass("thread", BlueThread.class);
-        blueThreadPoolClass = new PrivilegedBlueClass("threadpool", BlueThreadPool.class);
-        registerClasses(lagTesterClass, textureKeyClass, blueStackClass, windowClass, blueThreadClass, blueThreadPoolClass);
+        stackClass = new PrivilegedBlueClass("Stack", BlueStack.class);
+        windowClass = new PrivilegedBlueClass("Window", BlueWindow.class);
+        graphicsClass = new PrivilegedBlueClass("Graphics", BlueGraphics.class);
+        panelClass = new PrivilegedBlueClass("Panel", BluePanel.class);
+        threadClass = new PrivilegedBlueClass("thread", BlueThread.class);
+        threadPoolClass = new PrivilegedBlueClass("threadpool", BlueThreadPool.class);
+        registerClasses(lagTesterClass, textureKeyClass, stackClass, windowClass, threadClass, threadPoolClass, graphicsClass);
         //TODO: how to have self-referential privileged classes?
     }
 
@@ -82,11 +89,11 @@ public final class BuiltinClassManager {
     }
 
     public static PrivilegedBlueClass getThreadClass() {
-        return blueThreadClass;
+        return threadClass;
     }
 
     public static PrivilegedBlueClass getThreadPoolClass() {
-        return blueThreadPoolClass;
+        return threadPoolClass;
     }
 
     public static PrivilegedBlueClass getBoolClass() {
@@ -165,11 +172,19 @@ public final class BuiltinClassManager {
         return windowClass;
     }
 
+    public static PrivilegedBlueClass getGraphicsClass() {
+        return graphicsClass;
+    }
+
     public static PrivilegedBlueClass getLagTesterClass() {
         return lagTesterClass;
     }
 
-    public static PrivilegedBlueClass getBlueStackClass() {
-        return blueStackClass;
+    public static PrivilegedBlueClass getStackClass() {
+        return stackClass;
+    }
+
+    public static BlueClass getPanelClass() {
+        return panelClass;
     }
 }

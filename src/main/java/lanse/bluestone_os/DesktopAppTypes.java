@@ -1,5 +1,6 @@
 package lanse.bluestone_os;
 
+import lanse.FilenameUtils;
 import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.WindowComponent;
@@ -79,28 +80,14 @@ public enum DesktopAppTypes {
             return DesktopAppTypes.FOLDER;
         }
 
-        String fileName = path.getFileName().toString().toLowerCase();
-
-        if (fileName.endsWith(".bex")){
-            return DesktopAppTypes.BLUESCRIPT_EXECUTABLE;
-        }
-
-        if (fileName.endsWith(".bs")) {
-            return DesktopAppTypes.BLUESCRIPT;
-        }
-
-        if (fileName.endsWith(".png") || fileName.endsWith(".jpg")) {
-            return DesktopAppTypes.PICTURE;
-        }
-
-        if (fileName.endsWith(".mp4")) {
-            return DesktopAppTypes.VIDEO;
-        }
-
-        if (fileName.endsWith(".mp3") || fileName.endsWith(".ogg")) {
-            return DesktopAppTypes.AUDIO;
-        }
-
-        return DesktopAppTypes.OTHER;
+        String extension = FilenameUtils.extension(path).toLowerCase();
+        return switch (extension) {
+            case "bex" -> DesktopAppTypes.BLUESCRIPT_EXECUTABLE;
+            case "bs" -> DesktopAppTypes.BLUESCRIPT;
+            case "png", "jpg" -> DesktopAppTypes.PICTURE;
+            case "mp4" -> DesktopAppTypes.VIDEO;
+            case "mp3", "ogg", "wav", "m4a" -> DesktopAppTypes.AUDIO;
+            default -> DesktopAppTypes.OTHER;
+        };
     }
 }

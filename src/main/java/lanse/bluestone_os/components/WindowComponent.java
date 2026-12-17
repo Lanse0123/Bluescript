@@ -3,11 +3,9 @@ package lanse.bluestone_os.components;
 import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.components.views.AbstractView;
-import lanse.bluestone_os.utils.TextureKey;
 
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
-import java.awt.image.BufferedImage;
 
 public class WindowComponent extends InteractableComponent {
 
@@ -96,10 +94,6 @@ public class WindowComponent extends InteractableComponent {
             return;
         }
 
-        if (view != null) {
-            view.draw(g2d, x, y + TITLEBAR_HEIGHT, width, height - TITLEBAR_HEIGHT);
-        }
-
         // Obfuscation via HELL
         g.setColor(new Color(0, 0, 0, 90));
         g.fillRoundRect(x + 3, y + 5, width - 1, height - 1, CORNER_RADIUS + 4, CORNER_RADIUS + 4);
@@ -153,12 +147,12 @@ public class WindowComponent extends InteractableComponent {
             return;
         }
 
-        BufferedImage image = TextureKey.getTexture("images/assets/coconut.jpg");
-
-        Graphics2D content = (Graphics2D) g.create();
-        content.clipRect(x + 6, contentY, width - 12, contentHeight - 6);
-        content.drawImage(image, x + 6, contentY, width - 12, contentHeight - 6, null);
-        content.dispose();
+        if (view != null) {
+            view.draw(g, x, contentY, width, contentHeight);
+        }
+        else {
+            g.fillRect(x, contentY, width, contentHeight);
+        }
     }
 
     private void drawWindowButton(Graphics2D g, int bx, int by, WINDOW_BUTTON_TYPE buttonType) {

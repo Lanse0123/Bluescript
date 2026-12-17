@@ -4,6 +4,7 @@ import lanse.FilenameUtils;
 import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.components.views.AudioView;
 import lanse.bluestone_os.components.views.ImageView;
 import lanse.bluestone_os.sound.SoundManager;
 
@@ -65,15 +66,17 @@ public enum DesktopAppTypes {
                 //TODO - open internal popup with this video (DEAR GOD NOT JAVAFX)
             }
             case AUDIO -> {
-                //TODO - check if it is an mp3 or ogg, and play it. Make a small internal popup somewhere to stop it
-                // incase it is a really long song or something
                 Clip clip = SoundManager.getClip(component.address);
-                clip.start();
+                AudioView view = new AudioView(clip);
+                WindowComponent window = new WindowComponent(750, 200, 0, 0, "idk", BluestoneOS.getDesktopPanel());
+                window.setView(view);
+                BluestoneOS.getDesktopPanel().addComponent(window);
                 clip.addLineListener(l -> {
                     if (l.getType() == LineEvent.Type.STOP) {
                         clip.close();
                     }
                 });
+                clip.start();
             }
             case OTHER -> {
                 //TODO - idk go figure it out or something

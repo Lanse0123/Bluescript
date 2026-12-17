@@ -7,12 +7,12 @@ public class BlueDouble extends Numeric {
     private double value;
 
     public BlueDouble(double value) {
-        super(BuiltinClassManager.getDoubleClass());
+        super(BuiltinClassManager.doubleClass);
         this.value = value;
     }
 
     public BlueDouble(BlueDouble other) {
-        super(BuiltinClassManager.getDoubleClass());
+        super(BuiltinClassManager.doubleClass);
         this.value = other.value;
     }
 

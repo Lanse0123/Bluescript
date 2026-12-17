@@ -9,12 +9,12 @@ public class BlueLong extends Numeric {
     private long value;
 
     public BlueLong(BlueLong other) {
-        super(BuiltinClassManager.getLongClass());
+        super(BuiltinClassManager.longClass);
         this.value = other.value;
     }
 
     public BlueLong(long value) {
-        super(BuiltinClassManager.getLongClass());
+        super(BuiltinClassManager.longClass);
         this.value = value;
     }
 

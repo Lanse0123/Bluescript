@@ -10,12 +10,12 @@ public class BlueUnsignedByte extends Numeric {
 
     @BluescriptMethod
     public BlueUnsignedByte(BlueUnsignedByte other) {
-        super(BuiltinClassManager.getUByteClass());
+        super(BuiltinClassManager.uByteClass);
         this.value = other.value;
     }
 
     public BlueUnsignedByte(byte other) {
-        super(BuiltinClassManager.getUByteClass());
+        super(BuiltinClassManager.uByteClass);
         this.value = other;
     }
 

@@ -9,12 +9,12 @@ public class BlueShort extends Numeric {
 
     @BluescriptMethod
     public BlueShort(BlueShort other) {
-        super(BuiltinClassManager.getShortClass());
+        super(BuiltinClassManager.shortClass);
         this.value = other.value;
     }
 
     public BlueShort(short value) {
-        super(BuiltinClassManager.getShortClass());
+        super(BuiltinClassManager.shortClass);
         this.value = value;
     }
 

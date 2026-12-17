@@ -10,7 +10,7 @@ public class BlueMap extends BlueObject {
     private Map<BlueObject, BlueObject> map;
 
     public BlueMap(Map<BlueObject, BlueObject> map) {
-        super(BuiltinClassManager.getBlueMapClass());
+        super(BuiltinClassManager.blueMapClass);
         this.map = map;
     }
 

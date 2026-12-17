@@ -16,7 +16,7 @@ import java.util.logging.Logger;
 
 public class TextureKey extends BlueObject {
     public TextureKey() {
-        super(BuiltinClassManager.getTextureKeyClass());
+        super(BuiltinClassManager.textureKeyClass);
     }
 
     @Override

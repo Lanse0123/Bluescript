@@ -14,7 +14,7 @@ public class BlueGraphics extends BlueObject {
 
     //TODO - this needs an empty constructor, and I somehow need to make or pass in a graphics2D but idk how
     public BlueGraphics(Graphics2D graphics) {
-        super(BuiltinClassManager.getGraphicsClass());
+        super(BuiltinClassManager.graphicsClass);
         this.graphics = graphics;
     }
 

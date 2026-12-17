@@ -11,7 +11,7 @@ public class BlueStack extends BlueObject {
     private Stack<?> stack;
 
     public BlueStack() {
-        super(BuiltinClassManager.getStackClass());
+        super(BuiltinClassManager.stackClass);
         this.stack = new Stack<>();
     }
 

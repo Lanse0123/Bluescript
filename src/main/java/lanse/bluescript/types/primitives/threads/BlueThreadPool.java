@@ -18,7 +18,7 @@ public class BlueThreadPool extends GenericThread {
     //TODO: generics save us from this hell
     @BluescriptMethod
     public BlueThreadPool(BlueString name, BlueList workerThreads) throws UnlocatedBlueScriptException {
-        super(BuiltinClassManager.getThreadPoolClass(), name);
+        super(BuiltinClassManager.threadPoolClass, name);
         this.workerThreads = new ArrayList<>(workerThreads.javaSize());
         for (BlueObject object : workerThreads) {
             if (!(object instanceof BlueThread thread)) {
@@ -30,7 +30,7 @@ public class BlueThreadPool extends GenericThread {
 
     @BluescriptMethod
     public BlueThreadPool(BlueString name, BlueUnsignedInt numThreads) {
-        super(BuiltinClassManager.getThreadPoolClass(), name);
+        super(BuiltinClassManager.threadPoolClass, name);
         this.workerThreads = new ArrayList<>(numThreads.javaSignedIntValue());
         for (int i = 0; i < numThreads.javaSignedIntValue(); i++) {
             workerThreads.add(new BlueThread(name.concat("-" + i)));

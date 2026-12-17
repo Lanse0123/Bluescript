@@ -1,0 +1,19 @@
+privileged class list {
+
+    privileged function list(list);
+
+    privileged function size() returns int;
+
+    privileged function get(uint) returns object;
+
+    privileged function get(int) returns object;
+
+    privileged function toString() returns string;
+
+    privileged function set(int, object) returns object;
+
+    privileged function set(uint, object) returns object;
+
+    privileged function random() returns object;
+
+}

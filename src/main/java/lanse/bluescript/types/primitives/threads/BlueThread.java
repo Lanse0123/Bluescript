@@ -5,7 +5,7 @@ import lanse.bluescript.types.primitives.string.BlueString;
 
 public class BlueThread extends GenericThread {
     public BlueThread(BlueString name) {
-        super(BuiltinClassManager.getThreadClass(), name);
+        super(BuiltinClassManager.threadClass, name);
     }
 
     @Override

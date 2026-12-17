@@ -11,12 +11,12 @@ public class BlueString extends BlueObject {
     private final String text;
 
     public BlueString(String text) {
-        super(BuiltinClassManager.getStringClass());
+        super(BuiltinClassManager.stringClass);
         this.text = text;
     }
 
     public BlueString(BlueString other) {
-        super(BuiltinClassManager.getStringClass());
+        super(BuiltinClassManager.stringClass);
         this.text = other.text;
     }
 

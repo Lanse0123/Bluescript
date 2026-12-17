@@ -8,12 +8,12 @@ public class Signal extends Numeric {
     private byte value;
 
     public Signal(Signal other) {
-        super(BuiltinClassManager.getSignalClass());
+        super(BuiltinClassManager.signalClass);
         this.value = other.value;
     }
 
     public Signal(byte value) {
-        super(BuiltinClassManager.getSignalClass());
+        super(BuiltinClassManager.signalClass);
         this.value = (byte) Math.clamp(value, 0, 32);
     }
 

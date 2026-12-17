@@ -10,7 +10,7 @@ public class LagTester extends BlueObject {
     private boolean running;
 
     public LagTester(BlueString label) {
-        super(BuiltinClassManager.getLagTesterClass());
+        super(BuiltinClassManager.lagTesterClass);
         this.label = label;
         begin();
     }

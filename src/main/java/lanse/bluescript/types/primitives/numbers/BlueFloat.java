@@ -9,12 +9,12 @@ public class BlueFloat extends Numeric {
 
     @BluescriptMethod
     public BlueFloat(BlueFloat other) {
-        super(BuiltinClassManager.getFloatClass());
+        super(BuiltinClassManager.floatClass);
         this.value = other.value;
     }
 
     public BlueFloat(float value) {
-        super(BuiltinClassManager.getFloatClass());
+        super(BuiltinClassManager.floatClass);
         this.value = value;
     }
 

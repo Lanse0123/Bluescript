@@ -25,32 +25,33 @@ public final class BuiltinClassManager {
 
     private static final Map<String, BlueClass> classes = new HashMap<>();
 
-    private static final PrivilegedBlueClass boolClass = new PrivilegedBlueClass("boolean", Bool.class);
-    private static final PrivilegedBlueClass stringClass = new PrivilegedBlueClass("string", BlueString.class);
-    private static final PrivilegedBlueClass signalClass = new PrivilegedBlueClass("signal", Signal.class);
-    private static final PrivilegedBlueClass floatClass = new PrivilegedBlueClass("float", BlueFloat.class);
-    private static final PrivilegedBlueClass doubleClass = new PrivilegedBlueClass("double", BlueDouble.class);
-    private static final PrivilegedBlueClass byteClass = new PrivilegedBlueClass("byte", BlueByte.class);
-    private static final PrivilegedBlueClass shortClass = new PrivilegedBlueClass("short", BlueShort.class);
-    private static final PrivilegedBlueClass intClass = new PrivilegedBlueClass("int", BlueInt.class);
-    private static final PrivilegedBlueClass longClass = new PrivilegedBlueClass("long", BlueLong.class);
-    private static final PrivilegedBlueClass uByteClass = new PrivilegedBlueClass("ubyte", BlueUnsignedByte.class);
-    private static final PrivilegedBlueClass uShortClass = new PrivilegedBlueClass("ushort", BlueUnsignedShort.class);
-    private static final PrivilegedBlueClass uIntClass = new PrivilegedBlueClass("uint", BlueUnsignedInt.class);
-    private static final PrivilegedBlueClass uLongClass = new PrivilegedBlueClass("ulong", BlueUnsignedLong.class);
-    private static final PrivilegedBlueClass bigIntClass = new PrivilegedBlueClass("bigint", BigInt.class);
-    private static final PrivilegedBlueClass bigDubClass = new PrivilegedBlueClass("bigdub", BigDub.class);
-    private static final PrivilegedBlueClass blueListClass = new PrivilegedBlueClass("list", BlueList.class);
-    private static final PrivilegedBlueClass blueMapClass = new PrivilegedBlueClass("hashmap", BlueMap.class);
-    private static final PrivilegedBlueClass blueMapPoolClass = new PrivilegedBlueClass("hashpool", BlueMapPool.class);
-    private static final PrivilegedBlueClass lagTesterClass;
-    private static final PrivilegedBlueClass threadClass;
-    private static final PrivilegedBlueClass threadPoolClass;
-    private static final PrivilegedBlueClass textureKeyClass;
-    private static final PrivilegedBlueClass stackClass;
-    private static final PrivilegedBlueClass windowClass;
-    private static final PrivilegedBlueClass graphicsClass;
-    private static final PrivilegedBlueClass panelClass;
+    public static final PrivilegedBlueClass boolClass = new PrivilegedBlueClass("boolean", Bool.class);
+    public static final PrivilegedBlueClass stringClass = new PrivilegedBlueClass("string", BlueString.class);
+    public static final PrivilegedBlueClass signalClass = new PrivilegedBlueClass("signal", Signal.class);
+    public static final PrivilegedBlueClass floatClass = new PrivilegedBlueClass("float", BlueFloat.class);
+    public static final PrivilegedBlueClass doubleClass = new PrivilegedBlueClass("double", BlueDouble.class);
+    public static final PrivilegedBlueClass byteClass = new PrivilegedBlueClass("byte", BlueByte.class);
+    public static final PrivilegedBlueClass shortClass = new PrivilegedBlueClass("short", BlueShort.class);
+    public static final PrivilegedBlueClass intClass = new PrivilegedBlueClass("int", BlueInt.class);
+    public static final PrivilegedBlueClass longClass = new PrivilegedBlueClass("long", BlueLong.class);
+    public static final PrivilegedBlueClass uByteClass = new PrivilegedBlueClass("ubyte", BlueUnsignedByte.class);
+    public static final PrivilegedBlueClass uShortClass = new PrivilegedBlueClass("ushort", BlueUnsignedShort.class);
+    public static final PrivilegedBlueClass uIntClass = new PrivilegedBlueClass("uint", BlueUnsignedInt.class);
+    public static final PrivilegedBlueClass uLongClass = new PrivilegedBlueClass("ulong", BlueUnsignedLong.class);
+    public static final PrivilegedBlueClass bigIntClass = new PrivilegedBlueClass("bigint", BigInt.class);
+    public static final PrivilegedBlueClass bigDubClass = new PrivilegedBlueClass("bigdub", BigDub.class);
+    public static final PrivilegedBlueClass blueListClass = new PrivilegedBlueClass("list", BlueList.class);
+    public static final PrivilegedBlueClass blueArrayClass = new PrivilegedBlueClass("array", BlueList.class);
+    public static final PrivilegedBlueClass blueMapClass = new PrivilegedBlueClass("hashmap", BlueMap.class);
+    public static final PrivilegedBlueClass blueMapPoolClass = new PrivilegedBlueClass("hashpool", BlueMapPool.class);
+    public static final PrivilegedBlueClass lagTesterClass;
+    public static final PrivilegedBlueClass threadClass;
+    public static final PrivilegedBlueClass threadPoolClass;
+    public static final PrivilegedBlueClass textureKeyClass;
+    public static final PrivilegedBlueClass stackClass;
+    public static final PrivilegedBlueClass windowClass;
+    public static final PrivilegedBlueClass graphicsClass;
+    public static final PrivilegedBlueClass panelClass;
 
     static {
         //Level 0 classes: no dependencies
@@ -58,7 +59,7 @@ public final class BuiltinClassManager {
                 byteClass, shortClass, intClass, longClass,
                 uByteClass, uShortClass, uIntClass, uLongClass,
                 bigIntClass, bigDubClass,
-                blueListClass, blueMapClass, blueMapPoolClass
+                blueListClass, blueArrayClass, blueMapClass, blueMapPoolClass
         );
 
         //Level 1 classes: can only depend on level 0 classes
@@ -82,109 +83,5 @@ public final class BuiltinClassManager {
 
     public static BlueClass getClass(String name) {
         return classes.get(name);
-    }
-
-    public static PrivilegedBlueClass getStringClass() {
-        return stringClass;
-    }
-
-    public static PrivilegedBlueClass getThreadClass() {
-        return threadClass;
-    }
-
-    public static PrivilegedBlueClass getThreadPoolClass() {
-        return threadPoolClass;
-    }
-
-    public static PrivilegedBlueClass getBoolClass() {
-        return boolClass;
-    }
-
-    public static PrivilegedBlueClass getSignalClass() {
-        return signalClass;
-    }
-
-    public static PrivilegedBlueClass getFloatClass() {
-        return floatClass;
-    }
-
-    public static PrivilegedBlueClass getDoubleClass() {
-        return doubleClass;
-    }
-
-    public static PrivilegedBlueClass getByteClass() {
-        return byteClass;
-    }
-
-    public static PrivilegedBlueClass getShortClass() {
-        return shortClass;
-    }
-
-    public static PrivilegedBlueClass getIntClass() {
-        return intClass;
-    }
-
-    public static PrivilegedBlueClass getLongClass() {
-        return longClass;
-    }
-
-    public static PrivilegedBlueClass getUByteClass() {
-        return uByteClass;
-    }
-
-    public static PrivilegedBlueClass getUShortClass() {
-        return uShortClass;
-    }
-
-    public static PrivilegedBlueClass getUIntClass() {
-        return uIntClass;
-    }
-
-    public static PrivilegedBlueClass getULongClass() {
-        return uLongClass;
-    }
-
-    public static PrivilegedBlueClass getBigIntClass() {
-        return bigIntClass;
-    }
-
-    public static PrivilegedBlueClass getBigDubClass() {
-        return bigDubClass;
-    }
-
-    public static PrivilegedBlueClass getBlueListClass() {
-        return blueListClass;
-    }
-
-    public static PrivilegedBlueClass getBlueMapClass() {
-        return blueMapClass;
-    }
-
-    public static PrivilegedBlueClass getBlueMapPoolClass() {
-        return blueMapPoolClass;
-    }
-
-    public static PrivilegedBlueClass getTextureKeyClass() {
-        return textureKeyClass;
-    }
-
-    public static PrivilegedBlueClass getWindowClass() {
-        return windowClass;
-    }
-
-    public static PrivilegedBlueClass getGraphicsClass() {
-        return graphicsClass;
-    }
-
-    public static PrivilegedBlueClass getLagTesterClass() {
-        return lagTesterClass;
-    }
-
-    public static PrivilegedBlueClass getStackClass() {
-        return stackClass;
-    }
-
-    public static BlueClass getPanelClass() {
-        return panelClass;
     }
 }

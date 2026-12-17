@@ -7,6 +7,7 @@ import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.types.*;
 import lanse.bluescript.types.primitives.bool.Bool;
+import lanse.bluescript.types.primitives.list.BlueArray;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
 import lanse.bluescript.types.primitives.map.BlueMapPool;
@@ -289,8 +290,7 @@ public class BlueScriptInterpreter {
 
                 BlueObject iterableObject = evaluate(iterable, foreachVariables);
 
-                //TODO - add BlueArrays
-                if (!(iterableObject instanceof BlueList list)) {
+                if (!(iterableObject instanceof BlueList) && !(iterableObject instanceof BlueArray)) {
                     throw new RuntimeException("Cannot iterate over a non-list value");
                 }
 
@@ -298,21 +298,43 @@ public class BlueScriptInterpreter {
 
                 execute(variable, iterationVariables);
 
-                for (BlueObject element : list) {
+                //TODO - big dumb and copy pasted
+                if (iterableObject instanceof BlueList list) {
+                    for (BlueObject element : list) {
 
-                    iterationVariables.update(variable.children().getFirst(), element, true);
+                        iterationVariables.update(variable.children().getFirst(), element, true);
 
-                    Flow flow = execute(body, iterationVariables);
+                        Flow flow = execute(body, iterationVariables);
 
-                    if (flow == Flow.BREAK) {
-                        break;
+                        if (flow == Flow.BREAK) {
+                            break;
+                        }
+
+                        if (flow == Flow.RETURN) {
+                            return Flow.RETURN;
+                        }
+
+                        // CONTINUE naturally advances to the next element.
                     }
+                }
+                else {
+                    BlueArray array = (BlueArray) iterableObject;
+                    for (BlueObject element : array) {
 
-                    if (flow == Flow.RETURN) {
-                        return Flow.RETURN;
+                        iterationVariables.update(variable.children().getFirst(), element, true);
+
+                        Flow flow = execute(body, iterationVariables);
+
+                        if (flow == Flow.BREAK) {
+                            break;
+                        }
+
+                        if (flow == Flow.RETURN) {
+                            return Flow.RETURN;
+                        }
+
+                        // CONTINUE naturally advances to the next element.
                     }
-
-                    // CONTINUE naturally advances to the next element.
                 }
             }
 

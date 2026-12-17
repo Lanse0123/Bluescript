@@ -9,12 +9,12 @@ public class BigInt extends Numeric {
     private BigInteger value;
 
     public BigInt(BigInteger value) {
-        super(BuiltinClassManager.getBigIntClass());
+        super(BuiltinClassManager.bigIntClass);
         this.value = value;
     }
 
     public BigInt(BigInt other) {
-        super(BuiltinClassManager.getBigIntClass());
+        super(BuiltinClassManager.bigIntClass);
         this.value = other.value;
     }
 

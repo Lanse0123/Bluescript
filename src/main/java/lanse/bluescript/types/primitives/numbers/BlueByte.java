@@ -9,12 +9,12 @@ public class BlueByte extends Numeric {
 
     @BluescriptMethod
     public BlueByte(BlueByte other) {
-        super(BuiltinClassManager.getByteClass());
+        super(BuiltinClassManager.byteClass);
         this.value = other.value;
     }
 
     public BlueByte(byte value) {
-        super(BuiltinClassManager.getByteClass());
+        super(BuiltinClassManager.byteClass);
         this.value = value;
     }
 

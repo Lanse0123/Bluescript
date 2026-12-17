@@ -13,7 +13,7 @@ public class BlueWindow extends BlueObject {
     private final WindowComponent window;
 
     public BlueWindow() {
-        super(BuiltinClassManager.getWindowClass());
+        super(BuiltinClassManager.windowClass);
         this.window = new WindowComponent(300, 300, 300, 300, "New Window", BluestoneOS.getDesktopPanel());
         BluestoneOS.getDesktopPanel().addComponent(this.window);
     }

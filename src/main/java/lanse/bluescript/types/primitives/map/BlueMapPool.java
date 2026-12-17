@@ -12,7 +12,7 @@ public class BlueMapPool extends BlueObject {
     private final Map<BlueObject, BlueList> map;
 
     public BlueMapPool(Map<BlueObject, BlueList> map) {
-        super(BuiltinClassManager.getBlueMapPoolClass());
+        super(BuiltinClassManager.blueMapPoolClass);
         this.map = map;
     }
 

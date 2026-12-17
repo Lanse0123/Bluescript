@@ -7,12 +7,12 @@ public class BlueInt extends Numeric {
     private int value;
 
     public BlueInt(BlueInt other) {
-        super(BuiltinClassManager.getIntClass());
+        super(BuiltinClassManager.intClass);
         this.value = other.value;
     }
 
     public BlueInt(int other) {
-        super(BuiltinClassManager.getIntClass());
+        super(BuiltinClassManager.intClass);
         this.value = other;
     }
 

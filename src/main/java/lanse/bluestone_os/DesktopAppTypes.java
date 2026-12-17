@@ -42,7 +42,6 @@ public enum DesktopAppTypes {
 //                Storage.open(component.address.toUri());
                 WindowComponent window = new WindowComponent(300, 300, 0, 0, "idk", BluestoneOS.getDesktopPanel());
                 BluestoneOS.getDesktopPanel().addComponent(window);
-                //TODO - open folder as an internal popup
             }
 
             case BLUESCRIPT_EXECUTABLE -> BexTheRunner.run(component.address, false);

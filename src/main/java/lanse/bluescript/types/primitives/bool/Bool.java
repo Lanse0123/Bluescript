@@ -7,12 +7,12 @@ public class Bool extends BlueObject {
     private final boolean value;
 
     public Bool(boolean value) {
-        super(BuiltinClassManager.getBoolClass());
+        super(BuiltinClassManager.boolClass);
         this.value = value;
     }
 
     public Bool(Bool other) {
-        super(BuiltinClassManager.getBoolClass());
+        super(BuiltinClassManager.boolClass);
         this.value = other.value;
     }
 

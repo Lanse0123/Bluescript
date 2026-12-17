@@ -16,7 +16,7 @@ public class BlueList extends BlueObject implements Iterable<BlueObject> {
     private List<BlueObject> list;
 
     public BlueList(List<BlueObject> list) {
-        super(BuiltinClassManager.getBlueListClass());
+        super(BuiltinClassManager.blueListClass);
         this.list = list;
     }
 
@@ -54,6 +54,11 @@ public class BlueList extends BlueObject implements Iterable<BlueObject> {
 
         //TODO - i forget where the RANDOM field is
         return list.get(new Random().nextInt(list.size()));
+    }
+
+    @BluescriptMethod
+    public BlueInt size(){
+        return new BlueInt(list.size());
     }
 
     public void sortWith(Comparator<BlueObject> comparator) {

@@ -10,12 +10,12 @@ public class BlueUnsignedLong extends Numeric {
     private long value;
 
     public BlueUnsignedLong(BlueUnsignedLong other) {
-        super(BuiltinClassManager.getULongClass());
+        super(BuiltinClassManager.uLongClass);
         this.value = other.value;
     }
 
     public BlueUnsignedLong(long value) {
-        super(BuiltinClassManager.getULongClass());
+        super(BuiltinClassManager.uLongClass);
         this.value = value;
     }
 

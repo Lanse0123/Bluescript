@@ -8,12 +8,12 @@ public class BlueUnsignedShort extends Numeric {
     private short value;
 
     public BlueUnsignedShort(BlueUnsignedShort other) {
-        super(BuiltinClassManager.getUShortClass());
+        super(BuiltinClassManager.uShortClass);
         this.value = other.value;
     }
 
     public BlueUnsignedShort(short value) {
-        super(BuiltinClassManager.getUShortClass());
+        super(BuiltinClassManager.uShortClass);
         this.value = value;
     }
 

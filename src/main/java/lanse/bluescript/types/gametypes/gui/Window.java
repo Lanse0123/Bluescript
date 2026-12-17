@@ -12,7 +12,7 @@ public class Window extends BlueObject {
     private final JFrame parent;
 
     public Window() {
-        super(BuiltinClassManager.getWindowClass());
+        super(BuiltinClassManager.windowClass);
         //TODO: allow sending JInternalFrame instead?
         this.parent = new JFrame();
 

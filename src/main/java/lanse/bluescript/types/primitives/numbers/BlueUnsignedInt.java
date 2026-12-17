@@ -8,12 +8,12 @@ public class BlueUnsignedInt extends Numeric {
     private int value;
 
     public BlueUnsignedInt(BlueUnsignedInt other) {
-        super(BuiltinClassManager.getUIntClass());
+        super(BuiltinClassManager.uIntClass);
         this.value = other.value;
     }
 
     public BlueUnsignedInt(int other) {
-        super(BuiltinClassManager.getUIntClass());
+        super(BuiltinClassManager.uIntClass);
         this.value = other;
     }
 

@@ -9,12 +9,12 @@ public class BigDub extends Numeric {
     private BigDecimal value;
 
     public BigDub(BigDecimal value) {
-        super(BuiltinClassManager.getBigDubClass());
+        super(BuiltinClassManager.bigDubClass);
         this.value = value;
     }
 
     public BigDub(BigDub other) {
-        super(BuiltinClassManager.getBigDubClass());
+        super(BuiltinClassManager.bigDubClass);
         this.value = other.value;
     }
 

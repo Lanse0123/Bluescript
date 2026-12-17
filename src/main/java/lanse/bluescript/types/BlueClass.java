@@ -1,5 +1,9 @@
 package lanse.bluescript.types;
 
+import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.list.BlueArray;
+import lanse.bluescript.types.primitives.list.BlueList;
+
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -80,8 +84,20 @@ public abstract class BlueClass {
     }
 
     public boolean isAssignableFrom(BlueObject value) {
+        if (value.getClazz() == this){
+            return true;
+        }
+
+        if (this == BuiltinClassManager.blueListClass) {
+            return value instanceof BlueArray;
+        }
+
+        if (this == BuiltinClassManager.blueArrayClass) {
+            return value instanceof BlueList;
+        }
+
         //TODO: support numeric conversions, subclasses and other stuff
-        return value.getClazz() == this;
+        return false;
     }
 
     public Class<? extends BlueObject> objectClass() {

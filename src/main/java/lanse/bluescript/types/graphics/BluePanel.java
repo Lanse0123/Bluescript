@@ -9,7 +9,7 @@ public class BluePanel extends BlueObject {
     private final javax.swing.JPanel panel;
 
     public BluePanel(javax.swing.JPanel panel) {
-        super(BuiltinClassManager.getPanelClass());
+        super(BuiltinClassManager.panelClass);
         this.panel = panel;
     }
 

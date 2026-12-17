@@ -22,7 +22,6 @@ public class BlueProgramInterpreter {
     }
 
     private final Set<String> packagesBeingLoaded = Collections.synchronizedSet(new HashSet<>());
-    private final List<BlueScriptParser.Node> fieldsBeingLoaded = new ArrayList<>();
     private final List<Path> packageRoots = new ArrayList<>();
     private final Map<String, BlueScriptInterpreter> files = new HashMap<>();
     private final ClassManager classManager = new ClassManager(this);
@@ -90,18 +89,12 @@ public class BlueProgramInterpreter {
 //            System.out.println("Checking " + withPackageRoot(program, packagePath));
             if (Files.exists(withPackageRoot(program, packagePath))) {
                 BlueScriptParser.Node root = BlueScriptParser.compileFile(program, withPackageRoot(program, packagePath), this);
-                System.out.println(fieldsBeingLoaded); //TODO - fieldsBeingLoaded is good here
                 handleScriptLoad(root, program);
-                System.out.println(fieldsBeingLoaded); //TODO - fieldsBeingLoaded is empty here?????
-                List<BlueScriptParser.Node> fields = fieldsBeingLoaded.stream().toList();
-                System.out.println(fieldsBeingLoaded);
                 packagesBeingLoaded.remove(program);
-                fieldsBeingLoaded.clear();
-                return new BlueScriptInterpreter(this, root, fields);
+                return new BlueScriptInterpreter(this, root);
             }
         }
         packagesBeingLoaded.remove(program);
-        fieldsBeingLoaded.clear();
         return null;
     }
 
@@ -125,13 +118,18 @@ public class BlueProgramInterpreter {
 
         String name = program + "." + description[description.length - 1];
         List<BlueScriptParser.Node> methodDeclarations = new ArrayList<>();
+        List<BlueScriptParser.Node> fieldDeclarations = new ArrayList<>();
         for (BlueScriptParser.Node child : node.children().getFirst().children()) {
             if (child.type() == BytescriptTypes.FUNCTION) {
                 methodDeclarations.add(child);
             }
+            if (child.type() == BytescriptTypes.DECLARE) {
+                fieldDeclarations.add(child);
+            }
         }
         BluescriptFunction.FunctionMap methods = createMethodDefinitions(methodDeclarations);
-        classManager.addClass(name, new BluescriptClass(name, modifiers, Map.of(), methods));
+        Map<String, BlueClass> fields = createFieldMap(fieldDeclarations);
+        classManager.addClass(name, new BluescriptClass(name, modifiers, fields, methods));
     }
 
     private void handleEnumLoad(BlueScriptParser.Node node, String program) {
@@ -185,7 +183,14 @@ public class BlueProgramInterpreter {
         return methods;
     }
 
-    public void addFields(List<BlueScriptParser.Node> fieldList, String thisPackage) {
-        fieldsBeingLoaded.addAll(fieldList);
+    private Map<String, BlueClass> createFieldMap(List<BlueScriptParser.Node> fieldDeclarations) {
+        Map<String, BlueClass> fields = new HashMap<>();
+        for (BlueScriptParser.Node field : fieldDeclarations) {
+            //TODO: allow classes to reference later-defined classes or themselves
+            String[] declaration = field.children().getFirst().value().split(" ");
+            //TODO: parse solitary (boolean) and access, and store those in the returned map
+            fields.put(declaration[1], getBlueClass(declaration[0]));
+        }
+        return fields;
     }
 }

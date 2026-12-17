@@ -17,4 +17,8 @@ public class BluescriptClass extends BlueClass {
         this.modifiers = modifiers;
         this.fieldNamesToTypes = fieldNamesToTypes;
     }
+
+    public Map<String, BlueClass> fieldNamesToTypes() {
+        return fieldNamesToTypes;
+    }
 }

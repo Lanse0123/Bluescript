@@ -97,7 +97,6 @@ public class BlueScriptParser {
     public Map<String, String> simpleNameResolution;
     public Set<String> resolvedNames;
     private final Set<String> localNameResolution = new HashSet<>();
-    private final List<Node> fieldList = new ArrayList<>();
 
     private int pos = 0;
 
@@ -128,8 +127,6 @@ public class BlueScriptParser {
         while (!parser.atEnd()) {
             statements.add(parser.statement());
         }
-
-        programInterpreter.addFields(parser.fieldList, thisPackage);
 
         printNodes(statements, parser.shouldPrintNodes, 0);
 
@@ -759,9 +756,6 @@ public class BlueScriptParser {
         }
 
         Node node = node(DECLARE, constant + " " + access + " " + solitary, line, declarations);
-        if (!access.isEmpty()){
-            fieldList.add(node);
-        }
 
         return node;
     }

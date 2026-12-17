@@ -1,15 +1,31 @@
 package lanse.bluescript.types.user;
 
+import lanse.bluescript.VariableCollection;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
+import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueObject;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class BluescriptObject extends BlueObject {
-    private final Map<String, BlueObject> fields;
+    private final VariableCollection fields;
 
-    public BluescriptObject(BluescriptClass clazz, Map<String, BlueObject> args) {
+    public BluescriptObject(BluescriptClass clazz, Map<String, BlueClass> args, VariableCollection globals) {
         super(clazz);
-        this.fields = args;
+        this.fields = globals.childScope(args.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey(),
+            entry -> {
+                try {
+                    return new VariableCollection.VariableData(entry.getValue(), null, false);
+                } catch (UnlocatedBlueScriptException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        )));
+    }
+
+    public VariableCollection createMethodScope(Map<String, VariableCollection.VariableData> resolvedParameters) {
+        return fields.childScope(resolvedParameters);
     }
 
     @Override

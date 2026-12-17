@@ -5,8 +5,8 @@ import color.color;
 //class customClass {} 
 
 print("hello world");
-customClass x = new customClass("name", 42);
-customClass.sayHi("Lanse");
+customClass x = new customClass("Lanse", 42);
+x.sayHi();
 print(x);
 
 color test = new color.rgb(0B, 127B, 127B);

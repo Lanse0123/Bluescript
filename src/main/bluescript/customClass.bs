@@ -1,10 +1,10 @@
 class customClass {
     private string name;
-    public function customClass(string name, int age) {
-        this.name = name;
-        this.age = age;
+    public function customClass(string username, int age) {
+        name = username;
+        //this.age = age;
     }
-    private solitary function sayHi(string name) {
+    private function sayHi() {
         print("Hello " + name + "!");
     }
 }

@@ -19,8 +19,8 @@ public class BluescriptFunction {
                 case 1 -> new FunctionKey(nameAndOtherStuff[0], types);
                 //TODO: handle missing entries (eg. "solitary field i = 10" or "private [non-solitary] name = "Lance");
                 case 4 -> {
-                    String access = nameAndOtherStuff[0];
-                    boolean solitary = Boolean.parseBoolean(nameAndOtherStuff[1]);
+                    boolean solitary = Boolean.parseBoolean(nameAndOtherStuff[0]);
+                    String access = nameAndOtherStuff[1];
                     BlueClass returnType = programInterpreter.getBlueClass(nameAndOtherStuff[2]);
                     String name = nameAndOtherStuff[3];
                     yield new FunctionKey(solitary, name, types, returnType);

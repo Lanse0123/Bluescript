@@ -5,10 +5,7 @@ import lanse.bluescript.editor.BlueScriptException;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
-import lanse.bluescript.types.AnyFunction;
-import lanse.bluescript.types.BlueClass;
-import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.BluescriptFunction;
+import lanse.bluescript.types.*;
 import lanse.bluescript.types.primitives.bool.Bool;
 import lanse.bluescript.types.primitives.list.BlueList;
 import lanse.bluescript.types.primitives.map.BlueMap;
@@ -20,6 +17,8 @@ import lanse.bluescript.types.primitives.numbers.Numeric;
 import lanse.bluescript.types.primitives.string.BlueString;
 import lanse.bluescript.types.primitives.threads.GenericThread;
 import lanse.bluescript.types.user.BlueEnumClass;
+import lanse.bluescript.types.user.BluescriptClass;
+import lanse.bluescript.types.user.BluescriptObject;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigInteger;
@@ -37,15 +36,13 @@ public class BlueScriptInterpreter {
     private final BlueProgramInterpreter programInterpreter;
     //this is what should not have been reassigned, so go undo that when variables go missing next
     private VariableCollection globals = null;
-    private final List<BlueScriptParser.Node> fields;
     private final Map<BluescriptFunction.FunctionKey, AnyFunction> functions = new HashMap<>();
     private final BlueScriptParser.Node program;
     private BlueObject lastReturnValue = null;
 
-    public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program, List<BlueScriptParser.Node> fields) {
+    public BlueScriptInterpreter(BlueProgramInterpreter programInterpreter, BlueScriptParser.Node program) {
         this.programInterpreter = programInterpreter;
         this.program = program;
-        this.fields = fields;
     }
 
     private enum Flow {
@@ -65,6 +62,7 @@ public class BlueScriptInterpreter {
     }
 
     //Because yes, everything here is in COBOL-CASE (DASH-CASE), because screw readability for low level languages hehe
+    //TODO: accept hostObject
     private Flow execute(BlueScriptParser.Node node, VariableCollection arguments) {
         switch (node.type()) {
             case PROGRAM -> {
@@ -433,11 +431,7 @@ public class BlueScriptInterpreter {
                 try {
                     yield arguments.getVariableValue(node);
                 } catch (Exception ignored){
-                    try {
-                        yield programInterpreter.getClassObject(node.value());
-                    } catch (Exception ignoredAgain){
-                        yield getFieldValue(node);
-                    }
+                    yield programInterpreter.getClassObject(node.value());
                 }
             }
 
@@ -617,7 +611,7 @@ public class BlueScriptInterpreter {
                             throw error("Unknown function, got a " + function.type(), node);
                         }
 
-                        yield executeAnyFunction(definition, hostObject, functionArguments);
+                        yield executeAnyFunction(definition, hostObject, functionArguments, false);
 
                     } catch (UnlocatedBlueScriptException e) {
                         throw locateError(e, node);
@@ -650,7 +644,7 @@ public class BlueScriptInterpreter {
 
                     AnyFunction constructor = getFunctionDefinition(args, clazz.getSimpleName(), clazz.getConstructors());
 
-                    yield executeAnyFunction(constructor, programInterpreter.getClassObject(clazz), args);
+                    yield executeAnyFunction(constructor, programInterpreter.getClassObject(clazz), args, true);
                 } catch (UnlocatedBlueScriptException e) {
                     throw locateError(e, node);
                 }
@@ -660,7 +654,7 @@ public class BlueScriptInterpreter {
         };
     }
 
-    private BlueObject executeAnyFunction(AnyFunction definition, BlueObject hostObject, List<BlueObject> functionArguments) throws UnlocatedBlueScriptException {
+    private BlueObject executeAnyFunction(AnyFunction definition, BlueObject hostObject, List<BlueObject> functionArguments, boolean fromNewExpression) throws UnlocatedBlueScriptException {
         return switch (definition) {
             case AnyFunction.Privileged privileged ->
                     privileged.execute(hostObject, functionArguments.toArray(BlueObject[]::new));
@@ -668,8 +662,21 @@ public class BlueScriptInterpreter {
             case BluescriptFunction.FunctionDefinition functionDefinition -> {
                 Map<String, VariableCollection.VariableData> resolvedFunctionParameters = functionDefinition.createResolvedFunctionParameters(functionArguments);
                 //TODO: if hostObject has fields, add them above (shadowed by) resolvedFunctionParameters
-                execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
-                yield getAndClearReturnValue();
+                if (fromNewExpression) {
+                    BluescriptClass clazz = (BluescriptClass) ((BlueClassObject) hostObject).getValue();
+                    BluescriptObject object = new BluescriptObject(clazz, clazz.fieldNamesToTypes(), globals);
+                    execute(functionDefinition.body(), object.createMethodScope(resolvedFunctionParameters));
+                    yield object;
+                }
+                else {
+                    if (hostObject instanceof BluescriptObject bluescriptObject) {
+                        execute(functionDefinition.body(), bluescriptObject.createMethodScope(resolvedFunctionParameters));
+                    }
+                    else {
+                        execute(functionDefinition.body(), globals.childScope(resolvedFunctionParameters));
+                    }
+                    yield getAndClearReturnValue();
+                }
             }
         };
     }
@@ -714,6 +721,9 @@ public class BlueScriptInterpreter {
                 throw locateError(e, node);
             }
         }
+        else {
+            throw error("Invalid assignment target " + target.type(), target);
+        }
 
         return value;
     }
@@ -735,16 +745,5 @@ public class BlueScriptInterpreter {
 
     public static BlueScriptException locateError(UnlocatedBlueScriptException cause, BlueScriptParser.Node node) {
         return new BlueScriptException(cause, node);
-    }
-
-    private BlueObject getFieldValue(BlueScriptParser.Node node) {
-        //TODO - following code doesnt work
-        for (BlueScriptParser.Node field : fields){
-            if (node.value().equals(field.value())){
-                return evaluate(field, globals);
-            }
-        }
-
-        return null;
     }
 }

@@ -19,7 +19,7 @@ public abstract class BlueClass {
             Map<BluescriptFunction.FunctionKey, AnyFunction> constructors = mixed.entrySet().stream().filter(entry -> entry.getKey().name().equals(simpleClassName)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
             Map<BluescriptFunction.FunctionKey, AnyFunction> methods = mixed.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && !entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
             Map<BluescriptFunction.FunctionKey, AnyFunction> staticMethods = mixed.entrySet().stream().filter(entry -> !entry.getKey().name().equals(simpleClassName) && entry.getKey().isStatic()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-            this(constructors, methods, staticMethods);
+            this(constructors, staticMethods, methods);
         }
     }
 

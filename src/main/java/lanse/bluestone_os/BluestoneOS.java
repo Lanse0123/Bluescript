@@ -22,8 +22,6 @@ public class BluestoneOS {
             frame.setUndecorated(true);
             frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
             frame.setContentPane(desktop);
-            //TODO: not fullscreen on Linux (and the standard thing didn't work)
-            //TODO: make fullscreen an option
 
             frame.addWindowListener(new java.awt.event.WindowAdapter() {
                 @Override

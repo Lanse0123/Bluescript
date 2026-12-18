@@ -1,0 +1,7 @@
+privileged class BlueBrainFuck {
+
+    privileged solitary function convertToBrainFuck(string) returns string;
+
+    privileged solitary function parse(string) returns ubyte;
+
+}

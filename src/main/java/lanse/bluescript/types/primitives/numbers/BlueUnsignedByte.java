@@ -34,7 +34,7 @@ public class BlueUnsignedByte extends Numeric {
 
     @Override
     public Number javaValue() {
-        return null;
+        return Byte.toUnsignedInt(value);
     }
 
     @Override

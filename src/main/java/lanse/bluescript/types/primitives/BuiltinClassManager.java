@@ -3,6 +3,7 @@ package lanse.bluescript.types.primitives;
 
 import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.PrivilegedBlueClass;
+import lanse.bluescript.types.brainfart.BlueBrainFuck;
 import lanse.bluescript.types.gametypes.textures.TextureKey;
 import lanse.bluescript.types.graphics.BlueGraphics;
 import lanse.bluescript.types.graphics.BluePanel;
@@ -50,6 +51,7 @@ public final class BuiltinClassManager {
     public static final PrivilegedBlueClass threadPoolClass;
     public static final PrivilegedBlueClass textureKeyClass;
     public static final PrivilegedBlueClass stackClass;
+    public static final PrivilegedBlueClass brainFartClass;
     public static final PrivilegedBlueClass windowClass;
     public static final PrivilegedBlueClass graphicsClass;
     public static final PrivilegedBlueClass panelClass;
@@ -74,11 +76,12 @@ public final class BuiltinClassManager {
         lagTesterClass = new PrivilegedBlueClass("lagtest", LagTester.class);
         textureKeyClass = new PrivilegedBlueClass("TextureKey", TextureKey.class);
         stackClass = new PrivilegedBlueClass("Stack", BlueStack.class);
+        brainFartClass = new PrivilegedBlueClass("BrainFuck", BlueBrainFuck.class);
         graphicsClass = new PrivilegedBlueClass("Graphics", BlueGraphics.class);
         threadClass = new PrivilegedBlueClass("thread", BlueThread.class);
         threadPoolClass = new PrivilegedBlueClass("threadpool", BlueThreadPool.class);
-        registerClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass);
-        initializeClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass);
+        registerClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass, brainFartClass);
+        initializeClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass, brainFartClass);
 
         //Level 2: this is ridiculous
         panelClass = new PrivilegedBlueClass("Panel", BluePanel.class);

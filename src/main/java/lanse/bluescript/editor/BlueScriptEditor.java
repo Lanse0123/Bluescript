@@ -6,6 +6,8 @@ import lanse.bex.BexTheRunner;
 import lanse.bluescript.BlueProgramInterpreter;
 import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
+import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.components.views.EditorView;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -33,6 +35,9 @@ import static lanse.bluescript.editor.EditorUtils.*;
 
 public class BlueScriptEditor {
 
+    private JPanel editorPanel;
+    private boolean embedded;
+
     private JFrame frame;
     private JFrame parent;
 
@@ -55,15 +60,32 @@ public class BlueScriptEditor {
 
     public record FileNode(Path path) {}
 
+
+    public static void openNewEditorFromBluestoneOS() {
+        DesktopPanel parent = BluestoneOS.getDesktopPanel();
+        WindowComponent window = new WindowComponent(parent.getWidth(), parent.getHeight(), 0, 0, "BlueScript IDE", parent);
+        BluestoneOS.getDesktopPanel().addComponent(window);
+        window.setView(new EditorView());
+    }
+
     public void openEditor(Object parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {
         Settings.loadSettings();
 
         SwingUtilities.invokeLater(() -> {
             switch (parent) {
-                case null -> this.parent = null;
-                case JFrame jframe -> this.parent = jframe;
-                case DesktopPanel _ -> this.parent = BluestoneOS.getFrame();
-                default -> throw new RuntimeException("Parent must be a JFrame or DesktopPanel. ");
+                case null -> {
+                    this.parent = null;
+                    this.embedded = false;
+                }
+                case JFrame jframe -> {
+                    this.parent = jframe;
+                    this.embedded = false;
+                }
+                case DesktopPanel _ -> {
+                    this.parent = null;
+                    this.embedded = true;
+                }
+                default -> throw new RuntimeException("Parent must be a JFrame or DesktopPanel.");
             }
 
             Path selectedPath;
@@ -120,6 +142,15 @@ public class BlueScriptEditor {
         root.add(createMainPanel(), BorderLayout.CENTER);
         root.add(createStatusBar(), BorderLayout.SOUTH);
 
+        editorPanel = root;
+
+        EditorUtils.refreshProjectTree(projectTree, projectPath);
+
+        if (embedded) {
+            // BluestoneOS will handle displaying this panel.
+            return;
+        }
+
         if (parent != null) {
             previousContent = parent.getContentPane();
             previousTitle = parent.getTitle();
@@ -149,8 +180,6 @@ public class BlueScriptEditor {
 
             frame.setVisible(true);
         }
-
-        EditorUtils.refreshProjectTree(projectTree, projectPath);
     }
 
     private JPanel createTopBar() {
@@ -518,6 +547,10 @@ public class BlueScriptEditor {
         }
 
         return true;
+    }
+
+    public JPanel getEditorPanel() {
+        return editorPanel;
     }
 
     private void chooseProject() {

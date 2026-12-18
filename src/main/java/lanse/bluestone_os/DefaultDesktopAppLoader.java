@@ -1,13 +1,12 @@
 package lanse.bluestone_os;
 
 import lanse.Storage;
-import lanse.bluescript.Main;
 import lanse.bluescript.editor.AirportTerminal;
+import lanse.bluescript.editor.BlueScriptEditor;
 import lanse.bluestone_os.components.DesktopComponent;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.Optional;
 
 import static lanse.bluestone_os.DesktopAppType.BUILT_IN;
 import static lanse.bluestone_os.DesktopAppType.FOLDER;
@@ -70,7 +69,7 @@ public class DefaultDesktopAppLoader {
             switch (name){
                 case "Trash" -> {}
                 case "Kernel" -> {}
-                case "BS Editor" -> Main.blueScriptEditor.openEditor(BluestoneOS.getFrame(), Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);
+                case "BS Editor" -> BlueScriptEditor.openNewEditorFromBluestoneOS();
                 case "Tome" -> {}
                 case "Paint" -> {}
                 case "Task Overseer" -> AirportTerminal.openNewAirportTerminalFromBluestoneOS();

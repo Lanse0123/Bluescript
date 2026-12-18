@@ -42,14 +42,4 @@ public class AirportTerminalView extends AbstractView {
 
         graphics.dispose();
     }
-
-    private void layoutRecursively(Container container) {
-        container.doLayout();
-
-        for (Component component : container.getComponents()) {
-            if (component instanceof Container child) {
-                layoutRecursively(child);
-            }
-        }
-    }
 }

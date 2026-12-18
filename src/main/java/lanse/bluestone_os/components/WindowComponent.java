@@ -4,7 +4,6 @@ import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.components.views.AbstractView;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 

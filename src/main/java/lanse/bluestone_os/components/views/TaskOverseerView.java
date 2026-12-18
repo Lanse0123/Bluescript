@@ -45,7 +45,7 @@ public class TaskOverseerView extends AbstractView {
 
     public static void openNewWindowFromBluestoneOS() {
         DesktopPanel parent = BluestoneOS.getDesktopPanel();
-        WindowComponent window = new WindowComponent(parent.getWidth(), parent.getHeight(), 0, 0, "Task Overseer", parent);
+        WindowComponent window = new WindowComponent(parent.getWidth() / 2, parent.getHeight() / 2, 0, 0, "Task Overseer", parent);
         BluestoneOS.getDesktopPanel().addComponent(window);
         window.setView(new TaskOverseerView(window));
     }

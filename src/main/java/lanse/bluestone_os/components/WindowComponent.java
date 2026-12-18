@@ -186,6 +186,7 @@ public class WindowComponent extends InteractableComponent {
         }
 
         if (view != null) {
+            //TODO: translate and clip so contentX and contentY don't need to be passed, and we can't accidentally draw outside the window
             view.draw(g, contentX, contentY, contentWidth, contentHeight);
         }
         else {

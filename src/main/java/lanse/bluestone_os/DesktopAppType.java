@@ -5,8 +5,10 @@ import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.WindowComponent;
 import lanse.bluestone_os.components.views.AudioView;
+import lanse.bluestone_os.components.views.FolderView;
 import lanse.bluestone_os.components.views.ImageView;
 import lanse.bluestone_os.sound.SoundManager;
+import lanse.bluestone_os.utils.TextureKey;
 
 import javax.imageio.ImageIO;
 import javax.sound.sampled.Clip;
@@ -41,6 +43,8 @@ public enum DesktopAppType {
             case FOLDER -> {
 //                Storage.open(component.address.toUri());
                 WindowComponent window = new WindowComponent(300, 300, 0, 0, "idk", BluestoneOS.getDesktopPanel());
+                FolderView view = new FolderView(component.address, window);
+                window.setView(view);
                 BluestoneOS.getDesktopPanel().addComponent(window);
             }
 
@@ -102,5 +106,17 @@ public enum DesktopAppType {
             case "ogg", "wav" -> DesktopAppType.AUDIO;
             default -> DesktopAppType.OTHER;
         };
+    }
+
+    public BufferedImage getIcon(String name) {
+        if (this == BUILT_IN){
+            return TextureKey.getTexture(DefaultDesktopAppLoader.getBuiltInIconString(name));
+        }
+        else if (this == FOLDER) {
+            return TextureKey.getTexture("images/assets/folder.png");
+        } else {
+            //TODO - icon should be something else
+            return TextureKey.getTexture("invalid.png");
+        }
     }
 }

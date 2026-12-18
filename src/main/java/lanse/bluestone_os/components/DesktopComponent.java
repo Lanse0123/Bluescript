@@ -1,9 +1,7 @@
 package lanse.bluestone_os.components;
 
-import lanse.bluestone_os.DefaultDesktopAppLoader;
 import lanse.bluestone_os.DesktopAppType;
 import lanse.bluestone_os.DesktopPanel;
-import lanse.bluestone_os.utils.TextureKey;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
@@ -15,6 +13,7 @@ import java.nio.file.Path;
  * This is like an app or folder on a desktop that can be opened or dragged or stuff**/
 public class DesktopComponent extends InteractableComponent {
 
+    public static final int ICON_SIZE = 30;
     public boolean isHighlighted = false;
     protected BufferedImage icon;
     public DesktopAppType type;
@@ -24,19 +23,11 @@ public class DesktopComponent extends InteractableComponent {
     public Path address;
 
     public DesktopComponent(String name, int centerX, int centerY, DesktopAppType type, DesktopPanel parent, Path address) {
-        super(30, 30, centerX, centerY, name, parent);
+        super(ICON_SIZE, ICON_SIZE, centerX, centerY, name, parent);
         this.type = type;
         this.address = address;
 
-        if (type == DesktopAppType.BUILT_IN){
-            this.icon = TextureKey.getTexture(DefaultDesktopAppLoader.getBuiltInIconString(name));
-        }
-        else if (type == DesktopAppType.FOLDER) {
-            this.icon = TextureKey.getTexture("images/assets/folder.png");
-        } else {
-            //TODO - icon should be something else
-            this.icon = TextureKey.getTexture("invalid.png");
-        }
+        this.icon = type.getIcon(name);
     }
 
     @Override
@@ -69,6 +60,7 @@ public class DesktopComponent extends InteractableComponent {
         g2d.drawImage(icon, x, y, width, height, null);
 
         //Overcomplex name drawing :p
+        //TODO: refactor this out so FolderView can use it as well (or just make the DesktopPanel a background FolderView)
         String name = this.name;
         Font originalFont = g2d.getFont();
         Font nameFont = originalFont.deriveFont(Font.PLAIN, 12f);

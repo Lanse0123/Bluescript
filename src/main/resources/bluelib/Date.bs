@@ -1,0 +1,51 @@
+privileged class Date {
+ 
+     privileged function Date(BlueClass);
+ 
+     privileged function Date(Date);
+ 
+     privileged function getMillisecond() returns int;
+ 
+     privileged function addYears(int) returns Date;
+ 
+     privileged function addSeconds(int) returns Date;
+ 
+     privileged function addMinutes(int) returns Date;
+ 
+     privileged function format() returns string;
+ 
+     privileged function format(string) returns string;
+ 
+     privileged solitary function of(int, int, int) returns Date;
+ 
+     privileged solitary function now() returns Date;
+ 
+     privileged function isEqual(Date) returns boolean;
+ 
+     privileged function getYear() returns int;
+ 
+     privileged function getHour() returns int;
+ 
+     privileged function getMinute() returns int;
+ 
+     privileged function getSecond() returns int;
+ 
+     privileged function isAfter(Date) returns boolean;
+ 
+     privileged function isBefore(Date) returns boolean;
+ 
+     privileged function getMonth() returns int;
+ 
+     privileged function getDayOfWeek() returns int;
+ 
+     privileged function getDayOfYear() returns int;
+ 
+     privileged function addMonths(int) returns Date;
+ 
+     privileged function addDays(int) returns Date;
+ 
+     privileged function getDay() returns int;
+ 
+     privileged function addHours(int) returns Date;
+ 
+ }

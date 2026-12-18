@@ -1,7 +1,7 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.builtin.brainfart.BlueBrainFuck;
+import lanse.bluescript.types.builtin.BlueDate;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(BlueBrainFuck.class);
+        convert(BlueDate.class);
     }
 
     public static void convert(Class<?> clazz) {

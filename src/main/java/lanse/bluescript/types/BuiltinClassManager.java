@@ -46,6 +46,7 @@ public final class BuiltinClassManager {
     public static final PrivilegedBlueClass windowClass;
     public static final PrivilegedBlueClass graphicsClass;
     public static final PrivilegedBlueClass panelClass;
+    public static final PrivilegedBlueClass dateClass;
 
     static {
         //Level 0 classes: no dependencies
@@ -71,8 +72,9 @@ public final class BuiltinClassManager {
         graphicsClass = new PrivilegedBlueClass("Graphics", BlueGraphics.class);
         threadClass = new PrivilegedBlueClass("thread", BlueThread.class);
         threadPoolClass = new PrivilegedBlueClass("threadpool", BlueThreadPool.class);
-        registerClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass, brainFartClass);
-        initializeClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass, brainFartClass);
+        dateClass = new PrivilegedBlueClass("Date", BlueDate.class);
+        registerClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass, brainFartClass, dateClass);
+        initializeClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass, brainFartClass, dateClass);
 
         //Level 2: this is ridiculous
         panelClass = new PrivilegedBlueClass("Panel", BluePanel.class);

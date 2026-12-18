@@ -5,7 +5,7 @@ import lanse.bluestone_os.DesktopPanel;
 
 import java.util.List;
 
-import static lanse.bluestone_os.DesktopAppTypes.BUILT_IN;
+import static lanse.bluestone_os.DesktopAppType.BUILT_IN;
 
 public class RightClickAppPopupComponent extends PopupComponent {
 

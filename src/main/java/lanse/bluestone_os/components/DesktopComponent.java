@@ -1,6 +1,6 @@
 package lanse.bluestone_os.components;
 
-import lanse.bluestone_os.DesktopAppTypes;
+import lanse.bluestone_os.DesktopAppType;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.utils.TextureKey;
 
@@ -15,19 +15,19 @@ public class DesktopComponent extends InteractableComponent {
 
     public boolean isHighlighted = false;
     protected BufferedImage icon;
-    public DesktopAppTypes type;
+    public DesktopAppType type;
 
     //DesktopComponent is kinda like a pointer to an address that it can run. We sure hope the pointer address is null,
     //because that might get us a Null Pointer problem :p
     public Path address;
 
-    public DesktopComponent(String name, int centerX, int centerY, DesktopAppTypes type, DesktopPanel parent, Path address) {
+    public DesktopComponent(String name, int centerX, int centerY, DesktopAppType type, DesktopPanel parent, Path address) {
         super(30, 30, centerX, centerY, name, parent);
         this.type = type;
         this.address = address;
 
         //TODO - if the address is a folder, use the folder png
-        if (type == DesktopAppTypes.FOLDER) {
+        if (type == DesktopAppType.FOLDER) {
             this.icon = TextureKey.getTexture("images/assets/folder.png");
         } else {
             //TODO - icon should be something else
@@ -47,7 +47,7 @@ public class DesktopComponent extends InteractableComponent {
         if (count >= 2 && count % 2 == 0) {
             isHighlighted = false;
 
-            DesktopAppTypes.getAction(this);
+            DesktopAppType.getAction(this);
         }
     }
 

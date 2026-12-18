@@ -91,7 +91,7 @@ public class BlueDesktop {
 
                         String name = targetPath == null ? compJson.getString("name") : targetPath.getFileName().toString();
 
-                        DesktopAppTypes type = DesktopAppTypes.getType(targetPath);
+                        DesktopAppType type = DesktopAppType.getType(targetPath);
 
                         int x = compJson.getInt("x");
                         int y = compJson.getInt("y");

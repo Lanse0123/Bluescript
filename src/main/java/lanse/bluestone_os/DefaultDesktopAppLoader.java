@@ -8,8 +8,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Optional;
 
-import static lanse.bluestone_os.DesktopAppTypes.BUILT_IN;
-import static lanse.bluestone_os.DesktopAppTypes.FOLDER;
+import static lanse.bluestone_os.DesktopAppType.BUILT_IN;
+import static lanse.bluestone_os.DesktopAppType.FOLDER;
 
 public class DefaultDesktopAppLoader {
 
@@ -62,12 +62,20 @@ public class DefaultDesktopAppLoader {
     }
 
     public static void runBuiltInFile(DesktopComponent component){
-        DesktopAppTypes type = component.type;
+        DesktopAppType type = component.type;
 
         if (type == BUILT_IN){
             String name = component.name;
             switch (name){
+                case "Trash" -> {}
+                case "Kernel" -> {}
                 case "BS Editor" -> Main.blueScriptEditor.openEditor(BluestoneOS.getFrame(), Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);
+                case "Tome" -> {}
+                case "Paint" -> {}
+                case "Task Overseer" -> {}
+                case "Airport Terminal" -> {}
+                case "Bonknet" -> {}
+                case "Picture Tool" -> {}
                 case null, default -> {}
             }
         }

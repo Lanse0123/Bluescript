@@ -284,7 +284,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
                 Point position = positions.getOrDefault(path.getFileName(), getNextAvailablePosition(positions));
 
-                DesktopAppTypes type = DesktopAppTypes.getType(path);
+                DesktopAppType type = DesktopAppType.getType(path);
 
                 DesktopComponent component = new DesktopComponent(name, position.x, position.y, type, null, path);
 

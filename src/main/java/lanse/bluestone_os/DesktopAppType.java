@@ -18,7 +18,7 @@ import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public enum DesktopAppTypes {
+public enum DesktopAppType {
     BUILT_IN,
     FOLDER,
     BLUESCRIPT,
@@ -83,24 +83,24 @@ public enum DesktopAppTypes {
         }
     }
 
-    public static DesktopAppTypes getType(Path path) {
+    public static DesktopAppType getType(Path path) {
         if (path == null){
             return BUILT_IN;
         }
 
         if (Files.isDirectory(path)) {
-            return DesktopAppTypes.FOLDER;
+            return DesktopAppType.FOLDER;
         }
 
         String extension = FilenameUtils.extension(path).toLowerCase();
         return switch (extension) {
-            case "bex" -> DesktopAppTypes.BLUESCRIPT_EXECUTABLE;
-            case "bs" -> DesktopAppTypes.BLUESCRIPT;
-            case "png", "jpg" -> DesktopAppTypes.PICTURE;
-            case "mp4" -> DesktopAppTypes.VIDEO;
+            case "bex" -> DesktopAppType.BLUESCRIPT_EXECUTABLE;
+            case "bs" -> DesktopAppType.BLUESCRIPT;
+            case "png", "jpg" -> DesktopAppType.PICTURE;
+            case "mp4" -> DesktopAppType.VIDEO;
             //TODO: mp3, m4a...
-            case "ogg", "wav" -> DesktopAppTypes.AUDIO;
-            default -> DesktopAppTypes.OTHER;
+            case "ogg", "wav" -> DesktopAppType.AUDIO;
+            default -> DesktopAppType.OTHER;
         };
     }
 }

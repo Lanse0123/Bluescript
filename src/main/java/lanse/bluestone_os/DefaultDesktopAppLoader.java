@@ -94,7 +94,8 @@ public class DefaultDesktopAppLoader {
             case "Airport Terminal" -> "AirportTerminal.png";
             case "Bonknet" -> "Bonknet.png";
             case "Picture Tool" -> "camera.png";
-            case null, default -> "null";
+            //TODO: better fallback
+            case null, default -> "unknown.png";
         };
     }
 }

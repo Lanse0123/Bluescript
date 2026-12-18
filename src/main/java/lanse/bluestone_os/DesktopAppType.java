@@ -109,14 +109,14 @@ public enum DesktopAppType {
     }
 
     public BufferedImage getIcon(String name) {
-        if (this == BUILT_IN){
-            return TextureKey.getTexture(DefaultDesktopAppLoader.getBuiltInIconString(name));
-        }
-        else if (this == FOLDER) {
-            return TextureKey.getTexture("images/assets/folder.png");
-        } else {
-            //TODO - icon should be something else
-            return TextureKey.getTexture("invalid.png");
-        }
+        return TextureKey.getTexture(switch (this) {
+            case BUILT_IN -> DefaultDesktopAppLoader.getBuiltInIconString(name);
+            case FOLDER -> "images/assets/folder.png";
+            case BLUESCRIPT -> "Bluescript Icon 3.png";
+            case BLUESCRIPT_EXECUTABLE -> "ByteScript icon 1.png";
+            case AUDIO -> "audio.png";
+            //TODO - better fallback
+            default -> "unknown.png";
+        });
     }
 }

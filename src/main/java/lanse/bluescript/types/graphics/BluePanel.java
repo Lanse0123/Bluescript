@@ -1,20 +1,28 @@
 package lanse.bluescript.types.graphics;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.numbers.BlueInt;
+import lanse.bluestone_os.components.views.BufferedView;
 
 public class BluePanel extends BlueObject {
 
     //TODO - this is wrong
-    private final javax.swing.JPanel panel;
+    private final BufferedView view;
 
-    public BluePanel(javax.swing.JPanel panel) {
+    public BluePanel(BlueInt width, BlueInt height) {
         super(BuiltinClassManager.panelClass);
-        this.panel = panel;
+        this.view = new BufferedView(width.javaIntValue(), height.javaIntValue());
     }
 
-    public javax.swing.JPanel getJavaPanel() {
-        return panel;
+    public BufferedView getView() {
+        return view;
+    }
+
+    @BluescriptMethod
+    public BlueGraphics getGraphics() {
+        return new BlueGraphics(view.getGraphics());
     }
 
     @Override

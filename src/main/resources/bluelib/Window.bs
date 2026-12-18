@@ -14,6 +14,8 @@ privileged class Window {
 
     privileged function close();
 
+    privileged function setPanel(Panel);
+
     privileged function setSize(int, int);
 
 }

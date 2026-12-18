@@ -1,11 +1,8 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.graphics.BlueGraphics;
-import lanse.bluescript.types.primitives.list.BlueArray;
-import lanse.bluescript.types.primitives.list.BlueList;
+import lanse.bluescript.types.graphics.BluePanel;
 
-import java.awt.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -16,7 +13,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(BlueArray.class);
+        convert(BluePanel.class);
     }
 
     public static void convert(Class<?> clazz) {

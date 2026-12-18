@@ -1,0 +1,7 @@
+privileged class Panel {
+
+    privileged function Panel(int, int);
+
+    privileged function getGraphics() returns Graphics;
+
+}

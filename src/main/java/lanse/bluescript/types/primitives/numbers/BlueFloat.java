@@ -29,7 +29,7 @@ public class BlueFloat extends Numeric {
     }
 
     @Override
-    public Number javaValue() {
+    public Float javaValue() {
         return value;
     }
 

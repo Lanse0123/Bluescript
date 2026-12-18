@@ -3,16 +3,18 @@ package lanse.bluescript.types.graphics;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.primitives.BuiltinClassManager;
+import lanse.bluescript.types.primitives.numbers.BlueDouble;
+import lanse.bluescript.types.primitives.numbers.BlueFloat;
 import lanse.bluescript.types.primitives.numbers.BlueInt;
+import lanse.bluescript.types.primitives.string.BlueString;
 
 import java.awt.*;
-import java.awt.geom.*;
+import java.awt.geom.AffineTransform;
 
 public class BlueGraphics extends BlueObject {
 
     private final Graphics2D graphics;
 
-    //TODO - this needs an empty constructor, and I somehow need to make or pass in a graphics2D but idk how
     public BlueGraphics(Graphics2D graphics) {
         super(BuiltinClassManager.graphicsClass);
         this.graphics = graphics;
@@ -65,8 +67,8 @@ public class BlueGraphics extends BlueObject {
     }
 
     @BluescriptMethod
-    public void drawString(String text, BlueInt x, BlueInt y) {
-        graphics.drawString(text, x.javaIntValue(), y.javaIntValue());
+    public void drawString(BlueString text, BlueInt x, BlueInt y) {
+        graphics.drawString(text.toString(), x.javaIntValue(), y.javaIntValue());
     }
 
     @BluescriptMethod
@@ -76,8 +78,8 @@ public class BlueGraphics extends BlueObject {
     }
 
     @BluescriptMethod
-    public void setStrokeWidth(float width) {
-        graphics.setStroke(new BasicStroke(width));
+    public void setStrokeWidth(BlueFloat width) {
+        graphics.setStroke(new BasicStroke(width.javaValue()));
     }
 
     @BluescriptMethod
@@ -86,13 +88,13 @@ public class BlueGraphics extends BlueObject {
     }
 
     @BluescriptMethod
-    public void rotate(double radians) {
-        graphics.rotate(radians);
+    public void rotate(BlueDouble radians) {
+        graphics.rotate(radians.javaValue());
     }
 
     @BluescriptMethod
-    public void scale(double x, double y) {
-        graphics.scale(x, y);
+    public void scale(BlueDouble x, BlueDouble y) {
+        graphics.scale(x.javaValue(), y.javaValue());
     }
 
     @BluescriptMethod
@@ -100,6 +102,11 @@ public class BlueGraphics extends BlueObject {
         graphics.setTransform(new AffineTransform());
     }
 
+    //TODO: make some way to disallow using after this
+    @BluescriptMethod
+    public void finishDrawing() {
+        graphics.dispose();
+    }
 
     @Override
     public String toString() {

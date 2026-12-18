@@ -66,13 +66,16 @@ public final class BuiltinClassManager {
         lagTesterClass = new PrivilegedBlueClass("lagtest", LagTester.class);
         textureKeyClass = new PrivilegedBlueClass("TextureKey", TextureKey.class);
         stackClass = new PrivilegedBlueClass("Stack", BlueStack.class);
-        windowClass = new PrivilegedBlueClass("Window", BlueWindow.class);
         graphicsClass = new PrivilegedBlueClass("Graphics", BlueGraphics.class);
-        panelClass = new PrivilegedBlueClass("Panel", BluePanel.class);
         threadClass = new PrivilegedBlueClass("thread", BlueThread.class);
         threadPoolClass = new PrivilegedBlueClass("threadpool", BlueThreadPool.class);
-        registerClasses(lagTesterClass, textureKeyClass, stackClass, windowClass, threadClass, threadPoolClass, graphicsClass);
-        //TODO: how to have self-referential privileged classes?
+        registerClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass);
+        //Level 2: this is ridiculous
+        panelClass = new PrivilegedBlueClass("Panel", BluePanel.class);
+        registerClasses(panelClass);
+        //Level 3: please
+        windowClass = new PrivilegedBlueClass("Window", BlueWindow.class);
+        registerClasses(windowClass);
     }
 
     private static void registerClasses(BlueClass... blueClasses) {

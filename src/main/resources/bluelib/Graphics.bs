@@ -1,7 +1,5 @@
 privileged class Graphics {
 
-    privileged function Graphics();
-
     privileged function setStrokeWidth(float);
 
     privileged function drawRoundRectangle(int, int, int, int, int, int);
@@ -35,5 +33,7 @@ privileged class Graphics {
     privileged function rotate(double);
 
     privileged function setColor(int, int, int);
+
+    privileged function finishDrawing();
 
 }

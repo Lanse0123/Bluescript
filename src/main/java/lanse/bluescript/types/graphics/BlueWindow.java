@@ -55,10 +55,10 @@ public class BlueWindow extends BlueObject {
         window.handleClose();
     }
 
-//    @BluescriptMethod
-//    public BluePanel getPanel() {
-//        return new BluePanel(window.getContentPanel());
-//    }
+    @BluescriptMethod
+    public void setPanel(BluePanel panel) {
+        window.setView(panel.getView());
+    }
 
 
     @Override

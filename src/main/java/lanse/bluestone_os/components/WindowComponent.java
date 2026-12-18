@@ -34,6 +34,29 @@ public class WindowComponent extends InteractableComponent {
     private int lastMouseX;
     private int lastMouseY;
 
+    private static final int RESIZE_BORDER = 7;
+    private static final int MIN_WINDOW_WIDTH = 220;
+    private static final int MIN_WINDOW_HEIGHT = 140;
+
+    private enum DragMode {
+        NONE, MOVE, RESIZE, VIEW
+    }
+
+    private enum ResizeDirection {
+        NONE, LEFT, RIGHT, TOP, BOTTOM, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+    }
+
+    private DragMode dragMode = DragMode.NONE;
+    private ResizeDirection resizeDirection = ResizeDirection.NONE;
+
+    private int dragStartMouseX;
+    private int dragStartMouseY;
+
+    private int dragStartX;
+    private int dragStartY;
+    private int dragStartWidth;
+    private int dragStartHeight;
+
     private WINDOW_BUTTON_TYPE hoveredButton = null;
 
     private enum WINDOW_BUTTON_TYPE {
@@ -48,32 +71,38 @@ public class WindowComponent extends InteractableComponent {
 
     @Override
     public void onClick(boolean leftOrRightClick, int count, int mouseX, int mouseY) {
-        if (isMinimized){
+        if (isMinimized) {
             return;
         }
 
-        view.onClick(leftOrRightClick, count, mouseX, mouseY);
+        if (leftOrRightClick && !isFullScreen) {
+            int buttonY = y + BUTTON_TOP_INSET;
+            int closeX = x + width - BUTTON_SIZE - BUTTON_RIGHT_INSET;
+            int maximizeX = closeX - BUTTON_SPACING;
+            int minimizeX = maximizeX - BUTTON_SPACING;
 
-        if (!leftOrRightClick || isFullScreen) {
-            return;
+            if (mouseY >= buttonY && mouseY <= buttonY + BUTTON_SIZE) {
+                if (mouseX >= minimizeX && mouseX <= minimizeX + BUTTON_SIZE) {
+                    handleMinimize();
+                    return;
+                }
+
+                if (mouseX >= maximizeX && mouseX <= maximizeX + BUTTON_SIZE) {
+                    handleMaximize(false);
+                    return;
+                }
+
+                if (mouseX >= closeX && mouseX <= closeX + BUTTON_SIZE) {
+                    handleClose();
+                    return;
+                }
+            }
         }
 
-        int buttonY = y + BUTTON_TOP_INSET;
-        int closeX = x + width - BUTTON_SIZE - BUTTON_RIGHT_INSET;
-        int maximizeX = closeX - BUTTON_SPACING;
-        int minimizeX = maximizeX - BUTTON_SPACING;
+        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
 
-        if (mouseY < buttonY || mouseY > buttonY + BUTTON_SIZE) {
-            //TODO - handle clicking the normal window Component instead of the top bar
-            return;
-        }
-
-        if (mouseX >= minimizeX && mouseX <= minimizeX + BUTTON_SIZE) {
-            handleMinimize();
-        } else if (mouseX >= maximizeX && mouseX <= maximizeX + BUTTON_SIZE) {
-            handleMaximize(false);
-        } else if (mouseX >= closeX && mouseX <= closeX + BUTTON_SIZE) {
-            handleClose();
+        if (view != null && mouseX >= x && mouseX <= x + width && mouseY >= contentY && mouseY <= y + height) {
+            view.onClick(leftOrRightClick, count, mouseX, mouseY);
         }
     }
 
@@ -290,6 +319,180 @@ public class WindowComponent extends InteractableComponent {
 
     @Override
     public void onDrag(int mouseX, int mouseY) {
-        super.onDrag(mouseX, mouseY);
+        if (!isDragging) {
+            return;
+        }
+
+        int dx = mouseX - dragStartMouseX;
+        int dy = mouseY - dragStartMouseY;
+
+        switch (dragMode) {
+            case MOVE -> {
+                x = dragStartX + dx;
+                y = dragStartY + dy;
+            }
+
+            case RESIZE -> resizeWindow(dx, dy);
+
+            case VIEW -> {
+                if (view != null) {
+                    view.onMouseDragged(mouseX, mouseY);
+                }
+            }
+
+            case NONE -> {}
+        }
+    }
+
+    @Override
+    public void startDragging(int mouseX, int mouseY) {
+        if (isMinimized) {
+            return;
+        }
+
+        super.startDragging(mouseX, mouseY);
+
+        dragStartMouseX = mouseX;
+        dragStartMouseY = mouseY;
+
+        dragStartX = x;
+        dragStartY = y;
+        dragStartWidth = width;
+        dragStartHeight = height;
+
+        resizeDirection = getResizeDirection(mouseX, mouseY);
+
+        if (resizeDirection != ResizeDirection.NONE) {
+            dragMode = DragMode.RESIZE;
+            return;
+        }
+
+        if (!isFullScreen && mouseY >= y && mouseY <= y + TITLEBAR_HEIGHT) {
+            int closeX = x + width - BUTTON_SIZE - BUTTON_RIGHT_INSET;
+            int maximizeX = closeX - BUTTON_SPACING;
+            int minimizeX = maximizeX - BUTTON_SPACING;
+
+            //Dont scroll right, its nothing much lol
+            boolean overButton = mouseY >= y + BUTTON_TOP_INSET && mouseY <= y + BUTTON_TOP_INSET + BUTTON_SIZE && ((mouseX >= minimizeX && mouseX <= minimizeX + BUTTON_SIZE) || (mouseX >= maximizeX && mouseX <= maximizeX + BUTTON_SIZE) || (mouseX >= closeX && mouseX <= closeX + BUTTON_SIZE));
+
+            dragMode = overButton ? DragMode.NONE : DragMode.MOVE;
+            if (overButton) {
+                isDragging = false;
+            }
+
+            return;
+        }
+
+        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
+
+        if (mouseX >= x && mouseX <= x + width && mouseY >= contentY && mouseY <= y + height) {
+            dragMode = DragMode.VIEW;
+        } else {
+            dragMode = DragMode.NONE;
+            isDragging = false;
+        }
+    }
+
+    @Override
+    public void stopDragging() {
+        super.stopDragging();
+
+        dragMode = DragMode.NONE;
+        resizeDirection = ResizeDirection.NONE;
+    }
+
+    private ResizeDirection getResizeDirection(int mouseX, int mouseY) {
+        if (isFullScreen || isMinimized) {
+            return ResizeDirection.NONE;
+        }
+
+        boolean left = mouseX >= x && mouseX <= x + RESIZE_BORDER;
+        boolean right = mouseX <= x + width && mouseX >= x + width - RESIZE_BORDER;
+        boolean top = mouseY >= y && mouseY <= y + RESIZE_BORDER;
+        boolean bottom = mouseY <= y + height && mouseY >= y + height - RESIZE_BORDER;
+
+        if (top && left) return ResizeDirection.TOP_LEFT;
+        if (top && right) return ResizeDirection.TOP_RIGHT;
+        if (bottom && left) return ResizeDirection.BOTTOM_LEFT;
+        if (bottom && right) return ResizeDirection.BOTTOM_RIGHT;
+
+        if (left) return ResizeDirection.LEFT;
+        if (right) return ResizeDirection.RIGHT;
+        if (top) return ResizeDirection.TOP;
+        if (bottom) return ResizeDirection.BOTTOM;
+
+        return ResizeDirection.NONE;
+    }
+
+    //I severely underestimated how hard it is to resize a window
+    private void resizeWindow(int dx, int dy) {
+        int newX = dragStartX;
+        int newY = dragStartY;
+        int newWidth = dragStartWidth;
+        int newHeight = dragStartHeight;
+
+        switch (resizeDirection) {
+            case LEFT -> {
+                newWidth = dragStartWidth - dx;
+                newX = dragStartX + dx;
+            }
+
+            case RIGHT -> newWidth = dragStartWidth + dx;
+
+            case TOP -> {
+                newHeight = dragStartHeight - dy;
+                newY = dragStartY + dy;
+            }
+
+            case BOTTOM -> newHeight = dragStartHeight + dy;
+
+            case TOP_LEFT -> {
+                newWidth = dragStartWidth - dx;
+                newX = dragStartX + dx;
+                newHeight = dragStartHeight - dy;
+                newY = dragStartY + dy;
+            }
+
+            case TOP_RIGHT -> {
+                newWidth = dragStartWidth + dx;
+                newHeight = dragStartHeight - dy;
+                newY = dragStartY + dy;
+            }
+
+            case BOTTOM_LEFT -> {
+                newWidth = dragStartWidth - dx;
+                newX = dragStartX + dx;
+                newHeight = dragStartHeight + dy;
+            }
+
+            case BOTTOM_RIGHT -> {
+                newWidth = dragStartWidth + dx;
+                newHeight = dragStartHeight + dy;
+            }
+
+            default -> {
+                return;
+            }
+        }
+
+        // Keep the opposite edge anchored when reaching minimum dimensions.
+        if (newWidth < MIN_WINDOW_WIDTH) {
+            if (resizeDirection == ResizeDirection.LEFT || resizeDirection == ResizeDirection.TOP_LEFT || resizeDirection == ResizeDirection.BOTTOM_LEFT) {
+                newX = dragStartX + dragStartWidth - MIN_WINDOW_WIDTH;
+            }
+            newWidth = MIN_WINDOW_WIDTH;
+        }
+
+        if (newHeight < MIN_WINDOW_HEIGHT) {
+            if (resizeDirection == ResizeDirection.TOP || resizeDirection == ResizeDirection.TOP_LEFT || resizeDirection == ResizeDirection.TOP_RIGHT) {
+                newY = dragStartY + dragStartHeight - MIN_WINDOW_HEIGHT;
+            }
+            newHeight = MIN_WINDOW_HEIGHT;
+        }
+
+        x = newX;
+        y = newY;
+        width = newWidth;
+        height = newHeight;
     }
 }

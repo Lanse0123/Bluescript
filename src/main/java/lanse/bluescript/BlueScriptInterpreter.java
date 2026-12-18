@@ -368,6 +368,14 @@ public class BlueScriptInterpreter {
                 // Nothing to execute.
             }
 
+            case KILL -> {
+                String variable = node.value();
+
+                arguments.delete(variable);
+
+                //TODO - remove variable from the variable collection
+            }
+
             case STOP -> {
                 //TODO - instead of this, it should stop the thread it is on. IE if its in the main thread, it acts as if
                 // it is doing System.exit, if it is on a different thread it just stops that thread's task

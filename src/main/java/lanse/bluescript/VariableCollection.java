@@ -129,4 +129,8 @@ public class VariableCollection {
 
         variables.put(variableName, new VariableData(type, value, false));
     }
+
+    public void delete(String variable) {
+        variables.remove(variable);
+    }
 }

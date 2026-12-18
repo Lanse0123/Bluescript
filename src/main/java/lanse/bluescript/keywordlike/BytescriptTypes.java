@@ -26,6 +26,7 @@ public enum BytescriptTypes {
     EXPRESSION,
     EMPTY,
     STOP,
+    KILL,
     STRING,
     LITERAL,
     RANDOM,

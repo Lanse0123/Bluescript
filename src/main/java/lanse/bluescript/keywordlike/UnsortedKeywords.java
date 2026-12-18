@@ -5,7 +5,8 @@ import java.util.Set;
 public class UnsortedKeywords {
 
     public static boolean contains(String keyword){
-        return UNSORTED.contains(keyword) || LOOPS.contains(keyword) || SCOPE.contains(keyword) || CONDITIONS.contains(keyword) || CONST_KEYWORDS.contains(keyword) || STATIC_KEYWORDS.contains(keyword);
+        return UNSORTED.contains(keyword) || LOOPS.contains(keyword) || SCOPE.contains(keyword) || CONDITIONS.contains(keyword)
+                || CONST_KEYWORDS.contains(keyword) || STATIC_KEYWORDS.contains(keyword) || LETHAL.contains(keyword);
     }
 
     public static final Set<String> UNSORTED = Set.of(
@@ -32,5 +33,9 @@ public class UnsortedKeywords {
 
     public static final Set<String> PRIVILEGED = Set.of(
             "privileged"
+    );
+
+    public static final Set<String> LETHAL = Set.of(
+            "kill", "murder"
     );
 }

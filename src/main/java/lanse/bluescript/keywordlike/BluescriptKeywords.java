@@ -65,6 +65,7 @@ public class BluescriptKeywords<T extends Enum<T>> {
         FUNCTION(new Color(81, 145, 245)),
         SEMICOLON(new Color(111, 162, 241)),
         PRIVILEGED(new Color(255, 133, 240)),
+        LETHAL(new Color(239, 9, 9, 223)),
         OTHER(Color.WHITE);
         public final SimpleAttributeSet style;
         TokenType(Color color) {
@@ -89,6 +90,9 @@ public class BluescriptKeywords<T extends Enum<T>> {
 
         } else if (compilerDirectives.contains(keyword)) {
             return TokenType.COMPILER_DIRECTIVE;
+
+        } else if (UnsortedKeywords.LETHAL.contains(keyword)){
+            return TokenType.LETHAL;
 
         } else if (UnsortedKeywords.CONDITIONS.contains(keyword)) {
             return TokenType.CONDITION;
@@ -117,7 +121,7 @@ public class BluescriptKeywords<T extends Enum<T>> {
         } else if (keyword.equals(";")) {
             return TokenType.SEMICOLON;
 
-        } else if (UnsortedKeywords.PRIVILEGED.contains(keyword)){
+        } else if (UnsortedKeywords.PRIVILEGED.contains(keyword)) {
             return TokenType.PRIVILEGED;
 
         } else {

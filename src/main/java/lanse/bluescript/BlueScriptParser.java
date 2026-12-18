@@ -382,6 +382,13 @@ public class BlueScriptParser {
                     return node(BytescriptTypes.valueOf(keyword.toUpperCase(Locale.ROOT)), "", line);
                 }
 
+                case "kill", "murder" -> {
+                    take();
+                    String value = name();
+                    expect(";");
+                    return node(KILL, value, line);
+                }
+
                 case "stop" -> {
                     take();
 

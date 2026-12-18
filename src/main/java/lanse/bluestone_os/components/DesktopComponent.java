@@ -5,6 +5,7 @@ import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.utils.TextureKey;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 
@@ -88,4 +89,8 @@ public class DesktopComponent extends InteractableComponent {
     public void onMouseMove(int mouseX, int mouseY) {
         //TODO - maybe the icons can look at the mouse location or something?
     }
+
+    @Override public void onKeyTyped(KeyEvent e) {}
+    @Override public void onKeyPressed(KeyEvent e) {}
+    @Override public void onKeyReleased(KeyEvent e) {}
 }

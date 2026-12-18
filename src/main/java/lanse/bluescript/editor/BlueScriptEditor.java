@@ -173,6 +173,7 @@ public class BlueScriptEditor {
                 public void windowClosing(WindowEvent e) {
                     if (confirmSaveChanges()) {
                         frame.dispose();
+                        //TODO - it shouldn't do System.exit if it's parent is a DesktopPanel
                         System.exit(0);
                     }
                 }

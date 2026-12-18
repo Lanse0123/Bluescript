@@ -21,7 +21,7 @@ import java.util.logging.Logger;
 /** Written by Lanse
  * <br><br>
  * This class is responsible for saving and loading the Settings of BluestoneOS to the config directory. **/
-public class BlueDesktop {
+public class DesktopStorage {
 
     private static final Path DESKTOP_PATH = Path.of(Storage.projectDirectories.configDir, "desktop.json");
 

@@ -5,6 +5,7 @@ import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.components.views.AbstractView;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.awt.geom.RoundRectangle2D;
 
 public class WindowComponent extends InteractableComponent {
@@ -47,7 +48,13 @@ public class WindowComponent extends InteractableComponent {
 
     @Override
     public void onClick(boolean leftOrRightClick, int count, int mouseX, int mouseY) {
-        if (!leftOrRightClick || isMinimized || isFullScreen) {
+        if (isMinimized){
+            return;
+        }
+
+        view.onClick(leftOrRightClick, count, mouseX, mouseY);
+
+        if (!leftOrRightClick || isFullScreen) {
             return;
         }
 
@@ -259,6 +266,21 @@ public class WindowComponent extends InteractableComponent {
         } else if (mouseX >= closeX && mouseX <= closeX + BUTTON_SIZE) {
             hoveredButton = WINDOW_BUTTON_TYPE.CLOSE;
         }
+    }
+
+    @Override
+    public void onKeyTyped(KeyEvent e) {
+        view.onKeyTyped(e);
+    }
+
+    @Override
+    public void onKeyPressed(KeyEvent e) {
+        view.onKeyPressed(e);
+    }
+
+    @Override
+    public void onKeyReleased(KeyEvent e) {
+        view.onKeyReleased(e);
     }
 
     public void setView(AbstractView view) {

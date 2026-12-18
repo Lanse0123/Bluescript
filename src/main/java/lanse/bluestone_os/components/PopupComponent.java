@@ -4,6 +4,7 @@ package lanse.bluestone_os.components;
 import lanse.bluestone_os.DesktopPanel;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -128,4 +129,8 @@ public abstract class PopupComponent extends InteractableComponent {
         g2d.drawLine(width - inset, height - inset - corner, width - inset, height - inset);
         g2d.dispose();
     }
+
+    @Override public void onKeyTyped(KeyEvent e) {}
+    @Override public void onKeyPressed(KeyEvent e) {}
+    @Override public void onKeyReleased(KeyEvent e) {}
 }

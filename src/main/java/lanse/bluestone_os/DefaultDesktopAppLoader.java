@@ -15,7 +15,7 @@ public class DefaultDesktopAppLoader {
 
     //TODO - we should not allow the user to rename built in files that run java code
     public static void loadApps(DesktopPanel parent){
-        if (BlueDesktop.loadDesktopApps(parent)) return;
+        if (DesktopStorage.loadDesktopApps(parent)) return;
 
         //TODO - open trash
         parent.addComponent(new DesktopComponent("Trash", 50, 10, BUILT_IN, parent, null));

@@ -23,7 +23,7 @@ public class BluestoneOS {
         SwingUtilities.invokeLater(() -> {
 
             Settings.loadSettings();
-            BlueDesktop.loadDesktop();
+            DesktopStorage.loadDesktop();
 
             desktop = new DesktopPanel();
             frame = new JFrame("BluestoneOS");
@@ -47,7 +47,7 @@ public class BluestoneOS {
     //Bonk Universe, then when you shut down, it brings you back to game.
     public static void shutdown() {
         Settings.saveSettings();
-        BlueDesktop.saveDesktop(desktop);
+        DesktopStorage.saveDesktop(desktop);
 
         if (frame != null) {
             frame.dispose();

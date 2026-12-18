@@ -32,7 +32,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     private InteractableComponent draggingComponent = null;
 
     public DesktopPanel() {
-        backgroundImage = BlueDesktop.getDesktopBackgroundImage();
+        backgroundImage = DesktopStorage.getDesktopBackgroundImage();
         setBackground(Color.BLACK);
         DefaultDesktopAppLoader.loadApps(this);
         updateDesktop();
@@ -80,17 +80,23 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     @Override
     public void keyTyped(KeyEvent e) {
-
+        if (mostRecentlyInteractedComponent != null){
+            mostRecentlyInteractedComponent.onKeyTyped(e);
+        }
     }
 
     @Override
     public void keyPressed(KeyEvent e) {
-
+        if (mostRecentlyInteractedComponent != null){
+            mostRecentlyInteractedComponent.onKeyPressed(e);
+        }
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
-
+        if (mostRecentlyInteractedComponent != null){
+            mostRecentlyInteractedComponent.onKeyReleased(e);
+        }
     }
 
     @Override

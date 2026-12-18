@@ -3,6 +3,7 @@ package lanse.bluestone_os.components;
 import lanse.bluestone_os.DesktopPanel;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 
 public abstract class InteractableComponent {
 
@@ -32,6 +33,9 @@ public abstract class InteractableComponent {
     public abstract void onClick(boolean leftOrRightClick, int count, int x, int y);
     public abstract void draw (Graphics2D g2d, int screenWidth, int screenHeight);
     public abstract void onMouseMove(int mouseX, int mouseY);
+    public abstract void onKeyTyped(KeyEvent e);
+    public abstract void onKeyPressed(KeyEvent e);
+    public abstract void onKeyReleased(KeyEvent e);
 
     public void startDragging(int mouseX, int mouseY) {
         xBeforeDrag = x;

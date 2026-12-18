@@ -1,29 +1,29 @@
-package lanse.bluescript.types.builtin;
+package lanse.bluescript.types.builtin.numeric;
 
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;
 
-public class BlueByte extends Numeric {
-    private byte value;
+public class BlueShort extends Numeric {
+    private short value;
 
     @BluescriptMethod
-    public BlueByte(BlueByte other) {
-        super(BuiltinClassManager.byteClass);
+    public BlueShort(BlueShort other) {
+        super(BuiltinClassManager.shortClass);
         this.value = other.value;
     }
 
-    public BlueByte(byte value) {
-        super(BuiltinClassManager.byteClass);
+    public BlueShort(short value) {
+        super(BuiltinClassManager.shortClass);
         this.value = value;
     }
 
     @Override
     public Numeric add(int amount) {
-        if (amount > Byte.MAX_VALUE - value || amount < -value) {
+        if (value + amount > Short.MAX_VALUE) {
             throw new ArithmeticException("Overflow error adding " + value + " and " + amount);
         }
-        return new BlueByte((byte) (value + amount));
+        return new BlueShort((short) (value + amount));
     }
 
     @Override
@@ -39,10 +39,9 @@ public class BlueByte extends Numeric {
     @Override
     public Numeric abs() {
         if (value == Byte.MIN_VALUE) {
-            //TODO: ushort
-            return new BlueShort((short) -value);
+            return new BlueUnsignedInt(-value);
         }
-        return new BlueByte((byte)(value * Math.signum(value)));
+        return new BlueShort((short)(value * Math.signum(value)));
     }
 
     @Override

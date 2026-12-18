@@ -5,6 +5,7 @@ import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.builtin.*;
 import lanse.bluescript.types.builtin.BlueString;
+import lanse.bluescript.types.builtin.numeric.*;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

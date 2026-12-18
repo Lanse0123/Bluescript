@@ -3,6 +3,7 @@ package lanse.bluescript.types.builtin;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BuiltinClassManager;
+import lanse.bluescript.types.builtin.numeric.BlueInt;
 
 public class BlueString extends BlueObject {
     private final String text;

@@ -1,8 +1,10 @@
-package lanse.bluescript.types.builtin;
+package lanse.bluescript.types.builtin.brainfart;
 
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BuiltinClassManager;
+import lanse.bluescript.types.builtin.BlueString;
+import lanse.bluescript.types.builtin.numeric.BlueUnsignedByte;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;

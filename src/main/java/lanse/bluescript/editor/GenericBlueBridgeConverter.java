@@ -1,7 +1,7 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.builtin.BlueBrainFuck;
+import lanse.bluescript.types.builtin.brainfart.BlueBrainFuck;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;

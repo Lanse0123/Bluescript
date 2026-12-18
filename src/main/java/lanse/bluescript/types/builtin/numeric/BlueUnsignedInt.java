@@ -1,40 +1,42 @@
-package lanse.bluescript.types.builtin;
+package lanse.bluescript.types.builtin.numeric;
 
-import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;
 
-public class BlueUnsignedByte extends Numeric {
+public class BlueUnsignedInt extends Numeric {
     //WARNING: do not expose this value directly because java treats it as signed!
-    private byte value;
+    private int value;
 
-    @BluescriptMethod
-    public BlueUnsignedByte(BlueUnsignedByte other) {
-        super(BuiltinClassManager.uByteClass);
+    public BlueUnsignedInt(BlueUnsignedInt other) {
+        super(BuiltinClassManager.uIntClass);
         this.value = other.value;
     }
 
-    public BlueUnsignedByte(byte other) {
-        super(BuiltinClassManager.uByteClass);
+    public BlueUnsignedInt(int other) {
+        super(BuiltinClassManager.uIntClass);
         this.value = other;
+    }
+
+    public int javaSignedIntValue() {
+        return value;
     }
 
     @Override
     public Numeric add(int amount) {
-        if (amount > 2 * Byte.MAX_VALUE - Byte.toUnsignedInt(value) || amount < -Byte.toUnsignedInt(value)) {
+        if (((long) value) + amount >= 2L * Integer.MAX_VALUE) {
             throw new ArithmeticException("Overflow error adding " + value + " and " + amount);
         }
-        return new BlueUnsignedByte((byte) (value + amount));
+        return new BlueUnsignedInt(value + amount);
     }
 
     @Override
     public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
-        return new BlueDouble(function.applyLong.applyAsDouble(value));
+        return new BlueDouble(function.applyLong.applyAsDouble(Integer.toUnsignedLong(value)));
     }
 
     @Override
     public Number javaValue() {
-        return Byte.toUnsignedInt(value);
+        return null;
     }
 
     @Override
@@ -44,6 +46,6 @@ public class BlueUnsignedByte extends Numeric {
 
     @Override
     public String toString() {
-        return "" + value;
+        return Integer.toUnsignedString(value);
     }
 }

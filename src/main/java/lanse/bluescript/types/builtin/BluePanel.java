@@ -3,6 +3,7 @@ package lanse.bluescript.types.builtin;
 import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BuiltinClassManager;
+import lanse.bluescript.types.builtin.numeric.BlueInt;
 import lanse.bluestone_os.components.views.BufferedView;
 
 public class BluePanel extends BlueObject {

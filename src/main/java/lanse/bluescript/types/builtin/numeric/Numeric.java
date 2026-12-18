@@ -1,4 +1,4 @@
-package lanse.bluescript.types.builtin;
+package lanse.bluescript.types.builtin.numeric;
 
 import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;

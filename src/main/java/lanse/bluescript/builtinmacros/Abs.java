@@ -4,7 +4,7 @@ import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.builtin.Numeric;
+import lanse.bluescript.types.builtin.numeric.Numeric;
 
 public class Abs extends BuiltinMacro {
     @Override

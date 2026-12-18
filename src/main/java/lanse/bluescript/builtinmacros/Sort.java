@@ -6,10 +6,10 @@ import lanse.bluescript.VariableCollection;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.builtin.Bool;
 import lanse.bluescript.types.builtin.BlueList;
-import lanse.bluescript.types.builtin.BigDub;
-import lanse.bluescript.types.builtin.BigInt;
-import lanse.bluescript.types.builtin.BlueDouble;
-import lanse.bluescript.types.builtin.Numeric;
+import lanse.bluescript.types.builtin.numeric.BigDub;
+import lanse.bluescript.types.builtin.numeric.BigInt;
+import lanse.bluescript.types.builtin.numeric.BlueDouble;
+import lanse.bluescript.types.builtin.numeric.Numeric;
 import lanse.bluescript.types.builtin.BlueString;
 
 import java.math.BigDecimal;

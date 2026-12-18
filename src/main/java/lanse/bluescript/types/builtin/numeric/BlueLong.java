@@ -1,4 +1,4 @@
-package lanse.bluescript.types.builtin;
+package lanse.bluescript.types.builtin.numeric;
 
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;

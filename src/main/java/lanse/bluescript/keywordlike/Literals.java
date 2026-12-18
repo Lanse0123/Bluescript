@@ -2,7 +2,7 @@ package lanse.bluescript.keywordlike;
 
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.builtin.Bool;
-import lanse.bluescript.types.builtin.BlueDouble;
+import lanse.bluescript.types.builtin.numeric.BlueDouble;
 
 import java.util.Random;
 import java.util.function.Supplier;

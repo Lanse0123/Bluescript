@@ -5,8 +5,10 @@ import lanse.bluescript.types.builtin.*;
 import lanse.bluescript.types.builtin.BlueString;
 import lanse.bluescript.types.builtin.BlueThread;
 import lanse.bluescript.types.builtin.BlueThreadPool;
-import lanse.bluescript.types.builtin.Signal;
+import lanse.bluescript.types.builtin.numeric.*;
 import lanse.bluescript.types.builtin.BlueStack;
+import lanse.bluescript.types.builtin.brainfart.BlueBrainFuck;
+import lanse.bluescript.types.builtin.numeric.Signal;
 
 import java.util.HashMap;
 import java.util.Map;

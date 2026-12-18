@@ -5,6 +5,7 @@ import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BuiltinClassManager;
+import lanse.bluescript.types.builtin.numeric.BlueUnsignedInt;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -4,6 +4,7 @@ import lanse.Settings;
 import lanse.bex.BexTheBuilder;
 import lanse.bex.BexTheRunner;
 import lanse.bluescript.BlueProgramInterpreter;
+import lanse.bluescript.Main;
 import lanse.bluestone_os.BluestoneOS;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.components.WindowComponent;
@@ -62,10 +63,12 @@ public class BlueScriptEditor {
 
 
     public static void openNewEditorFromBluestoneOS() {
-        DesktopPanel parent = BluestoneOS.getDesktopPanel();
-        WindowComponent window = new WindowComponent(parent.getWidth(), parent.getHeight(), 0, 0, "BlueScript IDE", parent);
-        BluestoneOS.getDesktopPanel().addComponent(window);
-        window.setView(new EditorView());
+//        DesktopPanel parent = BluestoneOS.getDesktopPanel();
+//        WindowComponent window = new WindowComponent(parent.getWidth(), parent.getHeight(), 0, 0, "BlueScript IDE", parent);
+//        BluestoneOS.getDesktopPanel().addComponent(window);
+//        window.setView(new EditorView());
+
+        Main.blueScriptEditor.openEditor(BluestoneOS.getFrame(), Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);
     }
 
     public void openEditor(Object parent, Optional<Path> scriptPath, boolean shouldCreateNewForBonk) {

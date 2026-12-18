@@ -1,0 +1,11 @@
+string bf = BrainFuck.convertToBrainFuck("you are death, destroyer of variables");
+print(bf);
+
+string reversed = BrainFuck.parse(bf);
+print(reversed);
+
+string bf1 = BrainFuck.convertToBrainFuck("Good job reading this, I wonder how long it took you?");
+print(bf1);
+
+string reversed1 = BrainFuck.parse(bf1);
+print(reversed1);

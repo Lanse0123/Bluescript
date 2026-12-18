@@ -1,0 +1,5 @@
+string text = '"Hello''';
+print(text);
+
+text = text.subString(1, 5);
+print(text);

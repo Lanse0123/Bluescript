@@ -1,0 +1,9 @@
+int a = 5;
+print(a);
+
+kill a;
+
+int a = 7;
+print(a);
+
+print_nodes;

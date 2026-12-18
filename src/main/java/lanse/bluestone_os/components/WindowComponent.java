@@ -6,10 +6,11 @@ import lanse.bluestone_os.components.views.AbstractView;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
-import java.awt.geom.RoundRectangle2D;
 
 public class WindowComponent extends InteractableComponent {
 
+    public static final int INSET = 5;
+    public static final int FULL_INSET = 11;
     protected boolean isFullScreen = false;
 
     private static final int TITLEBAR_HEIGHT = 28;
@@ -116,7 +117,6 @@ public class WindowComponent extends InteractableComponent {
         int closeX = x + width - BUTTON_SIZE - BUTTON_RIGHT_INSET;
         int maximizeX = closeX - BUTTON_SPACING;
         int minimizeX = maximizeX - BUTTON_SPACING;
-        int inset = 5;
         int corner = 13;
 
         Graphics2D g = (Graphics2D) g2d.create();
@@ -138,13 +138,13 @@ public class WindowComponent extends InteractableComponent {
         g.setPaint(new GradientPaint(x, y, new Color(100, 170, 255, 35), x, y + height, new Color(30, 70, 130, 5)));
         g.fillRoundRect(x + 3, y + 3, width - 6, height - 6, CORNER_RADIUS - 1, CORNER_RADIUS - 1);
         drawContents(g);
-        Shape oldClip = g.getClip();
-        g.clip(new RoundRectangle2D.Float(x + 2, y + 2, width - 4, TITLEBAR_HEIGHT + 5, CORNER_RADIUS, CORNER_RADIUS));
+//        Shape oldClip = g.getClip();
+//        g.clip(new RoundRectangle2D.Float(x + 2, y + 2, width - 4, TITLEBAR_HEIGHT + 5, CORNER_RADIUS, CORNER_RADIUS));
         g.setPaint(new GradientPaint(x, y, new Color(50, 85, 130, 150), x, y + TITLEBAR_HEIGHT, new Color(20, 40, 70, 90)));
         g.fillRect(x + 2, y + 2, width - 4, TITLEBAR_HEIGHT + 5);
-        g.setClip(oldClip);
+//        g.setClip(oldClip);
         g.setColor(new Color(80, 150, 220, 100));
-        g.drawLine(x + 8, y + TITLEBAR_HEIGHT, x + width - 8, y + TITLEBAR_HEIGHT);
+        g.drawLine(x + FULL_INSET, y + TITLEBAR_HEIGHT, x + width - FULL_INSET, y + TITLEBAR_HEIGHT);
         g.setFont(new Font("Arial", Font.BOLD, 13));
         g.setColor(TITLE_COLOR);
         FontMetrics fm = g.getFontMetrics();
@@ -164,30 +164,32 @@ public class WindowComponent extends InteractableComponent {
         g.drawRoundRect(x + 5, y + 5, width - 10, height - 10, CORNER_RADIUS - 3, CORNER_RADIUS - 3);
         g.setColor(new Color(80, 200, 255, 230));
         g.setStroke(new BasicStroke(2));
-        g.drawLine(x + inset, y + inset, x + inset + corner, y + inset);
-        g.drawLine(x + inset, y + inset, x + inset, y + inset + corner);
-        g.drawLine(x + width - inset - corner, y + inset, x + width - inset, y + inset);
-        g.drawLine(x + width - inset, y + inset, x + width - inset, y + inset + corner);
-        g.drawLine(x + inset, y + height - inset, x + inset + corner, y + height - inset);
-        g.drawLine(x + inset, y + height - inset - corner, x + inset, y + height - inset);
-        g.drawLine(x + width - inset - corner, y + height - inset, x + width - inset, y + height - inset);
-        g.drawLine(x + width - inset, y + height - inset - corner, x + width - inset, y + height - inset);
+        g.drawLine(x + INSET, y + INSET, x + INSET + corner, y + INSET);
+        g.drawLine(x + INSET, y + INSET, x + INSET, y + INSET + corner);
+        g.drawLine(x + width - INSET - corner, y + INSET, x + width - INSET, y + INSET);
+        g.drawLine(x + width - INSET, y + INSET, x + width - INSET, y + INSET + corner);
+        g.drawLine(x + INSET, y + height - INSET, x + INSET + corner, y + height - INSET);
+        g.drawLine(x + INSET, y + height - INSET - corner, x + INSET, y + height - INSET);
+        g.drawLine(x + width - INSET - corner, y + height - INSET, x + width - INSET, y + height - INSET);
+        g.drawLine(x + width - INSET, y + height - INSET - corner, x + width - INSET, y + height - INSET);
         g.dispose();
     }
 
     private void drawContents(Graphics2D g) {
-        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
-        int contentHeight = isFullScreen ? height : height - TITLEBAR_HEIGHT;
+        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT + INSET;
+        int contentHeight = isFullScreen ? height : height - TITLEBAR_HEIGHT - INSET;
+        int contentX = isFullScreen ? x : x + FULL_INSET;
+        int contentWidth = isFullScreen ? width : width - 2 * FULL_INSET;
 
-        if (contentHeight <= 0) {
+        if (contentHeight <= 0 || contentWidth <= 0) {
             return;
         }
 
         if (view != null) {
-            view.draw(g, x, contentY, width, contentHeight);
+            view.draw(g, contentX, contentY, contentWidth, contentHeight);
         }
         else {
-            g.fillRect(x, contentY, width, contentHeight);
+            g.fillRect(contentX, contentY, contentWidth, contentHeight);
         }
     }
 

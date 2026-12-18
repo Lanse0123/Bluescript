@@ -1,13 +1,14 @@
 package lanse.bluestone_os.components.views;
 
+import lanse.bluestone_os.components.WindowComponent;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public class BonknetView extends AbstractView {
 
-
-    public BonknetView() {
-
+    public BonknetView(WindowComponent window) {
+        super(window);
     }
 
     @Override

@@ -3,6 +3,7 @@ package lanse.bluestone_os.components.views;
 import lanse.bluescript.Main;
 import lanse.bluescript.editor.BlueScriptEditor; // Adjust package if necessary.
 import lanse.bluestone_os.BluestoneOS;
+import lanse.bluestone_os.components.WindowComponent;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,7 +19,8 @@ public class EditorView extends AbstractView {
     private Component pressedComponent;
     private Component keyboardTarget;
 
-    public EditorView() {
+    public EditorView(WindowComponent window) {
+        super(window);
         editor = Main.blueScriptEditor;
 
         editor.openEditor(BluestoneOS.getDesktopPanel(), Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);

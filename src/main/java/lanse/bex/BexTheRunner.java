@@ -1,6 +1,7 @@
 package lanse.bex;
 
 import lanse.bluescript.BlueProgramInterpreter;
+import lanse.bluescript.Main;
 import lanse.bluescript.editor.AirportTerminal;
 import lanse.bluescript.editor.EditorUtils;
 
@@ -30,14 +31,15 @@ public final class BexTheRunner {
                 System.err.println("Error finding the package root of Bex file?");
             }
             else {
-                BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
+                BlueProgramInterpreter interpreter = new BlueProgramInterpreter(mainFile);
                 interpreter.addPackageRoots(List.of(packageRoot));
+                Main.bexInterpreters.add(interpreter);
 
                 if (!calledFromBluescriptEditor && config.openTerminal()) {
                     AirportTerminal.openNewAirportTerminalFromBluestoneOS();
                 }
 
-                interpreter.run(mainFile);
+                interpreter.run(mainFile, true);
             }
         } catch (Exception e){
             System.out.println("Failed to extract project: " + e);

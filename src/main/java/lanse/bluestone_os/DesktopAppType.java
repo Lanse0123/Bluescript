@@ -53,8 +53,8 @@ public enum DesktopAppType {
             case PICTURE -> {
                 try {
                     BufferedImage image = ImageIO.read(component.address.toFile());
-                    ImageView view = new ImageView(image);
                     WindowComponent window = new WindowComponent(750, 500, 0, 0, "idk", BluestoneOS.getDesktopPanel());
+                    ImageView view = new ImageView(image, window);
                     window.setView(view);
                     BluestoneOS.getDesktopPanel().addComponent(window);
                 } catch (IOException e) {
@@ -66,8 +66,8 @@ public enum DesktopAppType {
             }
             case AUDIO -> {
                 Clip clip = SoundManager.getClip(component.address);
-                AudioView view = new AudioView(clip);
                 WindowComponent window = new WindowComponent(750, 200, 0, 0, "idk", BluestoneOS.getDesktopPanel());
+                AudioView view = new AudioView(clip, window);
                 window.setView(view);
                 BluestoneOS.getDesktopPanel().addComponent(window);
                 clip.addLineListener(l -> {

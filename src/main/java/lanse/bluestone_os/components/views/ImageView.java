@@ -1,12 +1,16 @@
 package lanse.bluestone_os.components.views;
 
+import lanse.bluestone_os.components.WindowComponent;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 
 public class ImageView extends AbstractView {
     private final BufferedImage image;
-    public ImageView(BufferedImage image) {
+
+    public ImageView(BufferedImage image, WindowComponent window) {
+        super(window);
         this.image = image;
     }
 

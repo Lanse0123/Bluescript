@@ -8,6 +8,7 @@ public class BufferedView extends AbstractView {
     private BufferedImage image;
 
     public BufferedView(int width, int height) {
+        super(null);
         image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
     }
 

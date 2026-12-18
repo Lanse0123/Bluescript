@@ -32,7 +32,7 @@ public class DesktopComponent extends InteractableComponent {
             this.icon = TextureKey.getTexture("images/assets/folder.png");
         } else {
             //TODO - icon should be something else
-            this.icon = TextureKey.getTexture("missing.png");
+            this.icon = TextureKey.getTexture("invalid.png");
         }
     }
 

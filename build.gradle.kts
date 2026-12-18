@@ -34,6 +34,9 @@ dependencies {
     // vorbis to play ogg files to save space because java doesn't natively support it I guess
     implementation("com.googlecode.soundlibs:vorbisspi:1.0.3.3")
     implementation("com.googlecode.soundlibs:jorbis:0.0.17")
+
+    // I wanted to measure the size of an object... What a rabbit hole
+    implementation("org.openjdk.jol:jol-core:0.17")
 }
 
 tasks.test {

@@ -1,13 +1,14 @@
 package lanse.bluestone_os.components.views;
 
+import lanse.bluestone_os.components.WindowComponent;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public class TrashView extends AbstractView {
 
-
-    public TrashView() {
-
+    public TrashView(WindowComponent window) {
+        super(window);
     }
 
     @Override

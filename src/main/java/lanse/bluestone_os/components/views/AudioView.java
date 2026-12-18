@@ -1,5 +1,7 @@
 package lanse.bluestone_os.components.views;
 
+import lanse.bluestone_os.components.WindowComponent;
+
 import javax.sound.sampled.Clip;
 import java.awt.*;
 import java.awt.event.KeyEvent;
@@ -8,7 +10,8 @@ public class AudioView extends AbstractView {
     private Clip clip;
     private static final int LINE_HEIGHT = 10;
 
-    public AudioView(Clip clip) {
+    public AudioView(Clip clip, WindowComponent window) {
+        super(window);
         this.clip = clip;
     }
 

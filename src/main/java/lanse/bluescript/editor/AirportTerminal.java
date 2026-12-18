@@ -42,7 +42,7 @@ public class AirportTerminal {
     public static void openNewAirportTerminalFromBluestoneOS(){
         WindowComponent window = new WindowComponent(300, 300, 300, 300, "Airport Terminal", BluestoneOS.getDesktopPanel());
         BluestoneOS.getDesktopPanel().addComponent(window);
-        window.setView(new AirportTerminalView());
+        window.setView(new AirportTerminalView(window));
     }
 
     public AirportTerminal() {

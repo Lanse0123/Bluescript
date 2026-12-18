@@ -790,9 +790,9 @@ public class BlueScriptEditor {
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-                BlueProgramInterpreter interpreter = new BlueProgramInterpreter();
+                BlueProgramInterpreter interpreter = new BlueProgramInterpreter("Main_? TODO - find name");
                 interpreter.addPackageRoots(List.of(packageRoot));
-                interpreter.run(programID);
+                interpreter.run(programID, false);
                 return null;
             }
 

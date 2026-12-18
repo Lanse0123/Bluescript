@@ -21,20 +21,27 @@ public class BlueProgramInterpreter {
         return packageRoot.resolve(programID.replace('.', '/') + ".bs");
     }
 
+    public final String programName;
     private final Set<String> packagesBeingLoaded = Collections.synchronizedSet(new HashSet<>());
     private final List<Path> packageRoots = new ArrayList<>();
     private final Map<String, BlueScriptInterpreter> files = new HashMap<>();
     private final ClassManager classManager = new ClassManager(this);
 
-    public BlueProgramInterpreter() {}
+    public BlueProgramInterpreter(String programName) {
+        this.programName = programName;
+    }
 
     public void addPackageRoots(List<Path> packageRoots) {
         this.packageRoots.addAll(packageRoots);
     }
 
-    public void run(String mainProgram) {
+    public void run(String mainProgram, boolean closeOnEnd) {
         BlueScriptInterpreter interpreter = getInterpreter(mainProgram);
         interpreter.run();
+
+        if (closeOnEnd){
+            Main.bexInterpreters.remove(this);
+        }
     }
 
     public BlueEnumObject createEnumObject(String enumClass, String variant, List<BlueObject> args) throws UnlocatedBlueScriptException {

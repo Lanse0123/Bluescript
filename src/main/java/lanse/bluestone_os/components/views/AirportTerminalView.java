@@ -1,6 +1,7 @@
 package lanse.bluestone_os.components.views;
 
 import lanse.bluescript.editor.AirportTerminal;
+import lanse.bluestone_os.components.WindowComponent;
 
 import javax.swing.*;
 import java.awt.*;
@@ -10,11 +11,12 @@ public class AirportTerminalView extends AbstractView {
 
     private final AirportTerminal terminal;
 
-    public AirportTerminalView() {
-        this(new AirportTerminal());
+    public AirportTerminalView(WindowComponent window) {
+        this(new AirportTerminal(), window);
     }
 
-    public AirportTerminalView(AirportTerminal terminal) {
+    public AirportTerminalView(AirportTerminal terminal, WindowComponent window) {
+        super(window);
         this.terminal = terminal;
     }
 

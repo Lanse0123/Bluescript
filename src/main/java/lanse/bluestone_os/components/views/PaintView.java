@@ -1,13 +1,14 @@
 package lanse.bluestone_os.components.views;
 
+import lanse.bluestone_os.components.WindowComponent;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public class PaintView extends AbstractView {
 
-
-    public PaintView() {
-
+    public PaintView(WindowComponent window) {
+        super(window);
     }
 
     @Override

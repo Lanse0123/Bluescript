@@ -1,9 +1,18 @@
 package lanse.bluestone_os.components.views;
 
+import lanse.bluestone_os.components.WindowComponent;
+
 import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public abstract class AbstractView {
+
+    protected final WindowComponent parent;
+
+    protected AbstractView(WindowComponent parent) {
+        this.parent = parent;
+    }
+
     public abstract void draw(Graphics2D g2d, int x, int y, int width, int height);
     public abstract void onClick(boolean leftOrRightClick, int count, int x, int y);
     public abstract void onKeyTyped(KeyEvent e);

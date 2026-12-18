@@ -113,7 +113,7 @@ public enum DesktopAppType {
             case BUILT_IN -> DefaultDesktopAppLoader.getBuiltInIconString(name);
             case FOLDER -> "images/assets/folder.png";
             case BLUESCRIPT -> "Bluescript Icon 3.png";
-            case BLUESCRIPT_EXECUTABLE -> "ByteScript icon 1.png";
+            case BLUESCRIPT_EXECUTABLE -> "ByteScript icon 2.png";
             case AUDIO -> "audio.png";
             //TODO - better fallback
             default -> "unknown.png";

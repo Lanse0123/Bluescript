@@ -5,6 +5,7 @@ import lanse.bluescript.editor.AirportTerminal;
 import lanse.bluescript.editor.BlueScriptEditor;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.views.TaskOverseerView;
+import lanse.bluestone_os.components.views.TomeView;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -71,7 +72,7 @@ public class DefaultDesktopAppLoader {
                 case "Trash" -> {}
                 case "Kernel" -> {}
                 case "BS Editor" -> BlueScriptEditor.openNewEditorFromBluestoneOS();
-                case "Tome" -> {}
+                case "Tome" -> TomeView.openNewWindowFromBluestoneOS();
                 case "Paint" -> {}
                 case "Task Overseer" -> TaskOverseerView.openNewWindowFromBluestoneOS();
                 case "Airport Terminal" -> AirportTerminal.openNewAirportTerminalFromBluestoneOS();

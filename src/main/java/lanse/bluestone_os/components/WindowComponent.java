@@ -238,6 +238,7 @@ public class WindowComponent extends InteractableComponent {
 
     public void handleClose() {
         BluestoneOS.getDesktopPanel().removeComponent(this);
+        BluestoneOS.getDesktopPanel().mostRecentlyInteractedComponent = null;
     }
 
     public void onMouseMove(int mouseX, int mouseY) {

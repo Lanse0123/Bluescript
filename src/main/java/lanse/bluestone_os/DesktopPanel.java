@@ -26,7 +26,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     private BufferedImage backgroundImage;
     private final List<InteractableComponent> components = new ArrayList<>();
-    private InteractableComponent mostRecentlyInteractedComponent = null;
+    public InteractableComponent mostRecentlyInteractedComponent = null;
     public int clickCount = 0;
     private final BottomBar bottomBar = new BottomBar();
     private InteractableComponent draggingComponent = null;
@@ -157,7 +157,13 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
             if (component.overlapsPoint(x, y)){
                 clickCount++;
                 component.onClick(leftOrRightClick, clickCount, x, y);
-                mostRecentlyInteractedComponent = component;
+
+                //In the event the window got deleted from it's own click handling, it should not become the most recently clicked
+                // because otherwise that will make it like a ghost that blocks everyone else, especially if it was full screen
+                if (components.contains(component)) {
+                    mostRecentlyInteractedComponent = component;
+                }
+
                 return;
             }
         }

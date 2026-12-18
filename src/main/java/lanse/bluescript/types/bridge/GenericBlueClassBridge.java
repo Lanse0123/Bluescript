@@ -38,7 +38,7 @@ public class GenericBlueClassBridge {
 
         try (InputStream stream = GenericBlueClassBridge.class.getResourceAsStream(resourceName)) {
             if (stream == null) {
-                LOGGER.warning("Could not find standard library resource: " + resourceName);
+                LOGGER.warning("Could not find standard library resource: " + resourceName + "\n");
                 return null;
             }
 
@@ -70,7 +70,9 @@ public class GenericBlueClassBridge {
                 }
             }
 
-            LOGGER.info("Loaded standard library class " + fileName + " (" + successful + " linked, " + failed + " failed)");
+            if (failed > 0) {
+                LOGGER.info("Loaded standard library class " + fileName + " (" + successful + " linked, " + failed + " failed)\n");
+            }
 
             return methods;
 

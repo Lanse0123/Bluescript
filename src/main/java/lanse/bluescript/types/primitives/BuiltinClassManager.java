@@ -26,7 +26,6 @@ public final class BuiltinClassManager {
     private static final Map<String, BlueClass> classes = new HashMap<>();
 
     public static final PrivilegedBlueClass boolClass = new PrivilegedBlueClass("boolean", Bool.class);
-    public static final PrivilegedBlueClass stringClass = new PrivilegedBlueClass("string", BlueString.class);
     public static final PrivilegedBlueClass signalClass = new PrivilegedBlueClass("signal", Signal.class);
     public static final PrivilegedBlueClass floatClass = new PrivilegedBlueClass("float", BlueFloat.class);
     public static final PrivilegedBlueClass doubleClass = new PrivilegedBlueClass("double", BlueDouble.class);
@@ -38,6 +37,7 @@ public final class BuiltinClassManager {
     public static final PrivilegedBlueClass uShortClass = new PrivilegedBlueClass("ushort", BlueUnsignedShort.class);
     public static final PrivilegedBlueClass uIntClass = new PrivilegedBlueClass("uint", BlueUnsignedInt.class);
     public static final PrivilegedBlueClass uLongClass = new PrivilegedBlueClass("ulong", BlueUnsignedLong.class);
+    public static final PrivilegedBlueClass stringClass = new PrivilegedBlueClass("string", BlueString.class);
     public static final PrivilegedBlueClass bigIntClass = new PrivilegedBlueClass("bigint", BigInt.class);
     public static final PrivilegedBlueClass bigDubClass = new PrivilegedBlueClass("bigdub", BigDub.class);
     public static final PrivilegedBlueClass blueListClass = new PrivilegedBlueClass("list", BlueList.class);

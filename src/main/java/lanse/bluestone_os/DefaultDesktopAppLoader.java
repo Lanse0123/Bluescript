@@ -81,4 +81,19 @@ public class DefaultDesktopAppLoader {
             }
         }
     }
+
+    public static String getBuiltInIconString(String name){
+        return switch (name){
+            case "Trash" -> "trash.png";
+            case "Kernel" -> "kernel.png";
+            case "BS Editor" -> "BluescriptIDE.png";
+            case "Tome" -> "tome.png";
+            case "Paint" -> "paint.png";
+            case "Task Overseer" -> "TaskOverseer.png";
+            case "Airport Terminal" -> "AirportTerminal.png";
+            case "Bonknet" -> "Bonknet.png";
+            case "Picture Tool" -> "camera.png";
+            case null, default -> "null";
+        };
+    }
 }

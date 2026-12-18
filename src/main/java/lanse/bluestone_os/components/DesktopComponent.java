@@ -1,5 +1,6 @@
 package lanse.bluestone_os.components;
 
+import lanse.bluestone_os.DefaultDesktopAppLoader;
 import lanse.bluestone_os.DesktopAppType;
 import lanse.bluestone_os.DesktopPanel;
 import lanse.bluestone_os.utils.TextureKey;
@@ -27,8 +28,10 @@ public class DesktopComponent extends InteractableComponent {
         this.type = type;
         this.address = address;
 
-        //TODO - if the address is a folder, use the folder png
-        if (type == DesktopAppType.FOLDER) {
+        if (type == DesktopAppType.BUILT_IN){
+            this.icon = TextureKey.getTexture(DefaultDesktopAppLoader.getBuiltInIconString(name));
+        }
+        else if (type == DesktopAppType.FOLDER) {
             this.icon = TextureKey.getTexture("images/assets/folder.png");
         } else {
             //TODO - icon should be something else

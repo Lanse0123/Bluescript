@@ -13,6 +13,7 @@ import java.util.List;
 
 public class FolderView extends AbstractView {
     private final List<Path> children;
+    private int scrollOffset = 0;
 
     public FolderView(Path path, WindowComponent parent) {
         super(parent);
@@ -23,14 +24,17 @@ public class FolderView extends AbstractView {
     public void draw(Graphics2D g2d, int x, int y, int width, int height) {
         final int PADDING = 10;
         int curX = x + PADDING;
-        int curY = y + PADDING;
+        int curY = y + PADDING - scrollOffset;
         for (Path child : children) {
-            DesktopAppType type = DesktopAppType.getType(child);
-            g2d.drawImage(type.getIcon(child.getFileName().toString()), curX, curY, DesktopComponent.ICON_SIZE, DesktopComponent.ICON_SIZE, null);
-            //TODO: draw name
+            if (curY >= y) {
+                DesktopAppType type = DesktopAppType.getType(child);
+                g2d.drawImage(type.getIcon(child.getFileName().toString()), curX, curY, DesktopComponent.ICON_SIZE, DesktopComponent.ICON_SIZE, null);
+                //TODO: draw name
+            }
             curX += DesktopComponent.ICON_SIZE + PADDING;
             if (curX + DesktopComponent.ICON_SIZE + PADDING >= x + width) {
                 curX = x + PADDING;
+                curY += DesktopComponent.ICON_SIZE + PADDING;
             }
             if (curY + DesktopComponent.ICON_SIZE >= y + height) {
                 return;
@@ -80,6 +84,7 @@ public class FolderView extends AbstractView {
 
     @Override
     public void onMouseWheel(int rotation, int x, int y) {
-
+        //TODO: calculate max scroll from number of lines
+        scrollOffset = Math.clamp(scrollOffset + rotation, 0, 10000);
     }
 }

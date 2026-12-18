@@ -6,6 +6,7 @@ import lanse.bluestone_os.components.views.AbstractView;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseWheelEvent;
 
 public class WindowComponent extends InteractableComponent {
 
@@ -299,6 +300,10 @@ public class WindowComponent extends InteractableComponent {
         } else if (mouseX >= closeX && mouseX <= closeX + BUTTON_SIZE) {
             hoveredButton = WINDOW_BUTTON_TYPE.CLOSE;
         }
+    }
+
+    public void onMouseWheel(MouseWheelEvent e) {
+        view.onMouseWheel(e.getWheelRotation(), e.getX(), e.getY());
     }
 
     @Override

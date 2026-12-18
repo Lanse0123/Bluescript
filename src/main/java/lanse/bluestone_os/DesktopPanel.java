@@ -248,7 +248,11 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent e) {
-
+        if (mostRecentlyInteractedComponent instanceof WindowComponent window) {
+            if (window.overlapsPoint(e.getX(), e.getY())) {
+                window.onMouseWheel(e);
+            }
+        }
     }
 
     public boolean doesntHaveMainMenuPopupAlready() {

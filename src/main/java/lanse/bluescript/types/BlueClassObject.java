@@ -1,7 +1,5 @@
 package lanse.bluescript.types;
 
-import lanse.bluescript.types.primitives.ClassManager;
-
 import java.util.Map;
 
 public class BlueClassObject extends BlueObject {

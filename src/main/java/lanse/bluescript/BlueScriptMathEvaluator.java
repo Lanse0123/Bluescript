@@ -3,9 +3,8 @@ package lanse.bluescript;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.bool.Bool;
-import lanse.bluescript.types.primitives.numbers.*;
-import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.builtin.*;
+import lanse.bluescript.types.builtin.BlueString;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

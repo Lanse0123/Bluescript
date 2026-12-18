@@ -1,8 +1,8 @@
 package lanse.bluescript.keywordlike;
 
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.bool.Bool;
-import lanse.bluescript.types.primitives.numbers.BlueDouble;
+import lanse.bluescript.types.builtin.Bool;
+import lanse.bluescript.types.builtin.BlueDouble;
 
 import java.util.Random;
 import java.util.function.Supplier;

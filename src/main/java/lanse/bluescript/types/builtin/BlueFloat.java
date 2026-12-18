@@ -1,0 +1,45 @@
+package lanse.bluescript.types.builtin;
+
+import lanse.bluescript.BluescriptMethod;
+import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
+import lanse.bluescript.types.BuiltinClassManager;
+
+public class BlueFloat extends Numeric {
+    private float value;
+
+    @BluescriptMethod
+    public BlueFloat(BlueFloat other) {
+        super(BuiltinClassManager.floatClass);
+        this.value = other.value;
+    }
+
+    public BlueFloat(float value) {
+        super(BuiltinClassManager.floatClass);
+        this.value = value;
+    }
+
+    @Override
+    public Numeric add(int amount) {
+        return new BlueFloat(value + amount);
+    }
+
+    @Override
+    public Numeric evaluateTrigLikeFunction(BuiltinTrigLikeFunctions function) {
+        return new BlueDouble(function.applyDouble.apply(value));
+    }
+
+    @Override
+    public Float javaValue() {
+        return value;
+    }
+
+    @Override
+    public Numeric abs() {
+        return new BlueFloat(Math.abs(value));
+    }
+
+    @Override
+    public String toString() {
+        return java.lang.Float.toString(value);
+    }
+}

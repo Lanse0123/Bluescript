@@ -1,7 +1,6 @@
 package lanse.bluescript.types;
 
 import lanse.bluescript.BlueProgramInterpreter;
-import lanse.bluescript.types.primitives.ClassManager;
 
 import java.util.Map;
 

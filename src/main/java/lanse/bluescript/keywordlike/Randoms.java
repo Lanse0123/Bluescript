@@ -2,14 +2,14 @@ package lanse.bluescript.keywordlike;
 
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.Signal;
-import lanse.bluescript.types.primitives.numbers.*;
+import lanse.bluescript.types.builtin.*;
 
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.Supplier;
 
 public enum Randoms {
-    SIGNAL(() -> new lanse.bluescript.types.primitives.numbers.Signal((byte) RandomContainer.RANDOM.nextInt(Signal.MAX_VALUE + 1))),
+    SIGNAL(() -> new lanse.bluescript.types.builtin.Signal((byte) RandomContainer.RANDOM.nextInt(Signal.MAX_VALUE + 1))),
     BYTE(() -> new BlueByte((byte) RandomContainer.RANDOM.nextInt(Byte.MAX_VALUE + 1))),
     SHORT(() -> new BlueShort((short) RandomContainer.RANDOM.nextInt(Short.MAX_VALUE + 1))),
     INT(() -> new BlueInt(RandomContainer.RANDOM.nextInt())),

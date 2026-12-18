@@ -4,7 +4,7 @@ import lanse.bluescript.BlueScriptInterpreter;
 import lanse.bluescript.BlueScriptParser;
 import lanse.bluescript.VariableCollection;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.primitives.string.BlueString;
+import lanse.bluescript.types.builtin.BlueString;
 
 import java.util.Scanner;
 

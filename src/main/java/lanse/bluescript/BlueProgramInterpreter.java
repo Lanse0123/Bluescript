@@ -6,10 +6,10 @@ import lanse.bluescript.types.BlueClass;
 import lanse.bluescript.types.BlueClassObject;
 import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BluescriptFunction;
-import lanse.bluescript.types.primitives.ClassManager;
-import lanse.bluescript.types.user.BlueEnumClass;
-import lanse.bluescript.types.user.BlueEnumObject;
-import lanse.bluescript.types.user.BluescriptClass;
+import lanse.bluescript.types.ClassManager;
+import lanse.bluescript.types.builtin.BlueEnumClass;
+import lanse.bluescript.types.builtin.BlueEnumObject;
+import lanse.bluescript.types.builtin.BluescriptClass;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Files;

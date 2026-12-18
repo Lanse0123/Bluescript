@@ -1,7 +1,5 @@
 package lanse.bluescript.types;
 
-import lanse.bluescript.types.bridge.GenericBlueClassBridge;
-
 import java.util.HashMap;
 
 public class PrivilegedBlueClass extends BlueClass {

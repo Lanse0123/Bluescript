@@ -1,8 +1,7 @@
 package lanse.bluescript.types;
 
-import lanse.bluescript.types.primitives.BuiltinClassManager;
-import lanse.bluescript.types.primitives.list.BlueArray;
-import lanse.bluescript.types.primitives.list.BlueList;
+import lanse.bluescript.types.builtin.BlueArray;
+import lanse.bluescript.types.builtin.BlueList;
 
 import java.util.List;
 import java.util.Map;

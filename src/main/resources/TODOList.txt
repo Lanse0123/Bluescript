@@ -1,9 +1,5 @@
 -Make error handling better and cleaner in bluescript and the java code
 
--Add field access
-
--When a class function is called, if it is not a privileged class, load it's fields first and add them to the globals
-
 -With proper error messages, if you type "perchance" without a condition after it have the error be "you can't just say perchance"
  - if nearby token contains "Mario" make some secret other error message to match the meme
 
@@ -20,3 +16,14 @@ ansi color
 
 When Bluescript is ready:
 Remind <@1559008155525193759> (sunsuke the goat, i.e sunsuke_12)
+
+What is needed for Calculator:
+
+Window needs to know the most recent mouse position RELATIVE TO THE SCREEN, so users dont need to do relative mouse logic.
+
+Window should make it easy to implement all the key and mouse listeners without needing 500 interfaces
+
+Window should have built in FPS and tickCount fields that can be set and changed
+
+Window should have built in functions like tick() and draw() that users can override
+(GamePanel and CentralTick Boilerplate can be done in java)

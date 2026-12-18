@@ -2,6 +2,7 @@ package lanse.bluestone_os;
 
 import lanse.Storage;
 import lanse.bluescript.Main;
+import lanse.bluescript.editor.AirportTerminal;
 import lanse.bluestone_os.components.DesktopComponent;
 
 import java.io.IOException;
@@ -72,7 +73,7 @@ public class DefaultDesktopAppLoader {
                 case "BS Editor" -> Main.blueScriptEditor.openEditor(BluestoneOS.getFrame(), Optional.of(Main.interpreter.getProgramPath(Main.scriptID)), false);
                 case "Tome" -> {}
                 case "Paint" -> {}
-                case "Task Overseer" -> {}
+                case "Task Overseer" -> AirportTerminal.openNewAirportTerminalFromBluestoneOS();
                 case "Airport Terminal" -> {}
                 case "Bonknet" -> {}
                 case "Picture Tool" -> {}

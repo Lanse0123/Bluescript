@@ -1,5 +1,9 @@
 package lanse.bluescript.editor;
 
+import lanse.bluestone_os.BluestoneOS;
+import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.components.views.AirportTerminalView;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.AttributeSet;
@@ -36,7 +40,9 @@ public class AirportTerminal {
     private final PipedOutputStream inputWriter;
 
     public static void openNewAirportTerminalFromBluestoneOS(){
-        //TODO - hello! I am broken.
+        WindowComponent window = new WindowComponent(300, 300, 300, 300, "Airport Terminal", BluestoneOS.getDesktopPanel());
+        BluestoneOS.getDesktopPanel().addComponent(window);
+        window.setView(new AirportTerminalView());
     }
 
     public AirportTerminal() {
@@ -127,6 +133,10 @@ public class AirportTerminal {
 
         editorTerminalSplit.revalidate();
         editorTerminalSplit.repaint();
+    }
+
+    public JPanel getTerminalPanel() {
+        return terminalPanel;
     }
 
     // Protected class = upper class

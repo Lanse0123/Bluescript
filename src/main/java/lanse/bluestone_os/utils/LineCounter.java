@@ -22,10 +22,12 @@ public class LineCounter {
 
         long javaLines = countLinesByExtension(root, ".java");
         long jsonLines = countLinesByExtension(root, ".json");
+        long blueScriptLines = countLinesByExtension(root, ".bs");
 
         System.out.printf("Total Java lines: %,d%n", javaLines);
         System.out.printf("Total JSON lines: %,d%n", jsonLines);
-        System.out.printf("Combined total: %,d%n", javaLines + jsonLines);
+        System.out.printf("Total BlueScript lines: %,d%n", blueScriptLines);
+        System.out.printf("Combined total: %,d%n", javaLines + jsonLines + blueScriptLines);
     }
 
     public static long countLinesByExtension(File dir, String extension) {

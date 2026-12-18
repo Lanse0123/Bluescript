@@ -2,7 +2,7 @@ privileged class Stack {
 
     privileged function Stack();
 
-    privileged function size() returns U32;
+    privileged function size() returns int;
 
     privileged function clear();
 }

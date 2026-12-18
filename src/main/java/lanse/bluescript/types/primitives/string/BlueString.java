@@ -49,14 +49,35 @@ public class BlueString extends BlueObject {
         return new BlueInt(text.length());
     }
 
-    @BluescriptMethod
-    public char getCharAt(BlueUnsignedInt index){
-        return text.charAt(index.javaSignedIntValue());
-    }
+//    //TODO - char???
+//    @BluescriptMethod
+//    public char getCharAt(BlueUnsignedInt index){
+//        return text.charAt(index.javaSignedIntValue());
+//    }
 
     @BluescriptMethod
     public Bool isEmpty(){
         return new Bool(text.isEmpty());
+    }
+
+    @BluescriptMethod
+    public Bool contains(BlueString string){
+        return new Bool(text.contains(string.text));
+    }
+
+    @BluescriptMethod
+    public BlueString subString(BlueInt start){
+        return new BlueString(text.substring(start.javaIntValue()));
+    }
+
+    @BluescriptMethod
+    public BlueString subString(BlueInt start, BlueInt end){
+        return new BlueString(text.substring(start.javaIntValue(), end.javaIntValue()));
+    }
+
+    @BluescriptMethod
+    public BlueString trimEnd(){
+        return new BlueString(text.stripTrailing());
     }
 
     @Override

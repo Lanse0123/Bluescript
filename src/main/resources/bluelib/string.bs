@@ -1,13 +1,24 @@
 privileged class string {
 
-    privileged function lowercase() returns string;
-
-    privileged function uppercase() returns string;
-
-    privileged function isEmpty() returns boolean;
-
-    privileged function length() returns u32;
+    privileged function length() returns int;
 
     privileged function reverse() returns string;
 
+    privileged function compareTo(string) returns int;
+
+    privileged function isEmpty() returns boolean;
+
+    privileged function concat(string) returns string;
+
+    privileged function contains(string) returns boolean;
+
+    privileged function uppercase() returns string;
+
+    privileged function lowercase() returns string;
+
+    privileged function trimEnd() returns string;
+
+    privileged function subString(int, int) returns string;
+
+    privileged function subString(int) returns string;
 }

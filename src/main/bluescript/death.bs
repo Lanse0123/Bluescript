@@ -3,7 +3,7 @@ print(a);
 
 kill a;
 
-int a = 7;
+string a = "I am reborn!";
 print(a);
 
 print_nodes;

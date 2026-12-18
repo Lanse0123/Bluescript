@@ -88,52 +88,6 @@ If you are scared of scary names, `var` is a magic keyword that somehow always w
 ## Imports
 In BlueScript, we support our local programmers, and value their code over code from abroad. As per Donnald J Trump's orders, there is now tariffs on imported code, and it has less priority than domestic code. If there is a naming collision, the domestic code gets right of way.
 
-## ByteScript
-When you run a BlueScript program, it gets converted into a ByteScript program (still stands for BS).
-
-```
-if (true or false or false or false or false or true or false or false or false or false or false or true or false){
-    print("hi mom");
-}
-
-print_nodes;
-
- |
- v
-
-[1::IF]
-  [1:or:BINARY]
-    [1:or:BINARY]
-      [1:or:BINARY]
-        [1:or:BINARY]
-          [1:or:BINARY]
-            [1:or:BINARY]
-              [1:or:BINARY]
-                [1:or:BINARY]
-                  [1:or:BINARY]
-                    [1:or:BINARY]
-                      [1:or:BINARY]
-                        [1:or:BINARY]
-                          [1:true:LITERAL]
-                          [1:false:LITERAL]
-                        [1:false:LITERAL]
-                      [1:false:LITERAL]
-                    [1:false:LITERAL]
-                  [1:true:LITERAL]
-                [1:false:LITERAL]
-              [1:false:LITERAL]
-            [1:false:LITERAL]
-          [1:false:LITERAL]
-        [1:false:LITERAL]
-      [1:true:LITERAL]
-    [1:false:LITERAL]
-  [1::BLOCK]
-    [2::EXPRESSION]
-      [2::CALL]
-        [2:print:NAME]
-          [2:hi mom:STRING]
-```
-
 ## Loops
 BlueScript has for () loops and while () loops like Java.
 
@@ -273,6 +227,70 @@ loop (10_000_000 times){
 
 stop(looper); //[looper] Elapsed: 2305.4853ms (2.3054853s)
 ```
+
+## Memory Management
+Even though BlueScript was made in Java, you can still use low level memory management. 
+
+If you don't like a variable, simply use the `kill` or `murder` keyword to delete a variable from memory!
+
+```
+int a = 5;
+print(a);
+
+kill a; 
+
+//a no longer exists, so it can be redefined
+string a = "I am reborn!";
+print(a);
+```
+Technical info: You don't actually need to do this, the garbage collector will still get to it when it feels like it, and variables are deleted if you leave their scope, however murder makes some people feel better.
+
+## ByteScript
+When you run a BlueScript program, it gets converted into a ByteScript program (still stands for BS).
+
+```
+if (true or false or false or false or false or true or false or false or false or false or false or true or false){
+    print("hi mom");
+}
+
+print_nodes;
+
+ |
+ v
+
+[1::IF]
+  [1:or:BINARY]
+    [1:or:BINARY]
+      [1:or:BINARY]
+        [1:or:BINARY]
+          [1:or:BINARY]
+            [1:or:BINARY]
+              [1:or:BINARY]
+                [1:or:BINARY]
+                  [1:or:BINARY]
+                    [1:or:BINARY]
+                      [1:or:BINARY]
+                        [1:or:BINARY]
+                          [1:true:LITERAL]
+                          [1:false:LITERAL]
+                        [1:false:LITERAL]
+                      [1:false:LITERAL]
+                    [1:false:LITERAL]
+                  [1:true:LITERAL]
+                [1:false:LITERAL]
+              [1:false:LITERAL]
+            [1:false:LITERAL]
+          [1:false:LITERAL]
+        [1:false:LITERAL]
+      [1:true:LITERAL]
+    [1:false:LITERAL]
+  [1::BLOCK]
+    [2::EXPRESSION]
+      [2::CALL]
+        [2:print:NAME]
+          [2:hi mom:STRING]
+```
+
 ## Contributing
 If you would like to help develop BlueScript, feel free to let us know!
 
@@ -299,8 +317,12 @@ The BlueScript runner jar does not exist yet, so currently the process is more a
 
 Download this git code, and run Main (you must have java 25).
 
+Once you are in BluestoneOS, launch BlueScript IDE.
+
 From the BlueScript IDE, find your project, select a file, and click "Run".
 
-Once this language is a bit older, we will add more support for these things.
+To build it, make a bong file, and click "Build" to turn it into a bex file. BluestoneOS can run bex files as if they are BlueScript folders.
 
-Once BluestoneOS is made, you will be able to launch the BlueScript editor from there.
+At some point, I will make a Bex Runner that doesnt just live inside BluestoneOS so it will be compatible with all Operating Systems.
+
+Thanks for reading this!

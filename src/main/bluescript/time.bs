@@ -1,0 +1,7 @@
+Date time = Date.now();
+print(time);
+
+loop (100 times) {
+    print(Date.now());
+    sleep(100);
+}

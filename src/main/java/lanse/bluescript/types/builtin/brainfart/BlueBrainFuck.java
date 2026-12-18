@@ -84,33 +84,28 @@ public class BlueBrainFuck extends BlueObject {
     @BluescriptMethod
     public static BlueString convertToBrainFuck(BlueString input) {
         StringBuilder code = new StringBuilder();
+        String[] resetCandidates = buildResetCandidates();
         int previous = 0;
 
         for (char c : input.toString().toCharArray()) {
-            if ((int) c > 255) throw new IllegalArgumentException("Character exceeds byte range: " + c);
-
-            String best = null;
-            int bestCost = Integer.MAX_VALUE;
-
-            for (int i = 2; i <= 16; i++) {
-                int remainder = (int) c - i * ((int) c / i);
-                int base = (int) c / i;
-                String candidate = "[-]" + "+".repeat(i) + "[>" + "+".repeat(base) + "<-]>";
-                candidate += "+".repeat(remainder);
-                int cost = candidate.length() + Math.abs(previous - i);
-                if (cost < bestCost) {
-                    bestCost = cost;
-                    best = candidate;
-                }
+            if ((int) c > 255) {
+                throw new IllegalArgumentException("Character exceeds byte range: " + c);
             }
 
-            int difference = ((int) c - previous + 256) % 256;
-            String direct = difference <= 128 ? "+".repeat(difference) : "-".repeat(256 - difference);
+            int difference = ((int) c - previous + 256) & 255;
+            String direct;
 
-            if (direct.length() < bestCost) {
-                code.append(direct);
+            if (difference <= 128) {
+                direct = "+".repeat(difference);
             } else {
-                code.append(best);
+                direct = "-".repeat(256 - difference);
+            }
+
+            String reset = resetCandidates[c];
+            if (reset.length() < direct.length()) {
+                code.append(reset);
+            } else {
+                code.append(direct);
             }
 
             code.append('.');
@@ -120,6 +115,34 @@ public class BlueBrainFuck extends BlueObject {
         return new BlueString(code.toString());
     }
 
+    private static String[] buildResetCandidates() {
+        String[] candidates = new String[256];
+        int[] costs = new int[256];
+        Arrays.fill(costs, Integer.MAX_VALUE);
+
+        for (int target = 0; target < 256; target++) {
+            for (int factor = 2; factor <= 255; factor++) {
+                for (int base = 1; base <= 255; base++) {
+                    int product = (factor * base) & 255;
+                    int difference = (target - product + 256) & 255;
+                    int deltaLength = Math.min(difference, 256 - difference);
+                    int cost = 9 + factor + base + deltaLength;
+                    if (cost >= costs[target]) continue;
+                    String candidate = "[-]" + "+".repeat(factor) + "[>" + "+".repeat(base) + "<-]>";
+                    if (difference <= 128) {
+                        candidate += "+".repeat(difference);
+                    } else {
+                        candidate += "-".repeat(256 - difference);
+                    }
+
+                    candidates[target] = candidate;
+                    costs[target] = cost;
+                }
+            }
+        }
+
+        return candidates;
+    }
 
     @Override
     public String toString() {

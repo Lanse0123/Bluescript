@@ -2,7 +2,22 @@ privileged class Stack {
 
     privileged function Stack();
 
-    privileged function size() returns int;
+    privileged function remove();
+
+    privileged function size() returns uint;
+
+    privileged function toString() returns string;
 
     privileged function clear();
+
+    privileged function isEmpty() returns boolean;
+
+    privileged function add(object);
+
+    privileged function contains(object) returns boolean;
+
+    privileged function peek() returns object;
+
+    privileged function pop() returns object;
+
 }

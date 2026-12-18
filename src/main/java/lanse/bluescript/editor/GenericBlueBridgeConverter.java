@@ -1,7 +1,7 @@
 
 package lanse.bluescript.editor;
 
-import lanse.bluescript.types.builtin.BlueDate;
+import lanse.bluescript.types.builtin.BlueStack;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class GenericBlueBridgeConverter {
 
     public static void main(String[] args) {
-        convert(BlueDate.class);
+        convert(BlueStack.class);
     }
 
     public static void convert(Class<?> clazz) {
@@ -55,6 +55,8 @@ public class GenericBlueBridgeConverter {
             //TODO - this is wrong for 2d arrays and stuff I think
             return "array";
         }
+
+        //TODO - instead of this, if BuiltinClassManager.classes.contains(clazz) then use the class's built in name instead.
 
         String possibleName = switch (clazz){
             case "BlueObject" -> "object";

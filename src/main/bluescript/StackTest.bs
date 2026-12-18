@@ -2,3 +2,10 @@ Stack stack = new Stack();
 
 print(stack.size());
 stack.clear();
+
+//TODO - this needs to work with everything, not just the object type
+stack.add(1);
+stack.add(2);
+int a = stack.pop();
+print(stack);
+print(a);

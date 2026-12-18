@@ -5,15 +5,38 @@ import lanse.bluescript.types.BlueObject;
 import lanse.bluescript.types.BuiltinClassManager;
 import lanse.bluescript.types.builtin.numeric.BlueUnsignedInt;
 
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Objects;
 
 public class BlueStack extends BlueObject {
 
-    private Stack<?> stack;
+    //As weird as it might be, we are using a Deque instead of a stack because it does the same thing but better
+    private final Deque<BlueObject> stack;
 
     public BlueStack() {
         super(BuiltinClassManager.stackClass);
-        this.stack = new Stack<>();
+        this.stack = new ArrayDeque<>();
+    }
+
+    @BluescriptMethod
+    public void add(BlueObject value) {
+        stack.push(Objects.requireNonNull(value, "Cannot push null onto a stack. (MIGHT CHANGE IN FUTURE BUT IDK)"));
+    }
+
+    @BluescriptMethod
+    public BlueObject pop() {
+        return stack.pop();
+    }
+
+    @BluescriptMethod
+    public void remove() {
+        stack.pop();
+    }
+
+    @BluescriptMethod
+    public BlueObject peek() {
+        return stack.peek();
     }
 
     @BluescriptMethod
@@ -22,12 +45,35 @@ public class BlueStack extends BlueObject {
     }
 
     @BluescriptMethod
-    public void clear(){
+    public Bool isEmpty() {
+        return new Bool(stack.isEmpty());
+    }
+
+    @BluescriptMethod
+    public Bool contains(BlueObject value) {
+        return new Bool(stack.contains(value));
+    }
+
+    @BluescriptMethod
+    public void clear() {
         stack.clear();
     }
 
     @Override
     public String toString() {
-        return "Stack[]";
+        if (stack.isEmpty()) {
+            return "Stack[]";
+        }
+
+        StringBuilder result = new StringBuilder("Stack[top -> ");
+
+        for (BlueObject object : stack) {
+            result.append(object).append(", ");
+        }
+
+        result.setLength(result.length() - 2);
+        result.append(" -> bottom]");
+
+        return result.toString();
     }
 }

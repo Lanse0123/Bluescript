@@ -25,13 +25,14 @@ public final class BuiltinClassManager {
 
     private static final Map<String, BlueClass> classes = new HashMap<>();
 
+    //TODO - these all need to be loaded once so they arent null, then loaded a 2nd time so they will be in the class list
     public static final PrivilegedBlueClass boolClass = new PrivilegedBlueClass("boolean", Bool.class);
+    public static final PrivilegedBlueClass intClass = new PrivilegedBlueClass("int", BlueInt.class);
     public static final PrivilegedBlueClass signalClass = new PrivilegedBlueClass("signal", Signal.class);
     public static final PrivilegedBlueClass floatClass = new PrivilegedBlueClass("float", BlueFloat.class);
     public static final PrivilegedBlueClass doubleClass = new PrivilegedBlueClass("double", BlueDouble.class);
     public static final PrivilegedBlueClass byteClass = new PrivilegedBlueClass("byte", BlueByte.class);
     public static final PrivilegedBlueClass shortClass = new PrivilegedBlueClass("short", BlueShort.class);
-    public static final PrivilegedBlueClass intClass = new PrivilegedBlueClass("int", BlueInt.class);
     public static final PrivilegedBlueClass longClass = new PrivilegedBlueClass("long", BlueLong.class);
     public static final PrivilegedBlueClass uByteClass = new PrivilegedBlueClass("ubyte", BlueUnsignedByte.class);
     public static final PrivilegedBlueClass uShortClass = new PrivilegedBlueClass("ushort", BlueUnsignedShort.class);
@@ -62,6 +63,13 @@ public final class BuiltinClassManager {
                 blueListClass, blueArrayClass, blueMapClass, blueMapPoolClass
         );
 
+        initializeClasses(boolClass, stringClass, signalClass, floatClass, doubleClass,
+                byteClass, shortClass, intClass, longClass,
+                uByteClass, uShortClass, uIntClass, uLongClass,
+                bigIntClass, bigDubClass,
+                blueListClass, blueArrayClass, blueMapClass, blueMapPoolClass
+        );
+
         //Level 1 classes: can only depend on level 0 classes
         lagTesterClass = new PrivilegedBlueClass("lagtest", LagTester.class);
         textureKeyClass = new PrivilegedBlueClass("TextureKey", TextureKey.class);
@@ -70,17 +78,32 @@ public final class BuiltinClassManager {
         threadClass = new PrivilegedBlueClass("thread", BlueThread.class);
         threadPoolClass = new PrivilegedBlueClass("threadpool", BlueThreadPool.class);
         registerClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass);
+        initializeClasses(lagTesterClass, textureKeyClass, stackClass, threadClass, threadPoolClass, graphicsClass);
+
         //Level 2: this is ridiculous
         panelClass = new PrivilegedBlueClass("Panel", BluePanel.class);
         registerClasses(panelClass);
+        initializeClasses(panelClass);
+
         //Level 3: please
         windowClass = new PrivilegedBlueClass("Window", BlueWindow.class);
         registerClasses(windowClass);
+        initializeClasses(windowClass);
     }
 
     private static void registerClasses(BlueClass... blueClasses) {
         for (BlueClass blueClass : blueClasses) {
-            classes.put(blueClass.getName(), blueClass);
+            if (blueClass != null) {
+                classes.put(blueClass.getName(), blueClass);
+            }
+        }
+    }
+
+    private static void initializeClasses(PrivilegedBlueClass... blueClasses) {
+        for (PrivilegedBlueClass blueClass : blueClasses) {
+            if (blueClass != null) {
+                blueClass.initialize();
+            }
         }
     }
 

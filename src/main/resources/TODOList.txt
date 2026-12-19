@@ -19,8 +19,6 @@ Remind <@1559008155525193759> (sunsuke the goat, i.e sunsuke_12)
 
 What is needed for Calculator:
 
-Window needs to know the most recent mouse position RELATIVE TO THE SCREEN, so users dont need to do relative mouse logic.
-
 Window should make it easy to implement all the key and mouse listeners without needing 500 interfaces
 
 Window should have built in FPS and tickCount fields that can be set and changed

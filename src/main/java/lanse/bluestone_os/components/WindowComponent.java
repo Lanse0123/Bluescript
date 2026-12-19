@@ -104,7 +104,10 @@ public class WindowComponent extends InteractableComponent {
         int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
 
         if (view != null && mouseX >= x && mouseX <= x + width && mouseY >= contentY && mouseY <= y + height) {
-            view.onClick(leftOrRightClick, count, mouseX, mouseY);
+            int relativeMouseX = mouseX - x;
+            int relativeMouseY = mouseY - contentY;
+
+            view.onClick(leftOrRightClick, count, relativeMouseX, relativeMouseY);
         }
     }
 
@@ -275,8 +278,16 @@ public class WindowComponent extends InteractableComponent {
     }
 
     public void onMouseMove(int mouseX, int mouseY) {
-        lastMouseX = mouseX;
-        lastMouseY = mouseY;
+        int contentX = x;
+        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
+
+        int relativeMouseX = mouseX - contentX;
+        int relativeMouseY = mouseY - contentY;
+
+        view.onMouseMoved(relativeMouseX, relativeMouseY);
+
+        lastMouseX = relativeMouseX;
+        lastMouseY = relativeMouseY;
 
         hoveredButton = null;
 

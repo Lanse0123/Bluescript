@@ -27,7 +27,7 @@ public class DesktopComponent extends InteractableComponent {
         this.type = type;
         this.address = address;
 
-        this.icon = type.getIcon(name);
+        this.icon = type.getIcon(name, address);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class DesktopComponent extends InteractableComponent {
             g2d.drawRoundRect(x - padding, y - padding, width + padding * 2, height + padding * 2, 12, 12);
         }
 
-        g2d.drawImage(icon, x, y, width, height, null);
+        drawScaledImage(g2d, icon, x, y, width, height);
 
         //Overcomplex name drawing :p
         //TODO: refactor this out so FolderView can use it as well (or just make the DesktopPanel a background FolderView)
@@ -74,6 +74,13 @@ public class DesktopComponent extends InteractableComponent {
         g2d.setColor(Color.WHITE);
         g2d.drawString(name, textX, textY);
         g2d.setFont(originalFont);
+    }
+
+    public static void drawScaledImage(Graphics2D g2d, BufferedImage icon, int x, int y, int maxWidth, int maxHeight) {
+        int scale = (int) (Math.sqrt(icon.getWidth() * icon.getWidth() + icon.getHeight() * icon.getHeight()) / Math.sqrt(maxWidth * maxWidth + maxHeight * maxHeight));
+        int width = icon.getWidth() / scale;
+        int height = icon.getHeight() / scale;
+        g2d.drawImage(icon, x + (maxWidth - width) / 2, y + (maxHeight - height) / 2, width, height, null);
     }
 
     public Path getTargetPath() {

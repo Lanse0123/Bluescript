@@ -6,6 +6,7 @@ import lanse.bluestone_os.components.WindowComponent;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -28,7 +29,8 @@ public class FolderView extends AbstractView {
         for (Path child : children) {
             if (curY >= y) {
                 DesktopAppType type = DesktopAppType.getType(child);
-                g2d.drawImage(type.getIcon(child.getFileName().toString()), curX, curY, DesktopComponent.ICON_SIZE, DesktopComponent.ICON_SIZE, null);
+                BufferedImage icon = type.getIcon(child.getFileName().toString(), child);
+                DesktopComponent.drawScaledImage(g2d, icon, curX, curY, DesktopComponent.ICON_SIZE, DesktopComponent.ICON_SIZE);
                 //TODO: draw name
             }
             curX += DesktopComponent.ICON_SIZE + PADDING;

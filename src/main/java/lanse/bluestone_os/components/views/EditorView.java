@@ -31,30 +31,21 @@ public class EditorView extends AbstractView {
     }
 
     @Override
-    public void draw(Graphics2D g2d, int x, int y, int width, int height) {
+    public void draw(Graphics2D g2d, int width, int height) {
         JPanel panel = editor.getEditorPanel();
 
         if (panel == null) {
             return;
         }
 
-        Graphics2D graphics = (Graphics2D) g2d.create();
+        panel.setSize(width, height);
+        layoutRecursively(panel);
 
-        try {
-            graphics.translate(x, y);
-            graphics.clipRect(0, 0, width, height);
-
-            panel.setSize(width, height);
-            layoutRecursively(panel);
-
-            panel.printAll(graphics);
-        } finally {
-            graphics.dispose();
-        }
+        panel.printAll(g2d);
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
         JPanel panel = editor.getEditorPanel();
 
         if (panel == null) {
@@ -64,7 +55,7 @@ public class EditorView extends AbstractView {
         int button = leftOrRightClick ? MouseEvent.BUTTON1 : MouseEvent.BUTTON3;
 
         SwingUtilities.invokeLater(() -> {
-            Component target = SwingUtilities.getDeepestComponentAt(panel, x, y);
+            Component target = SwingUtilities.getDeepestComponentAt(panel, mouse.x, mouse.y);
 
             if (target == null) {
                 return;
@@ -81,9 +72,9 @@ public class EditorView extends AbstractView {
                 focusTarget.requestFocusInWindow();
             }
 
-            dispatchMouseEvent(target, MouseEvent.MOUSE_PRESSED, x, y, count, button);
-            dispatchMouseEvent(target, MouseEvent.MOUSE_RELEASED, x, y, count, button);
-            dispatchMouseEvent(target, MouseEvent.MOUSE_CLICKED, x, y, count, button);
+            dispatchMouseEvent(target, MouseEvent.MOUSE_PRESSED, mouse, count, button);
+            dispatchMouseEvent(target, MouseEvent.MOUSE_RELEASED, mouse, count, button);
+            dispatchMouseEvent(target, MouseEvent.MOUSE_CLICKED, mouse, count, button);
 
             pressedComponent = null;
         });
@@ -104,39 +95,14 @@ public class EditorView extends AbstractView {
         dispatchKeyEvent(e);
     }
 
-    @Override
-    public void onMousePressed(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseReleased(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseMoved(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseDragged(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseWheel(int rotation, int x, int y) {
-
-    }
-
-    private void dispatchMouseEvent(Component target, int eventID, int x, int y, int clickCount, int button) {
+    private void dispatchMouseEvent(Component target, int eventID, Point mouse, int clickCount, int button) {
         JPanel panel = editor.getEditorPanel();
 
         if (panel == null || target == null) {
             return;
         }
 
-        Point point = SwingUtilities.convertPoint(panel, x, y, target);
+        Point point = SwingUtilities.convertPoint(panel, mouse, target);
 
         int modifiers = 0;
         if (eventID == MouseEvent.MOUSE_PRESSED) {

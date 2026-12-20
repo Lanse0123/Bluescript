@@ -51,109 +51,101 @@ public class TaskOverseerView extends AbstractView {
     }
 
     @Override
-    public void draw(Graphics2D g2d, int x, int y, int width, int height) {
-        Graphics2D g = (Graphics2D) g2d.create();
+    public void draw(Graphics2D g, int width, int height) {
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        try {
-            g.translate(x, y);
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(BACKGROUND);
+        g.fillRect(0, 0, width, height);
 
-            g.setColor(BACKGROUND);
-            g.fillRect(0, 0, width, height);
+        g.setColor(HEADER);
+        g.fillRect(0, 0, width, HEADER_HEIGHT);
 
-            g.setColor(HEADER);
-            g.fillRect(0, 0, width, HEADER_HEIGHT);
+        g.setColor(TEXT);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
+        g.drawString("Task Overseer", PADDING, 27);
+
+        List<BlueProgramInterpreter> interpreters = Main.bexInterpreters;
+
+        // Snapshot the currently running interpreters to avoid annoying CONCURRENTMODIFICATIONEXCEPTION
+        List<TaskEntry> tasks = new ArrayList<>();
+        synchronized (interpreters) {
+            for (BlueProgramInterpreter interpreter : interpreters) {
+                tasks.add(new TaskEntry(interpreter, interpreter.programName, ObjectSize.of(interpreter)));
+            }
+        }
+
+        displayedTasks.clear();
+        displayedTasks.addAll(tasks);
+
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
+        g.setColor(MUTED);
+        g.drawString(tasks.size() + " running task(s)", width - 120, 26);
+
+        // Task list
+        int availableHeight = height - HEADER_HEIGHT;
+        int maxVisible = Math.max(0, availableHeight / ROW_HEIGHT);
+
+        for (int i = 0; i < Math.min(tasks.size(), maxVisible); i++) {
+            TaskEntry task = tasks.get(i);
+
+            int rowY = HEADER_HEIGHT + i * ROW_HEIGHT;
+
+            boolean hovered = mouseY >= rowY && mouseY < rowY + ROW_HEIGHT && mouseX >= 0 && mouseX < width;
+
+            g.setColor(hovered ? ROW_HOVER : ROW);
+            g.fillRect(0, rowY, width, ROW_HEIGHT - 2);
+
+            g.drawImage(BLUESCRIPT_ICON, PADDING, rowY + (ROW_HEIGHT - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE, null);
 
             g.setColor(TEXT);
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
-            g.drawString("Task Overseer", PADDING, 27);
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+            g.drawString(task.name(), PADDING + 42, rowY + 25);
 
-            List<BlueProgramInterpreter> interpreters = Main.bexInterpreters;
-
-            // Snapshot the currently running interpreters to avoid annoying CONCURRENTMODIFICATIONEXCEPTION
-            List<TaskEntry> tasks = new ArrayList<>();
-            synchronized (interpreters) {
-                for (BlueProgramInterpreter interpreter : interpreters) {
-                    tasks.add(new TaskEntry(interpreter, interpreter.programName, ObjectSize.of(interpreter)));
-                }
-            }
-
-            displayedTasks.clear();
-            displayedTasks.addAll(tasks);
-
-            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
             g.setColor(MUTED);
-            g.drawString(tasks.size() + " running task(s)", width - 120, 26);
+            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 10));
+            g.drawString("BlueScript Interpreter - " + task.size(), PADDING + 42, rowY + 41);
 
-            // Task list
-            int availableHeight = height - HEADER_HEIGHT;
-            int maxVisible = Math.max(0, availableHeight / ROW_HEIGHT);
+            int buttonWidth = 85;
+            int buttonHeight = 28;
+            int buttonX = width - buttonWidth - PADDING;
+            int buttonY = rowY + 14;
 
-            for (int i = 0; i < Math.min(tasks.size(), maxVisible); i++) {
-                TaskEntry task = tasks.get(i);
+            boolean buttonHovered = hovered && mouseX >= buttonX && mouseX < buttonX + buttonWidth && mouseY >= buttonY && mouseY < buttonY + buttonHeight;
 
-                int rowY = HEADER_HEIGHT + i * ROW_HEIGHT;
+            g.setColor(buttonHovered ? DEATH_HOVER : DEATH);
 
-                boolean hovered = mouseY >= rowY && mouseY < rowY + ROW_HEIGHT && mouseX >= 0 && mouseX < width;
+            g.fillRoundRect(buttonX, buttonY, buttonWidth, buttonHeight, 6, 6);
 
-                g.setColor(hovered ? ROW_HOVER : ROW);
-                g.fillRect(0, rowY, width, ROW_HEIGHT - 2);
+            g.setColor(Color.WHITE);
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
 
-                g.drawImage(BLUESCRIPT_ICON, PADDING, rowY + (ROW_HEIGHT - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE, null);
+            FontMetrics fm = g.getFontMetrics();
 
-                g.setColor(TEXT);
-                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-                g.drawString(task.name(), PADDING + 42, rowY + 25);
+            g.drawString("Kill Task", buttonX + (buttonWidth - fm.stringWidth("Kill Task")) / 2, buttonY + 18);
+        }
 
-                g.setColor(MUTED);
-                g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 10));
-                g.drawString("BlueScript Interpreter - " + task.size(), PADDING + 42, rowY + 41);
+        if (tasks.isEmpty()) {
+            g.setColor(MUTED);
+            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
 
-                int buttonWidth = 85;
-                int buttonHeight = 28;
-                int buttonX = width - buttonWidth - PADDING;
-                int buttonY = rowY + 14;
+            String message = "No running tasks.";
 
-                boolean buttonHovered = hovered && mouseX >= buttonX && mouseX < buttonX + buttonWidth && mouseY >= buttonY && mouseY < buttonY + buttonHeight;
-
-                g.setColor(buttonHovered ? DEATH_HOVER : DEATH);
-
-                g.fillRoundRect(buttonX, buttonY, buttonWidth, buttonHeight, 6, 6);
-
-                g.setColor(Color.WHITE);
-                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-
-                FontMetrics fm = g.getFontMetrics();
-
-                g.drawString("Kill Task", buttonX + (buttonWidth - fm.stringWidth("Kill Task")) / 2, buttonY + 18);
-            }
-
-            if (tasks.isEmpty()) {
-                g.setColor(MUTED);
-                g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-
-                String message = "No running tasks.";
-
-                g.drawString(message, (width - g.getFontMetrics().stringWidth(message)) / 2, HEADER_HEIGHT + 40);
-            }
-
-        } finally {
-            g.dispose();
+            g.drawString(message, (width - g.getFontMetrics().stringWidth(message)) / 2, HEADER_HEIGHT + 40);
         }
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
 
         if (!leftOrRightClick) {
             return;
         }
 
-        if (y < HEADER_HEIGHT) {
+        if (mouse.y < HEADER_HEIGHT) {
             return;
         }
 
-        int index = (y - HEADER_HEIGHT) / ROW_HEIGHT;
+        int index = (mouse.y - HEADER_HEIGHT) / ROW_HEIGHT;
 
         if (index >= displayedTasks.size()) {
             return;
@@ -164,7 +156,7 @@ public class TaskOverseerView extends AbstractView {
         int buttonWidth = 85;
         int buttonX = parent.width - buttonWidth - PADDING;
 
-        if (x >= buttonX && x < buttonX + buttonWidth) {
+        if (mouse.x >= buttonX && mouse.x < buttonX + buttonWidth) {
             killTask(task.interpreter());
         }
     }
@@ -184,33 +176,14 @@ public class TaskOverseerView extends AbstractView {
 
     }
 
-    @Override
-    public void onMousePressed(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseReleased(boolean leftOrRightClick, int x, int y) {
-
-    }
-
     private void killTask(BlueProgramInterpreter interpreter) {
         // TODO: Connect this to your interpreter's termination mechanism.
     }
 
     @Override
-    public void onMouseMoved(int x, int y) {
-        mouseX = x;
-        mouseY = y;
+    public void onMouseMoved(Point mouse) {
+        mouseX = mouse.x;
+        mouseY = mouse.y;
     }
 
-    @Override
-    public void onMouseDragged(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseWheel(int rotation, int x, int y) {
-
-    }
 }

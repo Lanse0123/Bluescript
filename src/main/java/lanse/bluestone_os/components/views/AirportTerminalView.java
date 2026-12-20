@@ -25,7 +25,7 @@ public class AirportTerminalView extends AbstractView {
     }
 
     @Override
-    public void draw(Graphics2D g2d, int x, int y, int width, int height) {
+    public void draw(Graphics2D g2d, int width, int height) {
         JPanel panel = terminal.getTerminalPanel();
 
         if (panel == null) {
@@ -38,7 +38,6 @@ public class AirportTerminalView extends AbstractView {
 
         Graphics2D graphics = (Graphics2D) g2d.create();
 
-        graphics.translate(x, y);
         graphics.scale((double) width / panel.getWidth(), (double) height / panel.getHeight());
 
         panel.printAll(graphics);
@@ -47,7 +46,7 @@ public class AirportTerminalView extends AbstractView {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
 
     }
 
@@ -67,27 +66,7 @@ public class AirportTerminalView extends AbstractView {
     }
 
     @Override
-    public void onMousePressed(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseReleased(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseMoved(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseDragged(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseWheel(int rotation, int x, int y) {
-
+    public void onMouseWheel(int rotation, Point mouse) {
+        //TODO: make extend ScrollableView or something so we don't have to manually do the scrollOffset logic again
     }
 }

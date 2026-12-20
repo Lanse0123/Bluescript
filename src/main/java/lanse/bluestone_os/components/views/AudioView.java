@@ -16,15 +16,15 @@ public class AudioView extends AbstractView {
     }
 
     @Override
-    public void draw(Graphics2D g2d, int x, int y, int width, int height) {
+    public void draw(Graphics2D g2d, int width, int height) {
         double progress = (double) clip.getMicrosecondPosition() / clip.getMicrosecondLength();
         g2d.setColor(Color.WHITE);
         g2d.setStroke(new BasicStroke(LINE_HEIGHT));
-        g2d.drawLine(x, y + height / 2, (int) (x + width * progress), y + height / 2);
+        g2d.drawLine(0, height / 2, (int) (width * progress), height / 2);
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
 
     }
 
@@ -40,31 +40,6 @@ public class AudioView extends AbstractView {
 
     @Override
     public void onKeyReleased(KeyEvent e) {
-
-    }
-
-    @Override
-    public void onMousePressed(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseReleased(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseMoved(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseDragged(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseWheel(int rotation, int x, int y) {
 
     }
 

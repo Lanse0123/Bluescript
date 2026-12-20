@@ -31,7 +31,7 @@ public class DesktopComponent extends InteractableComponent {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
         isHighlighted = true;
 
         if (!leftOrRightClick){

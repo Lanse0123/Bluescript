@@ -34,12 +34,12 @@ public abstract class PopupComponent extends InteractableComponent {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
         if (!leftOrRightClick) {
             return;
         }
 
-        int relativeY = lastMouseY - y - PADDING;
+        int relativeY = mouse.y - y - PADDING;
         int index = relativeY / OPTION_HEIGHT;
 
         if (index >= 0 && index < optionList.size()) {

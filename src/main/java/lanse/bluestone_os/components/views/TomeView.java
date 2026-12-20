@@ -63,59 +63,51 @@ public class TomeView extends AbstractView {
     }
 
     @Override
-    public void draw(Graphics2D g2d, int x, int y, int width, int height) {
+    public void draw(Graphics2D g, int width, int height) {
         viewWidth = width;
         viewHeight = height;
 
-        Graphics2D g = (Graphics2D) g2d.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        try {
-            g.translate(x, y);
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        int bookX = OUTER_MARGIN;
+        int bookY = OUTER_MARGIN;
+        int bookWidth = width - OUTER_MARGIN * 2;
+        int bookHeight = height - OUTER_MARGIN * 2;
 
-            int bookX = OUTER_MARGIN;
-            int bookY = OUTER_MARGIN;
-            int bookWidth = width - OUTER_MARGIN * 2;
-            int bookHeight = height - OUTER_MARGIN * 2;
+        if (bookWidth <= 0 || bookHeight <= 0) return;
 
-            if (bookWidth <= 0 || bookHeight <= 0) return;
+        g.setColor(new Color(25, 17, 13, 100));
+        g.fillRoundRect(bookX + 5, bookY + 6, bookWidth, bookHeight, 18, 18);
 
-            g.setColor(new Color(25, 17, 13, 100));
-            g.fillRoundRect(bookX + 5, bookY + 6, bookWidth, bookHeight, 18, 18);
+        g.setPaint(new GradientPaint(bookX, bookY, LEATHER_LIGHT, bookX + bookWidth, bookY + bookHeight, LEATHER));
+        g.fillRoundRect(bookX, bookY, bookWidth, bookHeight, 18, 18);
 
-            g.setPaint(new GradientPaint(bookX, bookY, LEATHER_LIGHT, bookX + bookWidth, bookY + bookHeight, LEATHER));
-            g.fillRoundRect(bookX, bookY, bookWidth, bookHeight, 18, 18);
+        g.setColor(THERES_SO_MANY_COLORS);
+        g.setStroke(new BasicStroke(1.5f));
+        g.drawRoundRect(bookX + 6, bookY + 6, bookWidth - 12, bookHeight - 12, 12, 12);
 
-            g.setColor(THERES_SO_MANY_COLORS);
-            g.setStroke(new BasicStroke(1.5f));
-            g.drawRoundRect(bookX + 6, bookY + 6, bookWidth - 12, bookHeight - 12, 12, 12);
+        int pageWidth = (bookWidth - PAGE_GAP - 24) / 2;
+        int pageHeight = bookHeight - 30;
+        int pageY = bookY + 12;
+        int leftPageX = bookX + 8;
+        int rightPageX = leftPageX + pageWidth + PAGE_GAP + 8;
 
-            int pageWidth = (bookWidth - PAGE_GAP - 24) / 2;
-            int pageHeight = bookHeight - 30;
-            int pageY = bookY + 12;
-            int leftPageX = bookX + 8;
-            int rightPageX = leftPageX + pageWidth + PAGE_GAP + 8;
+        g.setColor(new Color(30, 19, 13, 100));
+        g.fillRoundRect(leftPageX + pageWidth - 2, pageY, PAGE_GAP + 8, pageHeight, 5, 5);
 
-            g.setColor(new Color(30, 19, 13, 100));
-            g.fillRoundRect(leftPageX + pageWidth - 2, pageY, PAGE_GAP + 8, pageHeight, 5, 5);
+        updateFlipAnimation(System.nanoTime());
+        drawPages(g, leftPageX, rightPageX, pageY, pageWidth, pageHeight);
 
-            updateFlipAnimation(System.nanoTime());
-            drawPages(g, leftPageX, rightPageX, pageY, pageWidth, pageHeight);
+        g.setColor(LEATHER);
+        g.fillRect(leftPageX + pageWidth, pageY, PAGE_GAP + 8, pageHeight);
 
-            g.setColor(LEATHER);
-            g.fillRect(leftPageX + pageWidth, pageY, PAGE_GAP + 8, pageHeight);
+        g.setColor(THERES_SO_MANY_COLORS);
+        g.drawLine(leftPageX + pageWidth + 3, pageY + 8, leftPageX + pageWidth + 3, pageY + pageHeight - 8);
+        g.drawLine(leftPageX + pageWidth + PAGE_GAP + 5, pageY + 8, leftPageX + pageWidth + PAGE_GAP + 5, pageY + pageHeight - 8);
 
-            g.setColor(THERES_SO_MANY_COLORS);
-            g.drawLine(leftPageX + pageWidth + 3, pageY + 8, leftPageX + pageWidth + 3, pageY + pageHeight - 8);
-            g.drawLine(leftPageX + pageWidth + PAGE_GAP + 5, pageY + 8, leftPageX + pageWidth + PAGE_GAP + 5, pageY + pageHeight - 8);
-
-            drawNavigationButton(g, bookX + 16, bookY + bookHeight - 34, "‹", mouseX >= bookX + 16 && mouseX < bookX + 48 && mouseY >= bookY + bookHeight - 34 && mouseY < bookY + bookHeight - 8);
-            drawNavigationButton(g, bookX + bookWidth - 48, bookY + bookHeight - 34, "›", mouseX >= bookX + bookWidth - 48 && mouseX < bookX + bookWidth - 16 && mouseY >= bookY + bookHeight - 34 && mouseY < bookY + bookHeight - 8);
-
-        } finally {
-            g.dispose();
-        }
+        drawNavigationButton(g, bookX + 16, bookY + bookHeight - 34, "‹", mouseX >= bookX + 16 && mouseX < bookX + 48 && mouseY >= bookY + bookHeight - 34 && mouseY < bookY + bookHeight - 8);
+        drawNavigationButton(g, bookX + bookWidth - 48, bookY + bookHeight - 34, "›", mouseX >= bookX + bookWidth - 48 && mouseX < bookX + bookWidth - 16 && mouseY >= bookY + bookHeight - 34 && mouseY < bookY + bookHeight - 8);
     }
 
     private void drawPages(Graphics2D g, int leftX, int rightX, int y, int pageWidth, int pageHeight) {
@@ -424,13 +416,16 @@ public class TomeView extends AbstractView {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
         if (!leftOrRightClick) return;
 
         int bookX = OUTER_MARGIN;
         int bookWidth = viewWidth - OUTER_MARGIN * 2;
         int bookY = OUTER_MARGIN;
         int bookHeight = viewHeight - OUTER_MARGIN * 2;
+
+        int x = mouse.x;
+        int y = mouse.y;
 
         if (y >= bookY + bookHeight - 34 && y < bookY + bookHeight - 8) {
             if (x >= bookX + 16 && x < bookX + 48) {
@@ -511,25 +506,19 @@ public class TomeView extends AbstractView {
     public void onKeyReleased(KeyEvent e) {}
 
     @Override
-    public void onMousePressed(boolean leftOrRightClick, int x, int y) {}
-
-    @Override
-    public void onMouseReleased(boolean leftOrRightClick, int x, int y) {}
-
-    @Override
-    public void onMouseMoved(int x, int y) {
-        mouseX = x;
-        mouseY = y;
+    public void onMouseMoved(Point mouse) {
+        mouseX = mouse.x;
+        mouseY = mouse.y;
     }
 
     @Override
-    public void onMouseDragged(int x, int y) {
-        mouseX = x;
-        mouseY = y;
+    public void onMouseDragged(Point mouse) {
+        mouseX = mouse.x;
+        mouseY = mouse.y;
     }
 
     @Override
-    public void onMouseWheel(int rotation, int x, int y) {
+    public void onMouseWheel(int rotation, Point mouse) {
         if (rotation > 0) {
             flipForward();
         } else if (rotation < 0) {

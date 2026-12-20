@@ -12,12 +12,12 @@ public class PictureToolView extends AbstractView {
     }
 
     @Override
-    public void draw(Graphics2D g2d, int x, int y, int width, int height) {
+    public void draw(Graphics2D g2d, int width, int height) {
 
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int x, int y) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
 
     }
 
@@ -36,28 +36,4 @@ public class PictureToolView extends AbstractView {
 
     }
 
-    @Override
-    public void onMousePressed(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseReleased(boolean leftOrRightClick, int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseMoved(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseDragged(int x, int y) {
-
-    }
-
-    @Override
-    public void onMouseWheel(int rotation, int x, int y) {
-
-    }
 }

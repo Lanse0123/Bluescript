@@ -72,7 +72,7 @@ public class WindowComponent extends InteractableComponent {
     }
 
     @Override
-    public void onClick(boolean leftOrRightClick, int count, int mouseX, int mouseY) {
+    public void onClick(boolean leftOrRightClick, int count, Point mouse) {
         if (isMinimized) {
             return;
         }
@@ -82,6 +82,9 @@ public class WindowComponent extends InteractableComponent {
             int closeX = x + width - BUTTON_SIZE - BUTTON_RIGHT_INSET;
             int maximizeX = closeX - BUTTON_SPACING;
             int minimizeX = maximizeX - BUTTON_SPACING;
+
+            int mouseX = mouse.x;
+            int mouseY = mouse.y;
 
             if (mouseY >= buttonY && mouseY <= buttonY + BUTTON_SIZE) {
                 if (mouseX >= minimizeX && mouseX <= minimizeX + BUTTON_SIZE) {
@@ -101,13 +104,8 @@ public class WindowComponent extends InteractableComponent {
             }
         }
 
-        int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT;
-
-        if (view != null && mouseX >= x && mouseX <= x + width && mouseY >= contentY && mouseY <= y + height) {
-            int relativeMouseX = mouseX - x;
-            int relativeMouseY = mouseY - contentY;
-
-            view.onClick(leftOrRightClick, count, relativeMouseX, relativeMouseY);
+        if (view != null && overlapsPoint(mouse)) {
+            view.onClick(leftOrRightClick, count, toViewPoint(mouse));
         }
     }
 
@@ -142,11 +140,8 @@ public class WindowComponent extends InteractableComponent {
         g.setPaint(new GradientPaint(x, y, new Color(100, 170, 255, 35), x, y + height, new Color(30, 70, 130, 5)));
         g.fillRoundRect(x + 3, y + 3, width - 6, height - 6, CORNER_RADIUS - 1, CORNER_RADIUS - 1);
         drawContents(g);
-//        Shape oldClip = g.getClip();
-//        g.clip(new RoundRectangle2D.Float(x + 2, y + 2, width - 4, TITLEBAR_HEIGHT + 5, CORNER_RADIUS, CORNER_RADIUS));
         g.setPaint(new GradientPaint(x, y, new Color(50, 85, 130, 150), x, y + TITLEBAR_HEIGHT, new Color(20, 40, 70, 90)));
         g.fillRect(x + 2, y + 2, width - 4, TITLEBAR_HEIGHT + 5);
-//        g.setClip(oldClip);
         g.setColor(new Color(80, 150, 220, 100));
         g.drawLine(x + FULL_INSET, y + TITLEBAR_HEIGHT, x + width - FULL_INSET, y + TITLEBAR_HEIGHT);
         g.setFont(new Font("Arial", Font.BOLD, 13));
@@ -181,7 +176,7 @@ public class WindowComponent extends InteractableComponent {
 
     private void drawContents(Graphics2D g) {
         int contentY = isFullScreen ? y : y + TITLEBAR_HEIGHT + INSET;
-        int contentHeight = isFullScreen ? height : height - TITLEBAR_HEIGHT - INSET;
+        int contentHeight = isFullScreen ? height : height - TITLEBAR_HEIGHT - 2 * INSET;
         int contentX = isFullScreen ? x : x + FULL_INSET;
         int contentWidth = isFullScreen ? width : width - 2 * FULL_INSET;
 
@@ -190,8 +185,13 @@ public class WindowComponent extends InteractableComponent {
         }
 
         if (view != null) {
-            //TODO: translate and clip so contentX and contentY don't need to be passed, and we can't accidentally draw outside the window
-            view.draw(g, contentX, contentY, contentWidth, contentHeight);
+            Graphics2D viewGraphics = (Graphics2D) g.create(contentX, contentY, contentWidth, contentHeight);
+            try {
+                view.draw(viewGraphics, contentWidth, contentHeight);
+            }
+            finally {
+                viewGraphics.dispose();
+            }
         }
         else {
             g.fillRect(contentX, contentY, contentWidth, contentHeight);
@@ -284,7 +284,7 @@ public class WindowComponent extends InteractableComponent {
         int relativeMouseX = mouseX - contentX;
         int relativeMouseY = mouseY - contentY;
 
-        view.onMouseMoved(relativeMouseX, relativeMouseY);
+        view.onMouseMoved(new Point(relativeMouseX, relativeMouseY));
 
         lastMouseX = relativeMouseX;
         lastMouseY = relativeMouseY;
@@ -314,7 +314,7 @@ public class WindowComponent extends InteractableComponent {
     }
 
     public void onMouseWheel(MouseWheelEvent e) {
-        view.onMouseWheel(e.getWheelRotation(), e.getX(), e.getY());
+        view.onMouseWheel(e.getWheelRotation(), toViewPoint(e.getPoint()));
     }
 
     @Override
@@ -337,13 +337,13 @@ public class WindowComponent extends InteractableComponent {
     }
 
     @Override
-    public void onDrag(int mouseX, int mouseY) {
+    public void onDrag(Point mouse) {
         if (!isDragging) {
             return;
         }
 
-        int dx = mouseX - dragStartMouseX;
-        int dy = mouseY - dragStartMouseY;
+        int dx = mouse.x - dragStartMouseX;
+        int dy = mouse.y - dragStartMouseY;
 
         switch (dragMode) {
             case MOVE -> {
@@ -355,7 +355,7 @@ public class WindowComponent extends InteractableComponent {
 
             case VIEW -> {
                 if (view != null) {
-                    view.onMouseDragged(mouseX, mouseY);
+                    view.onMouseDragged(toViewPoint(mouse));
                 }
             }
 
@@ -363,13 +363,19 @@ public class WindowComponent extends InteractableComponent {
         }
     }
 
+    private Point toViewPoint(Point globalPos) {
+        int yOffset = isFullScreen ? y : y + TITLEBAR_HEIGHT + INSET;
+        int xOffset = isFullScreen ? x : x + FULL_INSET;
+        return new Point(globalPos.x - xOffset, globalPos.y - yOffset);
+    }
+
     @Override
-    public void startDragging(int mouseX, int mouseY) {
+    public void startDragging(int mouseX, int mouseY, Point mouse) {
         if (isMinimized) {
             return;
         }
 
-        super.startDragging(mouseX, mouseY);
+        super.startDragging(mouseX, mouseY, mouse);
 
         dragStartMouseX = mouseX;
         dragStartMouseY = mouseY;

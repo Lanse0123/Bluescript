@@ -103,6 +103,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
     public void mouseClicked(MouseEvent e) {
         int x = e.getX();
         int y = e.getY();
+        Point mouse = e.getPoint();
         boolean leftOrRightClick = e.getButton() == MouseEvent.BUTTON1;
 
         if (bottomBar.overlapsPoint(y, getHeight())){
@@ -111,9 +112,9 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         }
 
         if (mostRecentlyInteractedComponent != null){
-            if (mostRecentlyInteractedComponent.overlapsPoint(x, y)){
+            if (mostRecentlyInteractedComponent.overlapsPoint(mouse)){
                 clickCount++;
-                mostRecentlyInteractedComponent.onClick(leftOrRightClick, clickCount, x, y);
+                mostRecentlyInteractedComponent.onClick(leftOrRightClick, clickCount, mouse);
                 return;
             }
             else {
@@ -140,9 +141,9 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         }
 
         for (InteractableComponent component : componentPopupList){
-            if (component.overlapsPoint(x, y)){
+            if (component.overlapsPoint(mouse)){
                 clickCount++;
-                component.onClick(leftOrRightClick, clickCount, x, y);
+                component.onClick(leftOrRightClick, clickCount, mouse);
                 mostRecentlyInteractedComponent = null;
                 components.remove(component);
                 return;
@@ -154,9 +155,9 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         }
 
         for (InteractableComponent component : componentWindowList){
-            if (component.overlapsPoint(x, y)){
+            if (component.overlapsPoint(mouse)){
                 clickCount++;
-                component.onClick(leftOrRightClick, clickCount, x, y);
+                component.onClick(leftOrRightClick, clickCount, mouse);
 
                 //In the event the window got deleted from it's own click handling, it should not become the most recently clicked
                 // because otherwise that will make it like a ghost that blocks everyone else, especially if it was full screen
@@ -169,9 +170,9 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
         }
 
         for (InteractableComponent component : componentAppList){
-            if (component.overlapsPoint(x, y)) {
+            if (component.overlapsPoint(mouse)) {
                 clickCount++;
-                component.onClick(leftOrRightClick, clickCount, x, y);
+                component.onClick(leftOrRightClick, clickCount, mouse);
                 mostRecentlyInteractedComponent = component;
                 return;
             }
@@ -190,6 +191,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
         int x = e.getX();
         int y = e.getY();
+        Point mouse = e.getPoint();
 
         if (bottomBar.overlapsPoint(y, getHeight())) {
             return;
@@ -200,10 +202,10 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
 
             if (!component.isDraggable()) continue;
 
-            if (component.overlapsPoint(x, y)) {
+            if (component.overlapsPoint(mouse)) {
                 draggingComponent = component;
                 //TODO - this code DOES RUN
-                draggingComponent.startDragging(x, y);
+                draggingComponent.startDragging(x, y, mouse);
                 return;
             }
         }
@@ -233,7 +235,7 @@ public class DesktopPanel extends JPanel implements MouseWheelListener, MouseLis
             return;
         }
 
-        draggingComponent.onDrag(e.getX(), e.getY());
+        draggingComponent.onDrag(e.getPoint());
         draggingComponent.x = Math.clamp(draggingComponent.x, 0, Math.max(0, getWidth() - draggingComponent.width));
         draggingComponent.y = Math.clamp(draggingComponent.y, 0, Math.max(0, getHeight() - draggingComponent.height));
         repaint();

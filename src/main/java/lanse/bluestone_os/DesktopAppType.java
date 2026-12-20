@@ -4,9 +4,7 @@ import lanse.FilenameUtils;
 import lanse.bex.BexTheRunner;
 import lanse.bluestone_os.components.DesktopComponent;
 import lanse.bluestone_os.components.WindowComponent;
-import lanse.bluestone_os.components.views.AudioView;
-import lanse.bluestone_os.components.views.FolderView;
-import lanse.bluestone_os.components.views.ImageView;
+import lanse.bluestone_os.components.views.*;
 import lanse.bluestone_os.sound.Audio;
 import lanse.bluestone_os.sound.SoundManager;
 import lanse.bluestone_os.utils.TextureKey;
@@ -50,6 +48,7 @@ public enum DesktopAppType {
             case BLUESCRIPT_EXECUTABLE -> BexTheRunner.run(component.address, false);
 
             case BLUESCRIPT -> {
+                showErrorWindow("Bluescript files cannot be run from the desktop for now.");
                 //TODO - run bs file
 
             }
@@ -65,22 +64,35 @@ public enum DesktopAppType {
                 }
             }
             case VIDEO -> {
+                showErrorWindow("Videos are unsupported for now.");
                 //TODO - open internal popup with this video (DEAR GOD NOT JAVAFX)
             }
             case AUDIO -> {
-                //TODO: catch errors and create an ErrorView instead
-                Audio audio = SoundManager.getClip(component.address);
                 WindowComponent window = new WindowComponent(750, 200, 0, 0, "idk", BluestoneOS.getDesktopPanel());
-                AudioView view = new AudioView(audio, window);
+                AbstractView view;
+                try {
+                    Audio audio = SoundManager.getClip(component.address);
+                    view = new AudioView(audio, window);
+                    audio.start();
+                } catch (Exception e) {
+                    view = new ErrorView(e, window);
+                }
                 window.setView(view);
                 BluestoneOS.getDesktopPanel().addComponent(window);
-                audio.start();
             }
             case OTHER -> {
-                //TODO - idk go figure it out or something
+                showErrorWindow("Unknown filetype '" + FilenameUtils.extension(component.address) + "'");
             }
         }
     }
+
+    private static void showErrorWindow(String message) {
+        WindowComponent window = new WindowComponent(750, 200, 0, 0, "idk", BluestoneOS.getDesktopPanel());
+        ErrorView view = new ErrorView(new Exception(message), window);
+        window.setView(view);
+        BluestoneOS.getDesktopPanel().addComponent(window);
+    }
+
 
     public static DesktopAppType getType(Path path) {
         if (path == null){
@@ -96,7 +108,7 @@ public enum DesktopAppType {
             case "bex" -> DesktopAppType.BLUESCRIPT_EXECUTABLE;
             case "bs" -> DesktopAppType.BLUESCRIPT;
             case "png", "jpg" -> DesktopAppType.PICTURE;
-            case "mp4" -> DesktopAppType.VIDEO;
+            case "mp4", "mov" -> DesktopAppType.VIDEO;
             case "ogg", "wav", "mp3", "m4a" -> DesktopAppType.AUDIO;
             default -> DesktopAppType.OTHER;
         };

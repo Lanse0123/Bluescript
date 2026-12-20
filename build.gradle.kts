@@ -32,6 +32,7 @@ dependencies {
     implementation("dev.dirs:directories:26")
 
     // vorbis to play ogg files to save space because java doesn't natively support it I guess
+    implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4")
     implementation("com.googlecode.soundlibs:vorbisspi:1.0.3.3")
     implementation("com.googlecode.soundlibs:jorbis:0.0.17")
 

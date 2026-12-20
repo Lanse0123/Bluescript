@@ -1,26 +1,27 @@
 package lanse.bluestone_os.components.views;
 
 import lanse.bluestone_os.components.WindowComponent;
+import lanse.bluestone_os.sound.Audio;
 
-import javax.sound.sampled.Clip;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public class AudioView extends AbstractView {
-    private Clip clip;
+    private final Audio playing;
     private static final int LINE_HEIGHT = 10;
 
-    public AudioView(Clip clip, WindowComponent window) {
+    public AudioView(Audio playing, WindowComponent window) {
         super(window);
-        this.clip = clip;
+        //TODO: add handler when window closes so we can close the DataLine
+        this.playing = playing;
     }
 
     @Override
     public void draw(Graphics2D g2d, int width, int height) {
-        double progress = (double) clip.getMicrosecondPosition() / clip.getMicrosecondLength();
         g2d.setColor(Color.WHITE);
+        //noinspection SuspiciousNameCombination the stroke goes sideways, so its width is our height
         g2d.setStroke(new BasicStroke(LINE_HEIGHT));
-        g2d.drawLine(0, height / 2, (int) (width * progress), height / 2);
+        g2d.drawLine(0, height / 2, (int) (width * playing.percentComplete()), height / 2);
     }
 
     @Override

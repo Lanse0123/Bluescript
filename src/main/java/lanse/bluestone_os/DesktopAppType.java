@@ -7,12 +7,11 @@ import lanse.bluestone_os.components.WindowComponent;
 import lanse.bluestone_os.components.views.AudioView;
 import lanse.bluestone_os.components.views.FolderView;
 import lanse.bluestone_os.components.views.ImageView;
+import lanse.bluestone_os.sound.Audio;
 import lanse.bluestone_os.sound.SoundManager;
 import lanse.bluestone_os.utils.TextureKey;
 
 import javax.imageio.ImageIO;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.LineEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -69,17 +68,13 @@ public enum DesktopAppType {
                 //TODO - open internal popup with this video (DEAR GOD NOT JAVAFX)
             }
             case AUDIO -> {
-                Clip clip = SoundManager.getClip(component.address);
+                //TODO: catch errors and create an ErrorView instead
+                Audio audio = SoundManager.getClip(component.address);
                 WindowComponent window = new WindowComponent(750, 200, 0, 0, "idk", BluestoneOS.getDesktopPanel());
-                AudioView view = new AudioView(clip, window);
+                AudioView view = new AudioView(audio, window);
                 window.setView(view);
                 BluestoneOS.getDesktopPanel().addComponent(window);
-                clip.addLineListener(l -> {
-                    if (l.getType() == LineEvent.Type.STOP) {
-                        clip.close();
-                    }
-                });
-                clip.start();
+                audio.start();
             }
             case OTHER -> {
                 //TODO - idk go figure it out or something
@@ -102,8 +97,7 @@ public enum DesktopAppType {
             case "bs" -> DesktopAppType.BLUESCRIPT;
             case "png", "jpg" -> DesktopAppType.PICTURE;
             case "mp4" -> DesktopAppType.VIDEO;
-            //TODO: mp3, m4a...
-            case "ogg", "wav" -> DesktopAppType.AUDIO;
+            case "ogg", "wav", "mp3", "m4a" -> DesktopAppType.AUDIO;
             default -> DesktopAppType.OTHER;
         };
     }

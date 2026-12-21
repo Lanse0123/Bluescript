@@ -189,8 +189,20 @@ public class BlueScriptInterpreter {
                     throw error("Expected a number for loop count", node);
                 }
 
+                if (value.toString().equals("Infinity")) {
+                    while (true) {
+                        Flow flow = execute(body, arguments.childScope());
+
+                        if (flow == Flow.BREAK) {
+                            break;
+                        }
+                        if (flow == Flow.RETURN) {
+                            return Flow.RETURN;
+                        }
+                    }
+                }
+
                 //TODO: optimize for when it can be a long or smaller
-                //TODO: handle Infinity
                 BigInt count = new BigInt(new BigInteger(value.toString()));
 
 //                try {

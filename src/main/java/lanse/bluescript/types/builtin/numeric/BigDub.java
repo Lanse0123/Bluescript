@@ -1,5 +1,6 @@
 package lanse.bluescript.types.builtin.numeric;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;
 
@@ -13,9 +14,76 @@ public class BigDub extends Numeric {
         this.value = value;
     }
 
-    public BigDub(BigDub other) {
+    @BluescriptMethod
+    public BigDub(BlueDouble other) {
         super(BuiltinClassManager.bigDubClass);
-        this.value = other.value;
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueFloat other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BigInt other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueLong other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueUnsignedLong other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueInt other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueUnsignedInt other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueShort other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueUnsignedShort other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueByte other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(BlueUnsignedByte other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigDub(Signal other) {
+        super(BuiltinClassManager.bigDubClass);
+        this.value = new BigDecimal(other.javaValue());
     }
 
     public BigDub add(int rhs) {
@@ -48,7 +116,8 @@ public class BigDub extends Numeric {
     }
 
     @Override
-    public Numeric abs() {
+    @BluescriptMethod
+    public BigDub abs() {
         return new BigDub(value.abs());
     }
 

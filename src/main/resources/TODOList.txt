@@ -3,12 +3,30 @@
 -With proper error messages, if you type "perchance" without a condition after it have the error be "you can't just say perchance"
  - if nearby token contains "Mario" make some secret other error message to match the meme
 
+Some way of having unsigned numeric literals not require a suffix (for loops, indexing...). The problem here is that
+while you can always upcast from signed to signed or unsigned to unsigned, crossing has the potential for failure
+so we need to never infer the wrong signedness:
+Take `ushort var = 256;`: the literal cannot be byte or ubyte since it is out of range. The next steps are short and ushort.
+Without the variable type, we have to pick one from just the literal. But if we pick short, and they want ushort, we then later
+have to make a cast that would fail for negative numbers. And if we pick ushort but they want short, we then later have to make
+a cast that would fail for n > 2**15-1.
+I see two options for doing this well: a) create a generic {number} type that doesn't even get parsed until it is assigned.
+This could be done but would make calling functions with literals a lot harder. b) create a ½-sized variant of each type
+that is tried first, so parsing goes to that, and if it is negative we go to the signed or if it is out of range we go to
+the unsigned. This seems clean (and gives us a non-negative java-index as ½Int), but means we have to have _three_
+types for each integer size, even if those aren't exposed to bluescript.
+
+Unrelated, but should we support casting integer-like types to floats and doubles?
+
+Work item: finish creating the rest of the numeric bluelib files
+
 What I need for 2048:
 enum
 - sum type decomposition (i.e. instanceof / is-a)
 interface
 container get+set ([x, y, z] and [x][y][z] for 3d arrays)
 2d arrays
+field access: static and non-static
 iterators/streams (from arrays)
 ansi color
 - how much terminal support do we want? raw mode?

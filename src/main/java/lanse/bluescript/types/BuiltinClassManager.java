@@ -2,12 +2,8 @@
 package lanse.bluescript.types;
 
 import lanse.bluescript.types.builtin.*;
-import lanse.bluescript.types.builtin.BlueString;
-import lanse.bluescript.types.builtin.BlueThread;
-import lanse.bluescript.types.builtin.BlueThreadPool;
-import lanse.bluescript.types.builtin.numeric.*;
-import lanse.bluescript.types.builtin.BlueStack;
 import lanse.bluescript.types.builtin.brainfart.BlueBrainFuck;
+import lanse.bluescript.types.builtin.numeric.*;
 import lanse.bluescript.types.builtin.numeric.Signal;
 
 import java.util.HashMap;
@@ -16,6 +12,8 @@ import java.util.Map;
 public final class BuiltinClassManager {
 
     private static final Map<String, BlueClass> classes = new HashMap<>();
+    //TODO: literally only needed for the bridge, can we disable otherwise?
+    private static final Map<Class<? extends BlueObject>, String> names = new HashMap<>();
 
     //TODO - these all need to be loaded once so they arent null, then loaded a 2nd time so they will be in the class list
     public static final PrivilegedBlueClass boolClass = new PrivilegedBlueClass("boolean", Bool.class);
@@ -91,6 +89,7 @@ public final class BuiltinClassManager {
         for (BlueClass blueClass : blueClasses) {
             if (blueClass != null) {
                 classes.put(blueClass.getName(), blueClass);
+                names.put(blueClass.objectClass(), blueClass.getName());
             }
         }
     }
@@ -105,5 +104,9 @@ public final class BuiltinClassManager {
 
     public static BlueClass getClass(String name) {
         return classes.get(name);
+    }
+
+    public static String getObjectClassName(Class<? extends BlueObject> object) {
+        return names.get(object);
     }
 }

@@ -1,3 +1,9 @@
 privileged class ubyte {
 
+    privileged function ubyte(signal);
+
+    privileged function ubyte(ubyte);
+
+    privileged function abs() returns ubyte;
+
 }

@@ -1,3 +1,11 @@
 privileged class ushort {
 
+    privileged function ushort(signal);
+
+    privileged function ushort(ubyte);
+
+    privileged function ushort(ushort);
+
+    privileged function abs() returns ushort;
+
 }

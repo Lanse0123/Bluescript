@@ -2,6 +2,7 @@ signal x = 1;
 signal y = 2;
 
 x++;
+//TODO: BluescriptMathEvaluator needs to not do implicit int promotion
 y = y + 1;
 
 if (x < y) {

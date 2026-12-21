@@ -1,11 +1,12 @@
 package lanse.bluescript.types;
 
+import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.types.builtin.BlueArray;
 import lanse.bluescript.types.builtin.BlueList;
 
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 public abstract class BlueClass {
@@ -36,8 +37,6 @@ public abstract class BlueClass {
             this.staticMethods = methods.staticMethods;
             this.constructors = methods.constructors;
         } else {
-            Logger.getGlobal().warning("Unable to load methods for privileged class " + className + " (including constructors).");
-            //Damage control
             this.methods = Map.of();
             this.staticMethods = Map.of();
             this.constructors = Map.of();
@@ -82,6 +81,17 @@ public abstract class BlueClass {
         return constructors.keySet().stream().anyMatch(signature -> signature.types().equals(List.of(other)));
     }
 
+    public BlueObject convertToSelf(BlueObject other, BlueScriptInterpreter interpreter) throws UnlocatedBlueScriptException {
+        if (other.getClazz() == this) return other; // recursion base case
+
+        for (Map.Entry<BluescriptFunction.FunctionKey, AnyFunction> entry : constructors.entrySet()) {
+            if (!entry.getKey().types().equals(List.of(this)) && entry.getKey().canBeCalledWith(List.of(other))) {
+                return interpreter.executeAnyFunction(entry, null, List.of(other), true);
+            }
+        }
+        throw BlueScriptInterpreter.error("Could not convert " + other.getClazz() + " to " + this);
+    }
+
     public boolean isAssignableFrom(BlueObject value) {
         if (value.getClazz() == this){
             return true;
@@ -95,8 +105,7 @@ public abstract class BlueClass {
             return value instanceof BlueList;
         }
 
-        //TODO: support numeric conversions, subclasses and other stuff
-        return false;
+        return hasImplicitConstructorFor(value.getClazz());
     }
 
     public Class<? extends BlueObject> objectClass() {

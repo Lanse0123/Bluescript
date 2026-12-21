@@ -6,20 +6,8 @@ import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BytescriptTypes;
 import lanse.bluescript.types.*;
-import lanse.bluescript.types.builtin.Bool;
-import lanse.bluescript.types.builtin.BlueArray;
-import lanse.bluescript.types.builtin.BlueList;
-import lanse.bluescript.types.builtin.BlueMap;
-import lanse.bluescript.types.builtin.BlueMapPool;
-import lanse.bluescript.types.builtin.numeric.BigInt;
-import lanse.bluescript.types.builtin.numeric.BlueInt;
-import lanse.bluescript.types.builtin.numeric.BlueUnsignedInt;
-import lanse.bluescript.types.builtin.numeric.Numeric;
-import lanse.bluescript.types.builtin.BlueString;
-import lanse.bluescript.types.builtin.GenericThread;
-import lanse.bluescript.types.builtin.BlueEnumClass;
-import lanse.bluescript.types.builtin.BluescriptClass;
-import lanse.bluescript.types.builtin.BluescriptObject;
+import lanse.bluescript.types.builtin.*;
+import lanse.bluescript.types.builtin.numeric.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigInteger;
@@ -202,6 +190,7 @@ public class BlueScriptInterpreter {
                 }
 
                 //TODO: optimize for when it can be a long or smaller
+                //TODO: handle Infinity
                 BigInt count = new BigInt(new BigInteger(value.toString()));
 
 //                try {
@@ -443,7 +432,7 @@ public class BlueScriptInterpreter {
                 String text = node.value();
 
                 try {
-                    yield Numeric.parseGenericNumber(text);
+                    yield NumericParser.parseGenericNumber(text);
                 } catch (UnlocatedBlueScriptException e) {
                     throw locateError(e, node);
                 }
@@ -557,7 +546,7 @@ public class BlueScriptInterpreter {
                 BlueObject index = evaluate(node.children().get(1), arguments);
 
                 if (target instanceof BlueList list) {
-                    //TODO: support other numbers for this
+                    //TODO: support other numbers for this so we don't have to keep annotating them as int explicitly
                     if (index instanceof BlueUnsignedInt number) {
                         if (number.javaSignedIntValue() >= list.javaSize()) {
                             throw error("List index out of bounds: " + number, node);
@@ -627,16 +616,16 @@ public class BlueScriptInterpreter {
                     yield BuiltinMacro.getMacro(funValue).execute(this, arguments, node);
                 } else {
                     List<BlueObject> functionArguments = children.stream().skip(1).map(arg -> evaluate(arg, arguments)).toList();
-                    AnyFunction definition;
+                    Map.Entry<BluescriptFunction.FunctionKey, ? extends AnyFunction> definition;
                     BlueObject hostObject;
 
                     try {
                         if (function.type().equals(BytescriptTypes.NAME)) {
                             hostObject = null;
-                            definition = getFunctionDefinition(functionArguments, funValue, functions);
+                            definition = getFunction(functionArguments, funValue, functions);
                         } else if (function.type().equals(BytescriptTypes.MEMBER)) {
                             hostObject = evaluate(function.children().getFirst(), arguments);
-                            definition = getFunctionDefinition(functionArguments, funValue, hostObject.getMethods());
+                            definition = getFunction(functionArguments, funValue, hostObject.getMethods());
                         } else {
                             throw error("Unknown function, got a " + function.type(), node);
                         }
@@ -672,7 +661,7 @@ public class BlueScriptInterpreter {
                     BlueClass clazz = programInterpreter.getBlueClass(className);
                     List<BlueObject> args = node.children().stream().map(arg -> evaluate(arg, arguments)).toList();
 
-                    AnyFunction constructor = getFunctionDefinition(args, clazz.getSimpleName(), clazz.getConstructors());
+                    Map.Entry<BluescriptFunction.FunctionKey, ? extends AnyFunction> constructor = getFunction(args, clazz.getSimpleName(), clazz.getConstructors());
 
                     yield executeAnyFunction(constructor, programInterpreter.getClassObject(clazz), args, true);
                 } catch (UnlocatedBlueScriptException e) {
@@ -684,10 +673,16 @@ public class BlueScriptInterpreter {
         };
     }
 
-    private BlueObject executeAnyFunction(AnyFunction definition, BlueObject hostObject, List<BlueObject> functionArguments, boolean fromNewExpression) throws UnlocatedBlueScriptException {
-        return switch (definition) {
-            case AnyFunction.Privileged privileged ->
-                    privileged.execute(hostObject, functionArguments.toArray(BlueObject[]::new));
+    public BlueObject executeAnyFunction(Map.Entry<BluescriptFunction.FunctionKey, ? extends AnyFunction> definition, BlueObject hostObject, List<BlueObject> functionArguments, boolean fromNewExpression) throws UnlocatedBlueScriptException {
+        return switch (definition.getValue()) {
+            case AnyFunction.Privileged privileged -> {
+                    try {
+                        yield privileged.execute(hostObject, definition.getKey().convertArguments(functionArguments, this).toArray(BlueObject[]::new));
+                    }
+                    catch (IllegalArgumentException e) {
+                        throw error("Invalid argument passed to privileged method: " + e.getMessage());
+                    }
+            }
 
             case BluescriptFunction.FunctionDefinition functionDefinition -> {
                 Map<String, VariableCollection.VariableData> resolvedFunctionParameters = functionDefinition.createResolvedFunctionParameters(functionArguments);
@@ -718,13 +713,14 @@ public class BlueScriptInterpreter {
     }
 
     @NotNull
-    public static AnyFunction getFunctionDefinition(List<BlueObject> functionArguments, String funValue, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> potentialFunctions) throws UnlocatedBlueScriptException {
+    public static Map.Entry<BluescriptFunction.FunctionKey, ? extends AnyFunction> getFunction(List<BlueObject> functionArguments, String funValue, Map<BluescriptFunction.FunctionKey, ? extends AnyFunction> potentialFunctions) throws UnlocatedBlueScriptException {
         List<BlueClass> argumentTypes = functionArguments.stream().map(BlueObject::getClazz).toList();
-        AnyFunction definition = potentialFunctions.get(new BluescriptFunction.FunctionKey(funValue, argumentTypes));
-        if (definition == null) {
-            throw error("Unable to find function " + funValue + " for arguments " + functionArguments + " (types=" + argumentTypes + ")");
+        for (Map.Entry<BluescriptFunction.FunctionKey, ? extends AnyFunction> function : potentialFunctions.entrySet()) {
+            if (function.getKey().name().equals(funValue) && function.getKey().canBeCalledWith(functionArguments)) {
+                return function;
+            }
         }
-        return definition;
+        throw error("Unable to find function " + funValue + " for arguments " + functionArguments + " (types=" + argumentTypes + ")");
     }
 
     private BlueObject assignTo(BlueScriptParser.Node node, BlueObject value, VariableCollection arguments) {

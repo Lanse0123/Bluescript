@@ -3,8 +3,8 @@ package lanse.bluescript;
 import lanse.bluescript.keywordlike.BluescriptKeywords;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BlueObject;
-import lanse.bluescript.types.builtin.*;
 import lanse.bluescript.types.builtin.BlueString;
+import lanse.bluescript.types.builtin.Bool;
 import lanse.bluescript.types.builtin.numeric.*;
 
 import java.math.BigDecimal;
@@ -54,8 +54,8 @@ public class BlueScriptMathEvaluator {
             // when doing stuff on floats, doubles, and BigDecimals.
             if (a instanceof BigDub || b instanceof BigDub) {
                 //TODO - this shouldnt be to double value, it shouldnt be a long. it should be a bigDecimal...
-                long x = java.lang.Double.doubleToRawLongBits(a.javaValue().doubleValue());
-                long y = java.lang.Double.doubleToRawLongBits(b.javaValue().doubleValue());
+                long x = Double.doubleToRawLongBits(a.javaValue().doubleValue());
+                long y = Double.doubleToRawLongBits(b.javaValue().doubleValue());
                 int shift = b.javaValue().intValue();
 
                 long bits = switch (operator) {
@@ -68,9 +68,9 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                double result = java.lang.Double.longBitsToDouble(bits);
+                double result = Double.longBitsToDouble(bits);
 
-                if (!java.lang.Double.isFinite(result)) {
+                if (!Double.isFinite(result)) {
                     //TODO - instead of this, return null or infinity or something
                     throw error("Bitwise operation produced a non-finite BigDecimal");
                 }
@@ -94,8 +94,8 @@ public class BlueScriptMathEvaluator {
             }
 
             if (a instanceof BlueDouble || b instanceof BlueDouble) {
-                long x = java.lang.Double.doubleToRawLongBits(a.javaValue().doubleValue());
-                long y = java.lang.Double.doubleToRawLongBits(b.javaValue().doubleValue());
+                long x = Double.doubleToRawLongBits(a.javaValue().doubleValue());
+                long y = Double.doubleToRawLongBits(b.javaValue().doubleValue());
                 int shift = b.javaValue().intValue();
 
                 long bits = switch (operator) {
@@ -108,12 +108,12 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return new BlueDouble(java.lang.Double.longBitsToDouble(bits));
+                return new BlueDouble(Double.longBitsToDouble(bits));
             }
 
             if (a instanceof BlueFloat || b instanceof BlueFloat) {
-                int x = java.lang.Float.floatToRawIntBits(a.javaValue().floatValue());
-                int y = java.lang.Float.floatToRawIntBits(b.javaValue().floatValue());
+                int x = Float.floatToRawIntBits(a.javaValue().floatValue());
+                int y = Float.floatToRawIntBits(b.javaValue().floatValue());
                 int shift = b.javaValue().intValue();
 
                 int bits = switch (operator) {
@@ -126,7 +126,7 @@ public class BlueScriptMathEvaluator {
                     default -> throw error("Unsupported operator: " + operator);
                 };
 
-                return new BlueFloat(java.lang.Float.intBitsToFloat(bits));
+                return new BlueFloat(Float.intBitsToFloat(bits));
             }
 
             if (a instanceof BlueLong || b instanceof BlueLong) {

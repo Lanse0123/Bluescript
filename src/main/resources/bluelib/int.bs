@@ -1,3 +1,15 @@
 privileged class int {
 
+    privileged function int(ushort);
+
+    privileged function int(byte);
+
+    privileged function int(ubyte);
+
+    privileged function int(signal);
+
+    privileged function int(int);
+
+    privileged function int(short);
+
 }

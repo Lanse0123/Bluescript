@@ -29,6 +29,29 @@ public class BluescriptFunction {
             };
         }
 
+        public boolean canBeCalledWith(List<BlueObject> arguments) {
+            if (types.size() != arguments.size()) {
+                return false;
+            }
+            for (int i = 0; i < types.size(); i++) {
+                if (!types.get(i).isAssignableFrom(arguments.get(i))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public List<BlueObject> convertArguments(List<BlueObject> arguments, BlueScriptInterpreter interpreter) throws UnlocatedBlueScriptException {
+            if (types.size() != arguments.size()) {
+                throw BlueScriptInterpreter.error("Calling " + name + " with wrong number of arguments: expected " + types.size() + " but got " + arguments.size());
+            }
+            List<BlueObject> converted = new ArrayList<>(types.size());
+            for (int i = 0; i < types.size(); i++) {
+                converted.add(types.get(i).convertToSelf(arguments.get(i), interpreter));
+            }
+            return converted;
+        }
+
         @Override
         public boolean equals(Object obj) {
             return obj instanceof FunctionKey other && Objects.equals(name, other.name) && Objects.equals(types, other.types);

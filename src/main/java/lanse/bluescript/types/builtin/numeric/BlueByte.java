@@ -1,21 +1,24 @@
 package lanse.bluescript.types.builtin.numeric;
 
-import lanse.bluescript.BluescriptMethod;
+import lanse.bluescript.BlueScriptInterpreter;
+import lanse.bluescript.editor.UnlocatedBlueScriptException;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;
 
 public class BlueByte extends Numeric {
     private byte value;
 
-    @BluescriptMethod
-    public BlueByte(BlueByte other) {
-        super(BuiltinClassManager.byteClass);
-        this.value = other.value;
-    }
-
     public BlueByte(byte value) {
         super(BuiltinClassManager.byteClass);
         this.value = value;
+    }
+
+    public static BlueByte parse(String input) throws UnlocatedBlueScriptException {
+        try {
+            return new BlueByte(Byte.parseByte(input));
+        } catch (NumberFormatException e) {
+            throw BlueScriptInterpreter.error("Invalid byte literal format: " + e.getMessage());
+        }
     }
 
     @Override
@@ -32,15 +35,15 @@ public class BlueByte extends Numeric {
     }
 
     @Override
-    public Number javaValue() {
+    public Byte javaValue() {
         return value;
     }
 
     @Override
     public Numeric abs() {
         if (value == Byte.MIN_VALUE) {
-            //TODO: ushort
-            return new BlueShort((short) -value);
+            //TODO: should we just error instead so I can return a nameable type to bluescript?
+            return new BlueUnsignedShort((short) -value);
         }
         return new BlueByte((byte)(value * Math.signum(value)));
     }

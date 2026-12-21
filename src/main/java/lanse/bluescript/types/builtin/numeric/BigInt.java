@@ -1,5 +1,6 @@
 package lanse.bluescript.types.builtin.numeric;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;
 
@@ -13,9 +14,58 @@ public class BigInt extends Numeric {
         this.value = value;
     }
 
-    public BigInt(BigInt other) {
+    @BluescriptMethod
+    public BigInt(BlueLong other) {
         super(BuiltinClassManager.bigIntClass);
-        this.value = other.value;
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueUnsignedLong other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = other.javaValue();
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueInt other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueUnsignedInt other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueShort other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueUnsignedShort other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueByte other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(BlueUnsignedByte other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
+    }
+
+    @BluescriptMethod
+    public BigInt(Signal other) {
+        super(BuiltinClassManager.bigIntClass);
+        this.value = BigInteger.valueOf(other.javaValue());
     }
 
     public boolean isNegative() {
@@ -56,7 +106,8 @@ public class BigInt extends Numeric {
     }
 
     @Override
-    public Numeric abs() {
+    @BluescriptMethod
+    public BigInt abs() {
         return new BigInt(value.abs());
     }
 

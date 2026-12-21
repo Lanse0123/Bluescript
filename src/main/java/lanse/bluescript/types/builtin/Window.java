@@ -11,6 +11,7 @@ import java.awt.*;
 public class Window extends BlueObject {
     private final JFrame parent;
 
+    @BluescriptMethod
     public Window() {
         super(BuiltinClassManager.windowClass);
         //TODO: allow sending JInternalFrame instead?

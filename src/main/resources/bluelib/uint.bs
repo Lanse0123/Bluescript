@@ -1,3 +1,11 @@
 privileged class uint {
 
+    privileged function uint(signal);
+
+    privileged function uint(ubyte);
+
+    privileged function uint(ushort);
+
+    privileged function abs() returns uint;
+
 }

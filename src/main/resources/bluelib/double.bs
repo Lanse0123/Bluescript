@@ -1,3 +1,7 @@
 privileged class double {
 
+    privileged function double(float);
+
+    privileged function abs() returns double;
+
 }

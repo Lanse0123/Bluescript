@@ -27,18 +27,11 @@ public enum DesktopAppType {
     AUDIO,
     OTHER;
 
-    //TODO - run file
-    // If it's internal name ends in bs, have the BlueScript interpreter run that file where the base is
-    // somewhere in %appdata% for the bluestoneOS
-    // Otherwise if it is a picture, open the picture in a new WindowComponent
-    // Otherwise figure it out idk
-
     public static void getAction(DesktopComponent component){
         switch (component.type){
             case BUILT_IN -> DefaultDesktopAppLoader.runBuiltInFile(component);
 
             case FOLDER -> {
-//                Storage.open(component.address.toUri());
                 WindowComponent window = new WindowComponent(300, 300, 0, 0, "idk", BluestoneOS.getDesktopPanel());
                 FolderView view = new FolderView(component.address, window);
                 window.setView(view);

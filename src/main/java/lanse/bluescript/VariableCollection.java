@@ -31,7 +31,6 @@ public class VariableCollection {
         }
 
         private BlueObject doImplicitConversion(BlueObject newValue) throws UnlocatedBlueScriptException {
-            //TODO: numeric conversions
             //TODO: we do not make things nullable by default
             if (newValue == null) {
                 return null;

@@ -105,7 +105,7 @@ public class BlueScriptParser {
 
     //TODO: make an enum
     private static final Set<String> TYPES = Set.of(
-            "byte", "short", "int", "long", "signal", "bigint", "bigdub", "float", "double", "var", "array",
+            "byte", "short", "int", "long", "ubyte", "ushort", "uint", "ulong", "signal", "bigint", "bigdub", "float", "double", "var", "array",
             "list", "hashmap", "hashpool", "thread", "threadpool", "char", "string", "random", "boolean"
     );
 
@@ -599,7 +599,7 @@ public class BlueScriptParser {
 
             if (token.type() == TokenType.STRING) {
                 value = node(STRING, tokenText, tokenLine);
-            } else if (tokenText.matches("[0-9][0-9_]*([BL]|(\\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?)")) {
+            } else if (tokenText.matches("[+-]?([0-9][0-9_]*(U?[BSIL]?|(\\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?)|([Ii]nf(inity)?|∞))")) {
                 value = node(NUMBER, tokenText.replace("_", ""), tokenLine);
             } else if (BluescriptKeywords.literals.contains(tokenText)) {
                 value = node(LITERAL, tokenText, tokenLine);

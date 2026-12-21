@@ -1,3 +1,19 @@
 privileged class long {
 
+    privileged function long(short);
+
+    privileged function long(ushort);
+
+    privileged function long(byte);
+
+    privileged function long(ubyte);
+
+    privileged function long(signal);
+
+    privileged function long(long);
+
+    privileged function long(int);
+
+    privileged function long(uint);
+
 }

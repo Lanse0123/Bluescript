@@ -1,3 +1,13 @@
 privileged class ulong {
 
+    privileged function ulong(signal);
+
+    privileged function ulong(ubyte);
+
+    privileged function ulong(ushort);
+
+    privileged function ulong(ulong);
+
+    privileged function abs() returns ulong;
+
 }

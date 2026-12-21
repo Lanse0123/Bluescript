@@ -1,0 +1,110 @@
+// General notes on whole numbers:
+// by default they parse into the first signed type that fits them
+// add "U" at the end to force unsigned
+// add type (B, S, I, L) to force size: if you have both put this after the "U"
+
+// So in general, you should only need raw literals and "U"-suffixed ones
+// which is what I am doing for the success cases here
+// but for errors I am specifying the size because that gives the format
+// error instead of the assignment error, which makes more sense in this context
+
+byte b = 127;
+print(b);
+
+try {
+    byte e = 128B;
+    error("Should not be able to assign a byte the value of 128!");
+}
+
+print("here");
+
+ubyte ub = 128U;
+
+print(ub);
+
+ubyte max_byte = 255U;
+
+print(max_byte);
+
+try {
+    ubyte overflow_byte = 256UB;
+    error("Bytes can still overflow");
+}
+
+short s = 256; // shorts can do more
+print(s);
+
+try {
+    short ns = 32768S; // but have limits
+}
+
+ushort us = 32768US; // which unsigned ones can surpass
+
+try {
+    ushort nus = 65536US; // but they still have their own limits
+}
+
+int i = 65536; // yeah, int!
+print(i);
+
+try {
+    int ni = 2147483648I;
+}
+
+uint ui = debug(2147483648U); // and unsigned!
+
+try {
+    int ni = 4294967296UI; // but even here we have limits
+}
+
+long l = 4294967296; // surely this is enough
+long ll = 9223372036854775807; // we can even go this high!
+print(l, ll);
+
+try {
+    long lll = 9223372036854775808L; // nope
+}
+
+ulong lll = 9223372036854775808U; // we have unsigned longs
+print(lll);
+
+try {
+    ulong llll = 18446744073709551616UL; // and when that fails
+}
+
+bigint ch = 18446744073709551616; // okay, bigint - we are done
+print(ch);
+
+print("==================NEGATIVES====================");
+var negativeOne = -1;
+print(negativeOne);
+
+try {
+    ubyte x = negativeOne;
+}
+
+try {
+    ushort x = negativeOne;
+}
+
+try {
+    uint x = negativeOne;
+}
+
+try {
+    ulong x = negativeOne;
+}
+
+try {
+    signal x = negativeOne;
+}
+
+byte b2 = 127;
+print(b2);
+
+try {
+    b2 = 128B;
+}
+
+b2 = -128;
+print(b2);

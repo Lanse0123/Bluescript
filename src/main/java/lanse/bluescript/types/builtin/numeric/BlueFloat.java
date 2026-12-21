@@ -7,15 +7,15 @@ import lanse.bluescript.types.BuiltinClassManager;
 public class BlueFloat extends Numeric {
     private float value;
 
+    public BlueFloat(float value) {
+        super(BuiltinClassManager.floatClass);
+        this.value = value;
+    }
+
     @BluescriptMethod
     public BlueFloat(BlueFloat other) {
         super(BuiltinClassManager.floatClass);
         this.value = other.value;
-    }
-
-    public BlueFloat(float value) {
-        super(BuiltinClassManager.floatClass);
-        this.value = value;
     }
 
     @Override
@@ -34,7 +34,8 @@ public class BlueFloat extends Numeric {
     }
 
     @Override
-    public Numeric abs() {
+    @BluescriptMethod
+    public BlueFloat abs() {
         return new BlueFloat(Math.abs(value));
     }
 

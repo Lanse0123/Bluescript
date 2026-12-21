@@ -9,5 +9,5 @@ customClass x = new customClass("Lanse", 42);
 x.sayHi();
 print(x);
 
-color test = new color.rgb(0B, 127B, 127B);
+color test = new color.rgb(0B, -127, 127);
 print(test);

@@ -1,3 +1,11 @@
 privileged class short {
 
+    privileged function short(signal);
+
+    privileged function short(ubyte);
+
+    privileged function short(byte);
+
+    privileged function short(short);
+
 }

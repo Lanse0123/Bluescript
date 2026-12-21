@@ -1,3 +1,29 @@
 privileged class bigdub {
 
+    privileged function bigdub(ushort);
+
+    privileged function bigdub(short);
+
+    privileged function bigdub(uint);
+
+    privileged function bigdub(int);
+
+    privileged function bigdub(byte);
+
+    privileged function bigdub(ubyte);
+
+    privileged function bigdub(signal);
+
+    privileged function bigdub(double);
+
+    privileged function bigdub(float);
+
+    privileged function bigdub(ulong);
+
+    privileged function bigdub(long);
+
+    privileged function bigdub(bigint);
+
+    privileged function abs() returns bigdub;
+
 }

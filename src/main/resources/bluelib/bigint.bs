@@ -1,3 +1,23 @@
 privileged class bigint {
 
+    privileged function bigint(short);
+
+    privileged function bigint(ushort);
+
+    privileged function bigint(byte);
+
+    privileged function bigint(ubyte);
+
+    privileged function bigint(signal);
+
+    privileged function bigint(long);
+
+    privileged function bigint(ulong);
+
+    privileged function bigint(int);
+
+    privileged function bigint(uint);
+
+    privileged function abs() returns bigint;
+
 }

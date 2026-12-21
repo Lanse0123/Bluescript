@@ -1,3 +1,7 @@
-privileged class int {
+privileged class signal {
+
+    privileged function signal(signal);
+
+    privileged function abs() returns signal;
 
 }

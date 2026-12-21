@@ -1,5 +1,6 @@
 package lanse.bluescript.types.builtin.numeric;
 
+import lanse.bluescript.BluescriptMethod;
 import lanse.bluescript.keywordlike.BuiltinTrigLikeFunctions;
 import lanse.bluescript.types.BuiltinClassManager;
 
@@ -11,9 +12,10 @@ public class BlueDouble extends Numeric {
         this.value = value;
     }
 
-    public BlueDouble(BlueDouble other) {
+    @BluescriptMethod
+    public BlueDouble(BlueFloat other) {
         super(BuiltinClassManager.doubleClass);
-        this.value = other.value;
+        this.value = other.javaValue();
     }
 
     @Override
@@ -22,7 +24,7 @@ public class BlueDouble extends Numeric {
     }
 
     @Override
-    public java.lang.Double javaValue() {
+    public Double javaValue() {
         return value;
     }
 
@@ -32,12 +34,13 @@ public class BlueDouble extends Numeric {
     }
 
     @Override
-    public Numeric abs() {
+    @BluescriptMethod
+    public BlueDouble abs() {
         return new BlueDouble(Math.abs(value));
     }
 
     @Override
     public String toString() {
-        return java.lang.Double.toString(value);
+        return Double.toString(value);
     }
 }

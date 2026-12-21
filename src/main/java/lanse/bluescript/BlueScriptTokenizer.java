@@ -124,7 +124,11 @@ public class BlueScriptTokenizer {
             }
 
             // Numbers, including decimals and scientific notation and underscores
-            if (Character.isDigit(c)) {
+            if (Character.isDigit(c) || (i + 1 < source.length() && Character.isDigit(source.charAt(i + 1)) && (c == '-' || c == '+'))) {
+                if (c == '-' || c == '+') {
+                    i++;
+                    col++;
+                }
                 do {
                     i++;
                     col++;
@@ -152,7 +156,12 @@ public class BlueScriptTokenizer {
                         throw new RuntimeException("Invalid exponent at line " + line);
                     }
                 }
-                if (i < source.length() && (source.charAt(i) == 'L' || source.charAt(i) == 'B')) {
+                if (i < source.length() && source.charAt(i) == 'U') {
+                    i++;
+                    col++;
+                }
+                //TODO: make a constant somewhere
+                if (i < source.length() && Set.of('B', 'S', 'I', 'L').contains(source.charAt(i))) {
                     i++;
                     col++;
                 }

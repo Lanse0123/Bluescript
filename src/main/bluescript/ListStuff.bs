@@ -1,7 +1,7 @@
 list object = [1, 2, 3, 4, 5];
 
-print("hello" + object[3]);
+print("hello" + object[3I]);
 
-object[4] = 9;
+object[4I] = 9;
 
 print(object);

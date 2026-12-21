@@ -1,11 +1,9 @@
 package lanse.bluescript.types;
 
-import java.util.HashMap;
-
 public class PrivilegedBlueClass extends BlueClass {
 
     public PrivilegedBlueClass(String className, Class<? extends BlueObject> objectClass) {
-        super(className, objectClass, new BlueClass.MethodSet(new HashMap<>(), new HashMap<>(), new HashMap<>()));
+        super(className, objectClass, (MethodSet) null);
     }
 
     public void initialize() {

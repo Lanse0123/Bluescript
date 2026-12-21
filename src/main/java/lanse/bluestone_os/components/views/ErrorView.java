@@ -39,7 +39,7 @@ public class ErrorView extends AbstractView {
             text.size(g2d, width);
             prevWidth = width;
         }
-        text.draw(g2d, 0, 0);
+        text.draw(g2d, 0, 0, height);
     }
 
     @Override

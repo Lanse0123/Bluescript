@@ -80,9 +80,7 @@ public enum DesktopAppType {
                 window.setView(view);
                 BluestoneOS.getDesktopPanel().addComponent(window);
             }
-            case OTHER -> {
-                showErrorWindow("Unknown filetype '" + FilenameUtils.extension(component.address) + "'");
-            }
+            case OTHER -> showErrorWindow("Unknown filetype '" + FilenameUtils.extension(component.address) + "'");
         }
     }
 

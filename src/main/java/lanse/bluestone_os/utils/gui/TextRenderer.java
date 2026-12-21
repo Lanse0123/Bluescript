@@ -125,27 +125,29 @@ public class TextRenderer {
         g.drawRoundRect(startX, startY, bounds.width, bounds.height, padding, padding);
     }
 
-    public void draw(Graphics g, int startX, int startY, int maxWidth) {
+    public void draw(Graphics g, int startX, int startY, int maxWidth, int maxHeight) {
         if (bounds == null) size(g, maxWidth);
-        draw(g, startX, startY);
+        draw(g, startX, startY, maxHeight);
     }
-    public void draw(Graphics g, int startX, int startY) {
+    public void draw(Graphics g, int startX, int startY, int maxHeight) {
         if (bounds == null) size(g);
         g.setColor(textColor);
         int curHeight = startY + padding;
-        for (int i = 0; i < lines.length; i++) {
+        for (FormattedLine line : lines) {
             FontMetrics metrics;
-            lines[i].applyFormatting(g);
+            line.applyFormatting(g);
             metrics = g.getFontMetrics();
             if (center) {
-                int lineWidth = metrics.stringWidth(lines[i].line());
+                int lineWidth = metrics.stringWidth(line.line());
                 int lineX = startX + (bounds.width - lineWidth) / 2;
-                g.drawString(lines[i].line(), lineX, curHeight + metrics.getAscent());
-            }
-            else {
-                g.drawString(lines[i].line(), startX + padding, curHeight + metrics.getAscent());
+                g.drawString(line.line(), lineX, curHeight + metrics.getAscent());
+            } else {
+                g.drawString(line.line(), startX + padding, curHeight + metrics.getAscent());
             }
             curHeight += metrics.getHeight();
+            if (curHeight >= maxHeight) {
+                break;
+            }
         }
     }
 
